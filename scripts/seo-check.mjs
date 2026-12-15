@@ -24,7 +24,7 @@ let pages = 0
 
 for (const file of walk(dist)) {
   const rel = path.relative(dist, file)
-  if (rel === '404.html') continue
+  if (rel === '404.html' || /^google[0-9a-f]+\.html$/.test(rel)) continue // 404 and Search Console verification file
   const html = fs.readFileSync(file, 'utf8')
   const noindex = /<meta name="robots" content="[^"]*noindex/i.test(html)
   pages++
