@@ -1,0 +1,32 @@
+/* Byte Factory: a button-mashing idle game. Uses the app's design tokens, so it follows light/dark themes. */
+.bf__back { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85rem; }
+.bf__msg { width: 100%; text-align: center; padding: 10px 14px; border: 2px solid var(--primary); border-radius: 12px; background: var(--surface-2, var(--surface)); color: var(--text); font: inherit; cursor: pointer; margin-bottom: 12px; }
+.bf__grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+.bf__side { display: grid; gap: 16px; }
+.bf__stage { display: grid; gap: 14px; }
+.bf__stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+.bf__stats b { display: block; font-size: 1.25rem; color: var(--primary); }
+.bf__stats span { font-size: 0.72rem; color: var(--text-2); }
+.bf__arena { position: relative; min-height: 300px; display: grid; place-items: center; overflow: hidden; border-radius: 16px; background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 65%); }
+.bf__big { width: 190px; height: 190px; border-radius: 50%; border: 0; cursor: pointer; font: 800 1.5rem/1 var(--font-mono, monospace); letter-spacing: 0.08em; color: #fff; background: radial-gradient(circle at 35% 30%, #ff7a7a, #e0222d 60%, #a3121c); box-shadow: 0 10px 0 #7a0d14, 0 18px 30px rgba(224, 34, 45, 0.45); transition: transform 0.06s, box-shadow 0.06s; touch-action: manipulation; user-select: none; }
+.bf__big:active { transform: translateY(8px); box-shadow: 0 2px 0 #7a0d14, 0 6px 14px rgba(224, 34, 45, 0.4); }
+.bf__big:focus-visible { outline: 3px solid var(--primary); outline-offset: 6px; }
+.bf__pop { position: absolute; bottom: 55%; font-weight: 700; color: var(--primary); pointer-events: none; animation: bf-float 0.8s ease-out forwards; }
+@keyframes bf-float { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-90px); opacity: 0; } }
+.bf__bug { position: absolute; width: 52px; height: 52px; border-radius: 50%; border: 2px solid #fff; background: #2fb344; color: #fff; display: grid; place-items: center; cursor: pointer; animation: bf-wiggle 0.5s infinite alternate; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
+@keyframes bf-wiggle { from { transform: rotate(-12deg) scale(1); } to { transform: rotate(12deg) scale(1.1); } }
+.bf__hype { display: grid; gap: 6px; font-size: 0.8rem; }
+.bf__hypebar { height: 10px; border-radius: 99px; background: var(--border, rgba(127, 127, 127, 0.25)); overflow: hidden; }
+.bf__hypebar i { display: block; height: 100%; background: linear-gradient(90deg, #ffb703, #e0222d); transition: width 0.1s linear; }
+.bf__note { font-size: 0.8rem; margin: 0; }
+.bf__shop { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.bf__item { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; text-align: start; border: 2px solid var(--border, rgba(127, 127, 127, 0.3)); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.bf__item:disabled { opacity: 0.5; cursor: not-allowed; }
+.bf__item.is-ok { border-color: var(--primary); }
+.bf__item.is-ok:hover { transform: translateY(-1px); }
+.bf__ico { font-size: 1.5rem; }
+.bf__txt { display: grid; }
+.bf__txt small { color: var(--text-2); }
+.bf__cost { font-weight: 700; }
+@media (max-width: 860px) { .bf__grid { grid-template-columns: 1fr; } .bf__big { width: 160px; height: 160px; } .bf__arena { min-height: 250px; } }
+@media (prefers-reduced-motion: reduce) { .bf__pop, .bf__bug { animation: none; } .bf__big { transition: none; } }

@@ -1,0 +1,137 @@
+{
+  "siteName": "Forked Learn",
+  "siteNameAr": "فوركد ليرن",
+  "defaultOrigin": "https://forked-learn.vercel.app",
+  "routes": {
+    "/": {
+      "index": true,
+      "alternates": true,
+      "en": {
+        "title": "Forked Learn — Learn to Code Free | Python, JavaScript & CS",
+        "description": "Forked Learn is a free, gamified platform to learn programming. Play quests, write code in your browser, get help from an AI tutor and earn certificates in Python, JavaScript and computer science."
+      },
+      "ar": {
+        "title": "فوركد ليرن (Forked Learn) — تعلّم البرمجة مجاناً بالألعاب",
+        "description": "فوركد ليرن (Forked Learn) منصة مجانية لتعلّم البرمجة بالألعاب: مهمات، محرر أكواد في المتصفح، مساعد ذكي وشهادات في بايثون وجافاسكريبت وعلوم الحاسب، بالعربي والإنجليزي."
+      }
+    },
+    "/ar": {
+      "index": true,
+      "alternates": true,
+      "en": {
+        "title": "Forked Learn — Learn to Code Free | Python, JavaScript & CS",
+        "description": "Forked Learn is a free, gamified platform to learn programming. Play quests, write code in your browser, get help from an AI tutor and earn certificates in Python, JavaScript and computer science."
+      },
+      "ar": {
+        "title": "فوركد ليرن (Forked Learn) — تعلّم البرمجة مجاناً بالألعاب",
+        "description": "فوركد ليرن (Forked Learn) منصة مجانية لتعلّم البرمجة بالألعاب: مهمات، محرر أكواد في المتصفح، مساعد ذكي وشهادات في بايثون وجافاسكريبت وعلوم الحاسب، بالعربي والإنجليزي."
+      }
+    },
+    "/signup": {
+      "index": false,
+      "en": {
+        "title": "Create your free account — Forked Learn",
+        "description": "Join Forked Learn for free. Sign up with email, Google or GitHub and start your first coding quest in Python or JavaScript today."
+      },
+      "ar": {
+        "title": "أنشئ حسابك المجاني — فوركد ليرن (Forked Learn)",
+        "description": "انضم إلى فوركد ليرن مجاناً. سجّل بالإيميل أو جوجل أو جيت هاب وابدأ أول مهمة برمجة لك في بايثون أو جافاسكريبت اليوم."
+      }
+    },
+    "/login": {
+      "index": false,
+      "en": {
+        "title": "Log in — Forked Learn",
+        "description": "Log in to Forked Learn to continue your quests, keep your streak and pick up your coding progress on any device."
+      },
+      "ar": {
+        "title": "تسجيل الدخول — فوركد ليرن (Forked Learn)",
+        "description": "سجّل الدخول إلى فوركد ليرن لتكمل مهماتك وتحافظ على سلسلتك وتتابع تقدمك في البرمجة من أي جهاز."
+      }
+    },
+    "/forgot-password": {
+      "index": false,
+      "en": {
+        "title": "Reset password — Forked Learn",
+        "description": "Reset your Forked Learn password."
+      },
+      "ar": {
+        "title": "استعادة كلمة المرور — فوركد ليرن",
+        "description": "استعد كلمة مرور حسابك في فوركد ليرن."
+      }
+    }
+  },
+  "learn": {
+    "tracks": {
+      "python": {
+        "name": {
+          "en": "Python",
+          "ar": "بايثون"
+        },
+        "description": {
+          "en": "Learn Python fundamentals and put them into practice.",
+          "ar": "تعلّم أساسيات بايثون وطبّقها خطوةً بعد خطوة."
+        },
+        "seoDescription": {
+          "en": "Ten free Python lessons, from your first program and variables to loops, lists, dictionaries, functions, files and classes, with code examples and quizzes.",
+          "ar": "عشرة دروس بايثون مجانية، من أول برنامج والمتغيرات إلى الحلقات والقوائم والقواميس والدوال والملفات والكلاسات، مع أمثلة أكواد واختبارات."
+        },
+        "about": [
+          {
+            "name": "Python (programming language)",
+            "sameAs": [
+              "https://en.wikipedia.org/wiki/Python_(programming_language)",
+              "https://www.wikidata.org/wiki/Q28865"
+            ]
+          }
+        ]
+      },
+      "js": {
+        "name": {
+          "en": "JavaScript",
+          "ar": "جافاسكريبت"
+        },
+        "description": {
+          "en": "From your first program to interactive websites and apps.",
+          "ar": "من أول برنامج إلى صفحات الويب والتطبيقات التفاعلية."
+        },
+        "seoDescription": {
+          "en": "Ten free JavaScript lessons, from your first program and variables to functions, arrays, objects, ES6+, the DOM and asynchronous code, with code examples and quizzes.",
+          "ar": "عشرة دروس جافاسكريبت مجانية، من أول برنامج والمتغيرات إلى الدوال والمصفوفات والكائنات وES6+ وDOM والكود غير المتزامن، مع أمثلة أكواد واختبارات."
+        },
+        "about": [
+          {
+            "name": "JavaScript",
+            "sameAs": [
+              "https://en.wikipedia.org/wiki/JavaScript",
+              "https://www.wikidata.org/wiki/Q2005"
+            ]
+          }
+        ]
+      },
+      "cs": {
+        "name": {
+          "en": "Computer Science",
+          "ar": "علوم الحاسب"
+        },
+        "description": {
+          "en": "Explore how computers, software, and networks work.",
+          "ar": "اكتشف كيف تعمل الحواسيب والبرمجيات والشبكات."
+        },
+        "seoDescription": {
+          "en": "Ten free computer science lessons: computational thinking, algorithms, data structures, computer architecture, operating systems, networks, databases and AI fundamentals.",
+          "ar": "عشرة دروس مجانية في علوم الحاسب: التفكير الحاسوبي، الخوارزميات، هياكل البيانات، معمارية الحاسب، أنظمة التشغيل، الشبكات، قواعد البيانات وأساسيات الذكاء الاصطناعي."
+        },
+        "about": [
+          {
+            "name": "Computer science",
+            "sameAs": [
+              "https://en.wikipedia.org/wiki/Computer_science",
+              "https://www.wikidata.org/wiki/Q21198"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

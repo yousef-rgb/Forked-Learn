@@ -1,0 +1,83 @@
+/* ───── Fonts ─────
+   Arabic text:  arabic-heading.woff2 → Lifta Swash (fixed) → headings, titles, buttons, chips   (--font-ar-heading)
+                 arabic-body.woff2    → Palestine            → body text, chat answers, forms     (--font-ar-body)
+   English text: Array  (Fontshare, files Array-*.woff2)  → headings, titles, buttons, chips   (--font-en-heading)
+                 Nippo  (Fontshare, Nippo-Variable.woff2) → body text, chat answers, forms     (--font-en-body)
+   These two are used for EVERY Latin letter on the site: the English interface, and English words/names inside the Arabic
+   interface (e.g. "JavaScript", "Forked AI"). In Arabic mode the Latin faces only claim letters (see the "...Ar" families), so
+   Arabic digits, spaces and punctuation keep using the Arabic fonts and Arabic sentences keep their rhythm.
+   Arabic typed while the interface is English (chat, names, titles, pasted text) uses the SAME Arabic faces as Arabic mode:
+   the English stacks below list the Arabic fonts right after the Latin ones, so each glyph picks the right font and no system font ever shows.
+   Code stays in JetBrains Mono. Licences: public/fonts/LICENSE-*-FFL.txt.
+   The Arabic fonts ship a single (regular) weight, so the weight range below stops the browser from faking bold.
+   unicode-range lists only the glyphs each Arabic font really draws (checked against the font files): neither has Latin letters,
+   and Lifta has no digits, so those characters fall through to Palestine (digits) and then to the Latin fonts. */
+/* Latin: full range, English mode */
+@font-face { font-family: 'ForkedLatinHeading'; src: url('/fonts/Array-Regular.woff2') format('woff2'); font-weight: 400 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: 'ForkedLatinHeading'; src: url('/fonts/Array-Semibold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: 'ForkedLatinHeading'; src: url('/fonts/Array-Bold.woff2') format('woff2'); font-weight: 700 900; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: 'ForkedLatinBody'; src: url('/fonts/Nippo-Variable.woff2') format('woff2'); font-weight: 200 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+/* Latin: letters only, Arabic mode (same files, so no extra download) */
+@font-face { font-family: 'ForkedLatinHeadingAr'; src: url('/fonts/Array-Regular.woff2') format('woff2'); font-weight: 400 500; font-style: normal; font-display: swap; unicode-range: U+41-5A, U+61-7A, U+C0-24F; }
+@font-face { font-family: 'ForkedLatinHeadingAr'; src: url('/fonts/Array-Semibold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+41-5A, U+61-7A, U+C0-24F; }
+@font-face { font-family: 'ForkedLatinHeadingAr'; src: url('/fonts/Array-Bold.woff2') format('woff2'); font-weight: 700 900; font-style: normal; font-display: swap; unicode-range: U+41-5A, U+61-7A, U+C0-24F; }
+@font-face { font-family: 'ForkedLatinBodyAr'; src: url('/fonts/Nippo-Variable.woff2') format('woff2'); font-weight: 200 700; font-style: normal; font-display: swap; unicode-range: U+41-5A, U+61-7A, U+C0-24F; }
+@font-face {
+  font-family: 'ForkedArabicHeading';
+  src: url('/fonts/arabic-heading.woff2') format('woff2');
+  unicode-range: U+20-23, U+27-2B, U+2D-2F, U+3A, U+3C, U+3E, U+5B, U+5D, U+5F, U+7B-7D, U+AB, U+B7, U+BB, U+60C, U+61B, U+61F, U+621-63A, U+640-656, U+660-671, U+6A1, U+6A4, U+6BA, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+2044, U+2212, U+FB51, U+FB6B-FB6D, U+FB9F, U+FC03-FC04, U+FC09-FC0A, U+FC0F-FC10, U+FC13-FC14, U+FC31-FC32, U+FC35-FC36, U+FC3D-FC3E, U+FC43-FC44, U+FC4F-FC50, U+FC67-FC69, U+FC6D-FC6F, U+FC73-FC75, U+FC79-FC7F, U+FC83-FC84, U+FC86-FC87, U+FC8D-FC8F, U+FC94-FC96, U+FCF7-FD08, U+FD0D-FD10, U+FD13-FD24, U+FD29-FD2C, U+FD3E-FD3F, U+FE82, U+FE84, U+FE86, U+FE88, U+FE8A-FE8C, U+FE8E, U+FE90-FE92, U+FE94, U+FE96-FE98, U+FE9A-FE9C, U+FE9E-FEA0, U+FEA2-FEA4, U+FEA6-FEA8, U+FEAA, U+FEAC, U+FEAE, U+FEB0, U+FEB2-FEB4, U+FEB6-FEB8, U+FEBA-FEBC, U+FEBE-FEC0, U+FEC2-FEC4, U+FEC6-FEC8, U+FECA-FECC, U+FECE-FED0, U+FED2-FED4, U+FED6-FED8, U+FEDA-FEDC, U+FEDE-FEE0, U+FEE2-FEE4, U+FEE6-FEE8, U+FEEA-FEEC, U+FEEE, U+FEF0, U+FEF2-FEFC;
+  font-weight: 400 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'ForkedArabicBody';
+  src: url('/fonts/arabic-body.woff2') format('woff2');
+  unicode-range: U+20, U+2E, U+30-39, U+A0, U+60C, U+61F, U+621-63A, U+640-64B, U+653, U+660-669, U+66E, U+FC0A, U+FC31-FC32, U+FC6A, U+FC92, U+FC94, U+FE82, U+FE84, U+FE86, U+FE88, U+FE8A-FE8C, U+FE8E, U+FE90-FE92, U+FE94, U+FE96-FE98, U+FE9A-FE9C, U+FE9E-FEA0, U+FEA2-FEA4, U+FEA6-FEA8, U+FEAA, U+FEAC, U+FEAE, U+FEB0, U+FEB2-FEB4, U+FEB6-FEB8, U+FEBA-FEBC, U+FEBE-FEC0, U+FEC2-FEC4, U+FEC6-FEC8, U+FECA-FECC, U+FECE-FED0, U+FED2-FED4, U+FED6-FED8, U+FEDA-FEDC, U+FEDE-FEE0, U+FEE2-FEE4, U+FEE6-FEE8, U+FEEA-FEEC, U+FEEE, U+FEF0, U+FEF2-FEFC;
+  font-weight: 400 900; font-style: normal; font-display: swap;
+}
+
+:root {
+  --font-ar-heading: 'ForkedLatinHeadingAr', 'ForkedArabicHeading', 'ForkedArabicBody', 'ForkedLatinHeading', system-ui, sans-serif;
+  --font-ar-body: 'ForkedLatinBodyAr', 'ForkedArabicBody', 'ForkedArabicHeading', 'ForkedLatinBody', system-ui, sans-serif;
+  --font-en-heading: 'ForkedLatinHeading', 'ForkedArabicHeading', 'ForkedArabicBody', system-ui, 'Segoe UI', Arial, sans-serif;
+  --font-en-body: 'ForkedLatinBody', 'ForkedArabicBody', 'ForkedArabicHeading', system-ui, 'Segoe UI', Arial, sans-serif;
+  --font-code: 'JetBrains Mono', 'ForkedArabicBody', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+/* English mode: Array + Nippo replace every UI font (including the mono labels), code stays monospaced. */
+:root:not([lang='ar']) {
+  --font-heading: var(--font-en-heading);
+  --font-body: var(--font-en-body);
+  --font-mono: var(--font-en-body);
+}
+:root:not([lang='ar']) pre, :root:not([lang='ar']) code, :root:not([lang='ar']) .codeblock, :root:not([lang='ar']) .cm-editor,
+:root:not([lang='ar']) .lab__console, :root:not([lang='ar']) .lab__stdin, :root:not([lang='ar']) .md-fence { --font-mono: var(--font-code); }
+:root:not([lang='ar']) h1, :root:not([lang='ar']) h2, :root:not([lang='ar']) h3, :root:not([lang='ar']) h4 { letter-spacing: 0.01em; line-height: 1.25; overflow-wrap: anywhere; }
+:root:not([lang='ar']) body { line-height: 1.7; }
+:root:not([lang='ar']) .chip, :root:not([lang='ar']) .eyebrow, :root:not([lang='ar']) .qbadge__top, :root:not([lang='ar']) .bmsg__top { letter-spacing: 0.04em; }
+:root:not([lang='ar']) button, :root:not([lang='ar']) input, :root:not([lang='ar']) textarea, :root:not([lang='ar']) select { font-family: var(--font-body); }
+:root:not([lang='ar']) .btn, :root:not([lang='ar']) .seg button { font-family: var(--font-heading); letter-spacing: 0.02em; }
+
+/* Arabic mode: the two Arabic fonts replace every UI font (including the mono labels), code stays monospaced. */
+:root[lang='ar'] {
+  --font-heading: var(--font-ar-heading);
+  --font-body: var(--font-ar-body);
+  --font-mono: var(--font-ar-body);
+}
+:root[lang='ar'] pre, :root[lang='ar'] code, :root[lang='ar'] .codeblock, :root[lang='ar'] .cm-editor,
+:root[lang='ar'] .lab__console, :root[lang='ar'] .lab__stdin, :root[lang='ar'] .md-fence { --font-mono: var(--font-code); }
+:root[lang='ar'] body { letter-spacing: 0; line-height: 1.75; }
+:root[lang='ar'] h1, :root[lang='ar'] h2, :root[lang='ar'] h3, :root[lang='ar'] h4 { letter-spacing: 0; line-height: 1.4; }
+:root[lang='ar'] .chip, :root[lang='ar'] .eyebrow, :root[lang='ar'] .qbadge__top { letter-spacing: 0; text-transform: none; }
+:root[lang='ar'] .footer__grid h4 { letter-spacing: 0; text-transform: none; }
+:root[lang='ar'] button, :root[lang='ar'] input, :root[lang='ar'] textarea, :root[lang='ar'] select { font-family: var(--font-body); }
+:root[lang='ar'] .btn, :root[lang='ar'] .seg button { font-family: var(--font-heading); }
+
+/* Array is a wide dot-matrix display face: the landing hero title is a notch smaller and tighter so it still sits on three lines. */
+:root:not([lang='ar']) .hero h1 { font-size: clamp(1.7rem, 5vw, 3.4rem); line-height: 1.14; }
+
+/* Arabic typed or pasted while the interface is English: keep letters joined (no tracking) and let each paragraph pick its own direction. */
+:root:not([lang='ar']) :is(textarea, input:not([type='number']), [dir='auto'], .bmsg__plain, .md, .md *, .cf-name) { letter-spacing: 0; word-spacing: 0; }
+:root:not([lang='ar']) :is(textarea, input[type='text'], input[type='search'], input:not([type])) { unicode-bidi: plaintext; text-align: start; }
+:root:not([lang='ar']) :is(textarea, input)::placeholder { unicode-bidi: plaintext; }
+/* Arabic line rhythm inside English pages: Arabic needs more line height than Latin */
+:root:not([lang='ar']) :is(.bmsg__plain, .md p, .md li, .md-quote):lang(ar) { line-height: 1.8; }

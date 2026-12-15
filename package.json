@@ -1,0 +1,55 @@
+{
+  "name": "forked-learn",
+  "private": true,
+  "version": "0.7.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -b",
+    "lint": "eslint src",
+    "build": "tsc -b && vite build && node scripts/seo-postbuild.mjs",
+    "preview": "vite preview",
+    "test:utils": "node scripts/test-utils.mjs",
+    "test:play": "node --test scripts/test-play.mjs scripts/test-codeverse.mjs",
+    "test:ui": "node scripts/smoke-ui.mjs",
+    "media:shots": "node scripts/media/shots.mjs",
+    "media:cards": "node scripts/media/cards.mjs",
+    "media:film": "node scripts/media/film.mjs",
+    "media:thumbs": "node scripts/media/thumbs.mjs",
+    "media": "npm run media:shots && npm run media:film && npm run media:thumbs && npm run media:cards",
+    "indexnow": "node scripts/indexnow.mjs"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.18.0",
+    "@codemirror/commands": "^6.7.0",
+    "@codemirror/lang-javascript": "^6.2.0",
+    "@codemirror/lang-python": "^6.1.0",
+    "@codemirror/language": "^6.10.0",
+    "@codemirror/search": "^6.5.0",
+    "@codemirror/state": "^6.4.0",
+    "@codemirror/view": "^6.30.0",
+    "@lezer/highlight": "^1.2.0",
+    "@supabase/supabase-js": "^2.118.0",
+    "framer-motion": "^14.9.0",
+    "html-to-image": "^1.11.13",
+    "lucide-react": "^1.66.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "eslint": "^10.14.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.72.1",
+    "vite": "^8.3.5"
+  }
+}

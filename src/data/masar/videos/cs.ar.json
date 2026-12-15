@@ -1,0 +1,122 @@
+[
+  {
+    "lesson": 1,
+    "videoId": "baLMODtYFog",
+    "title": "كورس [week0 - 1] cs50 بالعربي | ما هي علوم الحاسوب",
+    "channel": "Abdelrahman Gamal",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=baLMODtYFog",
+    "why": "اخترنا هذا الفيديو لأنه يشرح علوم الحاسوب والتفكير الحاسوبي.",
+    "extra": []
+  },
+  {
+    "lesson": 2,
+    "videoId": "Io_oETBLdk0",
+    "title": "كورس [week3 - 0] cs50 بالعربي |  الخوارزميات",
+    "channel": "Abdelrahman Gamal",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=Io_oETBLdk0",
+    "why": "اخترنا هذا الفيديو لأنه يشرح الخوارزميات.",
+    "extra": []
+  },
+  {
+    "lesson": 3,
+    "videoId": "FYoC_JMruyo",
+    "title": "كورس [week5 - 0] cs50 بالعربي | what is data structure",
+    "channel": "Abdelrahman Gamal",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=FYoC_JMruyo",
+    "why": "اخترنا هذا الفيديو لأنه يشرح هياكل البيانات.",
+    "extra": []
+  },
+  {
+    "lesson": 4,
+    "videoId": "55ld_GN7nQs",
+    "title": "بنية الحواسيب وتنظيمها Computer Organization and Architecture محاظرة (1)– الجزء الثاني- الأساسيات",
+    "channel": "الأكاديميا وتكنولوجيا المعلومات",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=55ld_GN7nQs",
+    "why": "اخترنا هذا الفيديو لأنه يشرح معمارية وتنظيم الحاسوب.",
+    "extra": []
+  },
+  {
+    "lesson": 5,
+    "videoId": "-eoajxtpSCM",
+    "title": "OS General Introduction انظمة التشيل مقدمة عامة",
+    "channel": "Prof. Saleh Oqeili Lectures",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=-eoajxtpSCM",
+    "why": "اخترنا هذا الفيديو لأنه يشرح مقدمة في أنظمة التشغيل.",
+    "extra": []
+  },
+  {
+    "lesson": 6,
+    "videoId": "DG--5d3U88A",
+    "title": "أساسيات الشبكات",
+    "channel": "Information Technology",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=DG--5d3U88A",
+    "why": "اخترنا هذا الفيديو لأنه يشرح أساسيات الشبكات.",
+    "extra": []
+  },
+  {
+    "lesson": 7,
+    "videoId": "8BjRRZGzxqA",
+    "title": "كورس [week7 - 2] cs50 بالعربي | relational database",
+    "channel": "Abdelrahman Gamal",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=8BjRRZGzxqA",
+    "why": "اخترنا هذا الفيديو لأنه يشرح قواعد البيانات العلائقية.",
+    "extra": []
+  },
+  {
+    "lesson": 8,
+    "videoId": "EJkKA7kAWlI",
+    "title": "كورس [week2 - 1] cs50 بالعربي |  compiling",
+    "channel": "Abdelrahman Gamal",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=EJkKA7kAWlI",
+    "why": "اخترنا هذا الفيديو لأنه يشرح المترجمات.",
+    "extra": []
+  },
+  {
+    "lesson": 9,
+    "videoId": "JwCeoLGg6-U",
+    "title": "مقدمة - اتعلم هندسة البرمجيات بالعربي | Intro - Learn Software Engineering In Arabic",
+    "channel": "Yehia Tech يحيى تك",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=JwCeoLGg6-U",
+    "why": "اخترنا هذا الفيديو لأنه يشرح هندسة البرمجيات.",
+    "extra": []
+  },
+  {
+    "lesson": 10,
+    "videoId": "95RhuC30R5U",
+    "title": "#1 What is Machine Learning",
+    "channel": "Elgouhary AI",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=95RhuC30R5U",
+    "why": "اخترنا هذا الفيديو لأنه يشرح مقدمة في تعلم الآلة.",
+    "extra": []
+  }
+]

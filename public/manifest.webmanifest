@@ -1,0 +1,29 @@
+{
+  "id": "/",
+  "name": "Forked Learn — Learn to code. Think like an engineer.",
+  "short_name": "Forked Learn",
+  "description": "Gamified platform to learn programming, Python, JavaScript and computer science — quests, code lab, AI assistant and certificates. منصة تعلّم البرمجة بالألعاب.",
+  "lang": "en",
+  "dir": "auto",
+  "start_url": "/app?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0A0D13",
+  "theme_color": "#015FFF",
+  "categories": ["education", "productivity", "developer"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Dashboard", "short_name": "Home", "url": "/app?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Learning paths (Masar)", "short_name": "Masar", "url": "/app/masar?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Code Lab", "short_name": "Code", "url": "/app/code?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Forked AI assistant", "short_name": "AI", "url": "/app/assistant?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

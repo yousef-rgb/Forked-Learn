@@ -1,0 +1,122 @@
+[
+  {
+    "lesson": 1,
+    "videoId": "I5xesmmiREU",
+    "title": "#3 JavaScript Tutorial |  First Hello World Program",
+    "channel": "Telusko",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=I5xesmmiREU",
+    "why": "Selected because it explains First program.",
+    "extra": []
+  },
+  {
+    "lesson": 2,
+    "videoId": "Hrd3SfCCXZw",
+    "title": "#6 JavaScript Tutorial | Variables & Data Types",
+    "channel": "Telusko",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=Hrd3SfCCXZw",
+    "why": "Selected because it explains Variables and types.",
+    "extra": []
+  },
+  {
+    "lesson": 3,
+    "videoId": "ULNJSTSJc7s",
+    "title": "#7 JavaScript Tutorial | Operators",
+    "channel": "Telusko",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=ULNJSTSJc7s",
+    "why": "Selected because it explains Operators.",
+    "extra": []
+  },
+  {
+    "lesson": 4,
+    "videoId": "-QbgVJR0_to",
+    "title": "#9 JavaScript Tutorial | If Else Control Statements",
+    "channel": "Telusko",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=-QbgVJR0_to",
+    "why": "Selected because it explains If and else.",
+    "extra": []
+  },
+  {
+    "lesson": 5,
+    "videoId": "DIA0J4vJBHQ",
+    "title": "#11 JavaScript Tutorial | For Loop",
+    "channel": "Telusko",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=DIA0J4vJBHQ",
+    "why": "Selected because it explains Loops.",
+    "extra": []
+  },
+  {
+    "lesson": 6,
+    "videoId": "nAWAnn9y8yw",
+    "title": "#15 JavaScript Tutorial | Scope of Variables | Global vs Local",
+    "channel": "Telusko",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=nAWAnn9y8yw",
+    "why": "Selected because it explains Functions and scope.",
+    "extra": []
+  },
+  {
+    "lesson": 7,
+    "videoId": "SrT8-9I4WnE",
+    "title": "#16 JavaScript Tutorial | Introduction to Array",
+    "channel": "Telusko",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=SrT8-9I4WnE",
+    "why": "Selected because it explains Arrays.",
+    "extra": []
+  },
+  {
+    "lesson": 8,
+    "videoId": "PkZNo7MFNFg",
+    "title": "Learn JavaScript - Full Course for Beginners",
+    "channel": "freeCodeCamp.org",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=PkZNo7MFNFg",
+    "why": "Selected because it explains Modern JavaScript and ES6.",
+    "extra": []
+  },
+  {
+    "lesson": 9,
+    "videoId": "_GxpmQ54aqg",
+    "title": "#2 JavaScript Tutorial | What is Dom? | Document Object Model",
+    "channel": "Telusko",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=_GxpmQ54aqg",
+    "why": "Selected because it explains The DOM.",
+    "extra": []
+  },
+  {
+    "lesson": 10,
+    "videoId": "gRLdHSabW3o",
+    "title": "Async/Await & Fetch API in JavaScript with Examples | Sigma Web Development Course - Tutorial #76",
+    "channel": "CodeWithHarry",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=gRLdHSabW3o",
+    "why": "Selected because it explains Async, await, and fetch.",
+    "extra": []
+  }
+]

@@ -1,0 +1,63 @@
+/* Boot loader — shown on first open and every reload. Pure CSS (no inline script, CSP-safe).
+   Theme + language are set on <html> by /theme-init.js before first paint, so this matches both. */
+@font-face { font-family: 'BootLatin'; src: url('/fonts/Array-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'BootAr'; src: url('/fonts/arabic-heading.woff2') format('woff2'); font-display: swap; }
+
+#boot-loader {
+  --bl-bg: #ffffff; --bl-bg2: #eef4ff; --bl-ink: #101418; --bl-ink2: #5f6368; --bl-blue: #015fff; --bl-shadow: #8cb6ff; --bl-line: #d7e2f7;
+  position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden;
+  background: linear-gradient(180deg, var(--bl-bg) 0%, var(--bl-bg2) 100%);
+  transition: opacity 480ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 480ms, transform 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root[data-theme='dark'] #boot-loader {
+  --bl-bg: #0a0d13; --bl-bg2: #0f141d; --bl-ink: #f1f5fd; --bl-ink2: #a7b2c6; --bl-blue: #4f8dff; --bl-shadow: #0c3bb8; --bl-line: #26324a;
+}
+#boot-loader.is-leaving { opacity: 0; visibility: hidden; transform: scale(1.03); pointer-events: none; }
+#boot-loader.is-gone { display: none; }
+
+/* faint pixel grid, same language as the hard-edged UI */
+#boot-loader::before {
+  content: ''; position: absolute; inset: 0; opacity: 0.55; pointer-events: none;
+  background-image: linear-gradient(var(--bl-line) 1px, transparent 1px), linear-gradient(90deg, var(--bl-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(circle at 50% 46%, #000 0%, transparent 70%); mask-image: radial-gradient(circle at 50% 46%, #000 0%, transparent 70%);
+}
+
+.bl__card { position: relative; display: grid; justify-items: center; gap: 22px; padding: 0 24px; width: min(360px, 100%); text-align: center; }
+
+.bl__stage { position: relative; width: 150px; height: 130px; display: grid; place-items: end center; }
+.bl__shadow { position: absolute; bottom: 0; width: 84px; height: 10px; background: var(--bl-shadow); opacity: 0.7; animation: bl-shadow 1.5s ease-in-out infinite; }
+.bl__island { width: 130px; image-rendering: pixelated; animation: bl-float 1.5s ease-in-out infinite; margin-bottom: 10px; }
+
+.bl__brand { font-family: 'BootLatin', 'BootAr', system-ui, sans-serif; font-weight: 700; font-size: 1.7rem; letter-spacing: 0.04em; color: var(--bl-ink); line-height: 1.2; }
+.bl__brand b { color: var(--bl-blue); font-weight: 700; }
+
+/* segmented XP-style bar: the deck's signature hard border + offset shadow */
+.bl__bar { width: 100%; height: 22px; padding: 3px; background: var(--bl-bg); border: 3px solid var(--bl-ink); box-shadow: 5px 5px 0 var(--bl-shadow); position: relative; }
+.bl__fill { height: 100%; width: 8%; background: repeating-linear-gradient(90deg, var(--bl-blue) 0 10px, color-mix(in srgb, var(--bl-blue) 78%, white) 10px 12px); animation: bl-fill 1.6s cubic-bezier(0.25, 0.7, 0.3, 1) forwards; }
+#boot-loader.is-ready .bl__fill { animation: none; width: 100%; transition: width 260ms ease-out; }
+[dir='rtl'] .bl__bar { box-shadow: -5px 5px 0 var(--bl-shadow); }
+
+.bl__text { font: 700 0.74rem/1 'JetBrains Mono', ui-monospace, Menlo, monospace; letter-spacing: 0.16em; text-transform: uppercase; color: var(--bl-ink2); display: inline-flex; align-items: center; gap: 2px; }
+.bl__text .ar { display: none; }
+:root[lang='ar'] .bl__text .en { display: none; }
+:root[lang='ar'] .bl__text .ar { display: inline; font-family: 'BootAr', 'BootLatin', system-ui, sans-serif; letter-spacing: 0; text-transform: none; font-size: 0.95rem; }
+:root[lang='ar'] .bl__brand { font-family: 'BootAr', 'BootLatin', system-ui, sans-serif; letter-spacing: 0; }
+.bl__dots i { font-style: normal; animation: bl-blink 1.2s steps(1) infinite; opacity: 0; }
+.bl__dots i:nth-child(2) { animation-delay: 0.2s; } .bl__dots i:nth-child(3) { animation-delay: 0.4s; }
+
+.bl__grass { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: url('/pixel/grass.png') repeat-x bottom left / auto 100%; image-rendering: pixelated; opacity: 0.95; animation: bl-grass 6s linear infinite; }
+:root[data-theme='dark'] .bl__grass { opacity: 0.8; }
+
+@keyframes bl-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes bl-shadow { 0%, 100% { transform: scaleX(1); opacity: 0.7; } 50% { transform: scaleX(0.8); opacity: 0.4; } }
+@keyframes bl-fill { 0% { width: 8%; } 60% { width: 72%; } 100% { width: 92%; } }
+@keyframes bl-blink { 0%, 33% { opacity: 0; } 34%, 100% { opacity: 1; } }
+@keyframes bl-grass { to { background-position: -400px bottom; } }
+
+@media (max-width: 400px) { .bl__brand { font-size: 1.45rem; } .bl__stage { transform: scale(0.9); } }
+@media (prefers-reduced-motion: reduce) {
+  #boot-loader, #boot-loader * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+  .bl__fill { width: 70% !important; }
+  #boot-loader.is-ready .bl__fill { width: 100% !important; }
+}

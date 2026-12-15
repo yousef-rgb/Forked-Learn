@@ -1,0 +1,132 @@
+/* ───── Masar Neonz ─────
+   Built from the app's own pieces (pcard, btn, chip, lside, lrail, qopt…). This file only adds what Masar needs on top:
+   the neon accent, the lesson list, the video frame and the quiz progress dots. Fonts, colours, borders and shadows all
+   come from tokens.css / fonts.css, so Arabic and English look exactly like the rest of the platform. */
+:root { --mz-cyan: #00e0f0; --mz-magenta: #ff2bd6; }
+:root[data-theme='dark'] { --mz-cyan: #2df0ff; --mz-magenta: #ff5be0; }
+
+.mz-neon { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--mz-cyan) 80%, transparent)) drop-shadow(0 0 9px color-mix(in srgb, var(--mz-magenta) 45%, transparent)); }
+
+/* inline code inside lesson text: always the code font, always left-to-right, even in Arabic */
+.mz-code { --font-mono: var(--font-code); font-family: var(--font-code); font-size: 0.88em; padding: 1px 6px; background: var(--surface-tint); border: 2px solid var(--border-soft); direction: ltr; unicode-bidi: isolate; white-space: normal; overflow-wrap: anywhere; }
+
+/* intro banner on the Masar home */
+.mz-hero { display: grid; gap: var(--space-5); align-items: center; grid-template-columns: auto minmax(0, 1fr); padding-bottom: calc(var(--space-5) + 8px); overflow: hidden; }
+.mz-hero::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 8px; background: linear-gradient(90deg, var(--mz-cyan) 0 50%, var(--mz-magenta) 50% 100%); }
+.mz-hero__note { margin-top: 6px; font-size: 0.9rem; }
+.mz-hero__ring { display: none; }
+@media (min-width: 760px) { .mz-hero { grid-template-columns: auto minmax(0, 1fr) auto; } .mz-hero__ring { display: block; } }
+@media (max-width: 520px) { .mz-hero { grid-template-columns: 1fr; justify-items: start; } .mz-hero > img { width: 64px !important; height: 64px !important; } }
+
+/* lesson list on a track page */
+.mz-lessons { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.mz-lesson__link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 18px; color: var(--text); text-decoration: none !important; }
+.mz-lesson__n { width: 40px; height: 40px; display: inline-grid; place-items: center; font-weight: 700; border: var(--border-w) solid var(--border-soft); color: var(--primary); background: var(--surface); }
+.mz-lesson__n.ok { background: var(--completed); border-color: var(--completed); color: #fff; }
+.mz-lesson__t { display: grid; gap: 2px; min-width: 0; } .mz-lesson__t strong { font-size: 1.02rem; } .mz-lesson__t .muted { font-size: 0.88rem; }
+.mz-lesson__m { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.mz-lesson:hover .mz-lesson__t strong { color: var(--primary); }
+@media (max-width: 640px) { .mz-lesson__link { grid-template-columns: auto minmax(0, 1fr); padding: 12px 14px; gap: 12px; } .mz-lesson__m { grid-column: 2; justify-content: flex-start; } }
+
+/* lesson body */
+.mz-ticks { gap: 10px; } .mz-ticks li { font-size: 1.02rem; line-height: 1.6; }
+.mz-code-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin: var(--space-3) 0; }
+.mz-lesson-page .lcontent > * { min-width: 0; } .mz-lesson-page .codeblock { max-width: 100%; }
+.mz-tip { display: flex; gap: 14px; align-items: flex-start; margin-top: var(--space-4); } .mz-tip svg { flex: none; margin-top: 3px; color: var(--primary); } .mz-tip p { color: var(--text-2); margin-top: 4px; }
+.lcontent section + section { margin-top: var(--space-2); }
+
+/* video */
+.mz-video { display: grid; gap: 0; overflow: hidden; }
+.mz-video__frame { position: relative; aspect-ratio: 16 / 9; background: #000; border-bottom: var(--border-w) solid var(--border); }
+.mz-video__frame iframe, .mz-video__launch { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.mz-video__launch { padding: 0; background: #000; display: block; }
+.mz-video__launch img { width: 100%; height: 100%; object-fit: cover; opacity: 0.88; transition: opacity var(--dur); }
+.mz-video__launch:hover img { opacity: 1; }
+.mz-video__play { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; display: grid; place-items: center; background: var(--primary); color: var(--primary-contrast); border: var(--border-w) solid #101418; box-shadow: 5px 5px 0 var(--mz-magenta); transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.mz-video__launch:hover .mz-video__play { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--mz-magenta); }
+:root[dir='rtl'] .mz-video__play svg[class*='lucide-play'] { transform: none; } /* media controls keep their direction in RTL */
+.mz-video__meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
+.mz-video__text { display: grid; gap: 2px; min-width: 0; flex: 1 1 260px; } .mz-video__text span { font-size: 0.85rem; }
+.mz-video__note { padding: 0 var(--space-4) var(--space-3); font-size: 0.8rem; }
+.mz-novideo { padding: var(--space-4); border: 2px dashed var(--border-soft); }
+
+/* quiz (the question/option look is the shared .quiz / .qopt; these are the extras) */
+.mz-quiz__dots { display: flex; gap: 6px; } .mz-quiz__dots span { flex: 1; height: 8px; background: var(--border-soft); }
+.mz-quiz__dots .is-answered { background: var(--completed); } .mz-quiz__dots .is-current { background: var(--primary); }
+.mz-quiz__count { font-size: 0.78rem; color: var(--text-2); }
+.mz-quiz__feedback { display: grid; gap: 12px; }
+.mz-quiz__result { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; } .mz-quiz__score { font-size: 2rem; font-weight: 700; color: var(--primary); }
+.mz-quiz__review summary { cursor: pointer; font-weight: 700; } .mz-quiz__review ol { display: grid; gap: var(--space-4); margin: var(--space-3) 0 0; padding-inline-start: 1.2em; }
+.mz-quiz__review li { display: grid; gap: 6px; }
+.mz-quiz .qopt > span { min-width: 0; overflow-wrap: anywhere; }
+
+/* Arabic: options and cards are start-aligned by the shared rtl rules; keep the lesson row arrow-free so nothing needs mirroring */
+:root[dir='rtl'] .mz-lesson__link { text-align: right; }
+
+.page > .mz-h { margin-bottom: calc(var(--space-2) * -1); }
+
+/* lesson page layout: the shared .lesson grid, but (a) the text column may shrink instead of growing around wide code,
+   and (b) the right rail only appears when there is room for it (>= 1440px); otherwise it sits under the lesson. */
+.mz-lesson-page .lcontent { grid-template-columns: minmax(0, 1fr); width: 100%; }
+.mz-lesson-page .lesson__below { grid-column: -2 / -1; }
+@media (min-width: 1180px) and (max-width: 1439px) { .mz-lesson-page { grid-template-columns: 290px minmax(0, 1fr); } }
+@media (min-width: 1440px) { .mz-lesson-page { grid-template-columns: 290px minmax(0, 1fr) 300px; } }
+
+/* Run button on code blocks */
+.codeblock__tools { display: inline-flex; gap: 8px; align-items: center; }
+.codecopy--run { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast); } .codecopy--run:hover { filter: brightness(1.1); background: var(--primary); }
+:root[dir='rtl'] .codecopy--run svg { transform: none; }
+
+/* path cards: reserve two title lines so "Computer Science" doesn't push its progress bar below the other cards */
+@media (min-width: 640px) { .mz-paths .path h3 { min-height: 2.3em; } }
+
+/* ───── certificates ───── */
+.lseg { display: inline-flex; border: var(--border-w) solid var(--border); background: var(--surface); }
+.lseg__b { position: relative; padding: 6px 16px; min-height: 40px; background: transparent; border: 0; font-weight: 700; color: var(--text); transition: color 220ms var(--ease); }
+.lseg__b + .lseg__b { border-inline-start: 2px solid var(--border-soft); }
+.lseg__b.is-on { color: var(--primary-contrast); }
+.lseg__bg { position: absolute; inset: 0; background: var(--primary); }
+.lseg__t { position: relative; }
+
+.cert-layout { display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1100px) { .cert-layout { grid-template-columns: minmax(0, 1fr) 340px; } }
+.cert-preview { display: grid; gap: var(--space-3); }
+.cert-preview__bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.cert-side { display: grid; gap: var(--space-3); align-content: start; }
+.cert-side > .chip { justify-self: start; }
+.cert-facts { display: grid; gap: var(--space-3); margin: 0; }
+.cert-facts > div { display: grid; gap: 2px; padding-bottom: var(--space-3); border-bottom: 2px solid var(--border-soft); }
+.cert-facts dt { font-size: 0.78rem; color: var(--text-2); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.cert-facts dd { margin: 0; font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; } .cert-facts dd.bad { color: var(--error); }
+.cert-actions { display: grid; gap: var(--space-2); }
+.cert-once { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; } .cert-once svg { flex: none; margin-top: 2px; color: var(--success); }
+.cert-confirm__name { padding: 14px 16px; text-align: center; font: 700 1.5rem var(--font-heading); background: var(--surface-tint); border: var(--border-w) solid var(--border); overflow-wrap: anywhere; }
+.cert-lock { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; margin-bottom: var(--space-5); }
+.cert-lock__t { display: grid; gap: var(--space-2); }
+@media (max-width: 700px) { .cert-lock { grid-template-columns: 1fr; justify-items: start; } }
+.cert-ghost { opacity: 0.38; filter: grayscale(0.85) blur(1.5px); pointer-events: none; user-select: none; }
+
+/* certificate card on the course page + the "course complete" dialog */
+.mz-cert { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; margin-top: var(--space-5); }
+.mz-cert__t { display: grid; gap: 2px; } .mz-cert.is-locked { opacity: 0.85; }
+@media (max-width: 700px) { .mz-cert { grid-template-columns: auto minmax(0, 1fr); } .mz-cert > :last-child { grid-column: 1 / -1; } }
+.cert-done { display: grid; gap: var(--space-3); justify-items: center; text-align: center; }
+.cert-done__icon { animation: pop .6s var(--ease-spring) both, floaty 2.6s ease-in-out .6s infinite; }
+
+.celebration { position: fixed; inset: 0; z-index: 400; pointer-events: none; }
+
+/* profile: certificates list */
+.cert-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.cert-list li { display: flex; align-items: center; gap: var(--space-3); padding: 10px 12px; border: 2px solid var(--border-soft); transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.cert-list li:hover { border-color: var(--primary); transform: translateX(2px); }
+:root[dir='rtl'] .cert-list li:hover { transform: translateX(-2px); }
+.cert-list li.is-off { opacity: 0.6; }
+.cert-list .list__main { flex: 1; min-width: 0; display: grid; }
+
+/* ───── Masar Neonz: XP and merged path page ───── */
+.mz-xp-row { align-items: stretch; }
+.mz-xp { display: grid; gap: 10px; align-content: start; }
+.mz-xp__v { font-size: 2rem; font-weight: 700; color: var(--primary); margin: 0; }
+.mz-xp__rules { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--text-2); }
+.mz-xp__rules b { color: var(--primary); }
+.course-main > .h-sm { margin-top: var(--space-3); }

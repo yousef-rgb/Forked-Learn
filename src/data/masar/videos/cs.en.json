@@ -1,0 +1,122 @@
+[
+  {
+    "lesson": 1,
+    "videoId": "zOjov-2OZ0E",
+    "title": "Introduction to Programming and Computer Science - Full Course",
+    "channel": "freeCodeCamp.org",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=zOjov-2OZ0E",
+    "why": "Selected because it explains Introduction to programming and computer science.",
+    "extra": []
+  },
+  {
+    "lesson": 2,
+    "videoId": "6Svu_ae5ebk",
+    "title": "CS50x - Lecture 3 - Algorithms",
+    "channel": "CS50",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=6Svu_ae5ebk",
+    "why": "Selected because it explains Algorithms.",
+    "extra": []
+  },
+  {
+    "lesson": 3,
+    "videoId": "PmAI76OGE_E",
+    "title": "CS50x - Lecture 5 - Data Structures",
+    "channel": "CS50",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=PmAI76OGE_E",
+    "why": "Selected because it explains Data structures.",
+    "extra": []
+  },
+  {
+    "lesson": 4,
+    "videoId": "FZGugFqdr60",
+    "title": "The Central Processing Unit (CPU): Crash Course Computer Science #7",
+    "channel": "CrashCourse",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=FZGugFqdr60",
+    "why": "Selected because it explains CPU architecture.",
+    "extra": []
+  },
+  {
+    "lesson": 5,
+    "videoId": "dOiA2nNJpc0",
+    "title": "Introduction to Operating System | Full Course for Beginners Mike Murphy 🌚 Lecture for Sleep & Study",
+    "channel": "LECTURES FOR SLEEP & STUDY",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=dOiA2nNJpc0",
+    "why": "Selected because it explains Operating systems.",
+    "extra": []
+  },
+  {
+    "lesson": 6,
+    "videoId": "JeNSdjKBPA8",
+    "title": "1. شبكات الحاسوب | Chapter 1, Part 1 | Computer Networking: A Top-Down Approach",
+    "channel": "Mohamed B. Abubaker",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=JeNSdjKBPA8",
+    "why": "Selected because it explains Computer networks.",
+    "extra": []
+  },
+  {
+    "lesson": 7,
+    "videoId": "4cWkVbC2bNE",
+    "title": "Database Systems - Cornell University Course (SQL, NoSQL, Large-Scale Data Analysis)",
+    "channel": "freeCodeCamp.org",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=4cWkVbC2bNE",
+    "why": "Selected because it explains Database systems.",
+    "extra": []
+  },
+  {
+    "lesson": 8,
+    "videoId": "W9B98S2mGGE",
+    "title": "Compilers Lecture 0: Introduction and Syllabus",
+    "channel": "Ghassan Shobaki Computer Science Lectures",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=W9B98S2mGGE",
+    "why": "Selected because it explains Compilers and programming languages.",
+    "extra": []
+  },
+  {
+    "lesson": 9,
+    "videoId": "sB2iQSvrcG0",
+    "title": "Software Engineering Basics",
+    "channel": "0612 TV w/ NERDfirst",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=sB2iQSvrcG0",
+    "why": "Selected because it explains Software engineering.",
+    "extra": []
+  },
+  {
+    "lesson": 10,
+    "videoId": "5NgNicANyqM",
+    "title": "Harvard CS50’s Artificial Intelligence with Python – Full University Course",
+    "channel": "freeCodeCamp.org",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=5NgNicANyqM",
+    "why": "Selected because it explains Artificial intelligence and machine learning.",
+    "extra": []
+  }
+]

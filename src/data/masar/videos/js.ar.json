@@ -1,0 +1,122 @@
+[
+  {
+    "lesson": 1,
+    "videoId": "GM6dQBmc-Xg",
+    "title": "Learn JavaScript In Arabic 2021 - #001 - Introduction And What Is JavaScript ?",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=GM6dQBmc-Xg",
+    "why": "اخترنا هذا الفيديو لأنه يشرح Introduction to JavaScript.",
+    "extra": []
+  },
+  {
+    "lesson": 2,
+    "videoId": "WaMYDuohE1A",
+    "title": "Learn JavaScript In Arabic 2021 - #010 - Data Types And Typeof Operator",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=WaMYDuohE1A",
+    "why": "اخترنا هذا الفيديو لأنه يشرح Data types and values.",
+    "extra": []
+  },
+  {
+    "lesson": 3,
+    "videoId": "jhy86kqiSsk",
+    "title": "Learn JavaScript In Arabic 2021 - #018 - Arithmetic Operators",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=jhy86kqiSsk",
+    "why": "اخترنا هذا الفيديو لأنه يشرح Arithmetic operators.",
+    "extra": []
+  },
+  {
+    "lesson": 4,
+    "videoId": "rUa4NQQn7Zc",
+    "title": "Learn JavaScript In Arabic 2021 - #033 - If Conditions",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=rUa4NQQn7Zc",
+    "why": "اخترنا هذا الفيديو لأنه يشرح Conditions.",
+    "extra": []
+  },
+  {
+    "lesson": 5,
+    "videoId": "cgr2f_wmxmY",
+    "title": "Learn JavaScript In Arabic 2021 - #049 - Looping On Sequences",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=cgr2f_wmxmY",
+    "why": "اخترنا هذا الفيديو لأنه يشرح Loops.",
+    "extra": []
+  },
+  {
+    "lesson": 6,
+    "videoId": "wJ7hjluDQHI",
+    "title": "Learn JavaScript In Arabic 2021 - #057 - Function Intro And Basic Usage",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=wJ7hjluDQHI",
+    "why": "اخترنا هذا الفيديو لأنه يشرح Functions.",
+    "extra": []
+  },
+  {
+    "lesson": 7,
+    "videoId": "MLVJhya1CV0",
+    "title": "Learn JavaScript In Arabic 2021 - #040 - Array Big Introduction",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=MLVJhya1CV0",
+    "why": "اخترنا هذا الفيديو لأنه يشرح Arrays.",
+    "extra": []
+  },
+  {
+    "lesson": 8,
+    "videoId": "UdCzA_upIbw",
+    "title": "Learn JavaScript In Arabic 2021 - #066 - Arrow Function Syntax",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=UdCzA_upIbw",
+    "why": "اخترنا هذا الفيديو لأنه يشرح Modern JavaScript functions.",
+    "extra": []
+  },
+  {
+    "lesson": 9,
+    "videoId": "AOabnOI4vOQ",
+    "title": "Learn JavaScript In Arabic 2021 - #086 - What Is DOM And Select Elements",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=AOabnOI4vOQ",
+    "why": "اخترنا هذا الفيديو لأنه يشرح The DOM.",
+    "extra": []
+  },
+  {
+    "lesson": 10,
+    "videoId": "UXmqduAHxzY",
+    "title": "Learn JavaScript In Arabic 2021 - #180 - Promise Intro And Syntax",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "sourceUrl": "https://www.youtube.com/watch?v=UXmqduAHxzY",
+    "why": "اخترنا هذا الفيديو لأنه يشرح Promises and asynchronous JavaScript.",
+    "extra": []
+  }
+]

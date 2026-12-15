@@ -1,0 +1,162 @@
+[
+  {
+    "lesson": 1,
+    "videoId": "YYXdXT2l-Gg",
+    "title": "Python Tutorial for Beginners 1: Install and Setup for Mac and Windows",
+    "channel": "Corey Schafer",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "statsSource": null,
+    "statsAsOf": null,
+    "why": "Selected from the searched Corey Schafer beginner Python tutorials.",
+    "extra": [],
+    "sourceUrl": "https://www.youtube.com/watch?v=YYXdXT2l-Gg"
+  },
+  {
+    "lesson": 3,
+    "videoId": "k9TUPpGqYTo",
+    "title": "Python Tutorial for Beginners 2: Strings - Working with Textual Data",
+    "channel": "Corey Schafer",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "statsSource": null,
+    "statsAsOf": null,
+    "why": "Selected from the searched Corey Schafer beginner Python tutorials.",
+    "extra": [],
+    "sourceUrl": "https://www.youtube.com/watch?v=k9TUPpGqYTo"
+  },
+  {
+    "lesson": 2,
+    "videoId": "khKv-8q7YmY",
+    "title": "Python Tutorial for Beginners 3: Integers and Floats - Working with Numeric Data",
+    "channel": "Corey Schafer",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "statsSource": null,
+    "statsAsOf": null,
+    "why": "Selected from the searched Corey Schafer beginner Python tutorials.",
+    "extra": [],
+    "sourceUrl": "https://www.youtube.com/watch?v=khKv-8q7YmY"
+  },
+  {
+    "lesson": 4,
+    "videoId": "DZwmZ8Usvnk",
+    "title": "Python Tutorial for Beginners 6: Conditionals and Booleans - If, Else, and Elif Statements",
+    "channel": "Corey Schafer",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "statsSource": null,
+    "statsAsOf": null,
+    "why": "Selected from the searched Corey Schafer beginner Python tutorials.",
+    "extra": [],
+    "sourceUrl": "https://www.youtube.com/watch?v=DZwmZ8Usvnk"
+  },
+  {
+    "lesson": 5,
+    "videoId": "6iF8Xb7Z3wQ",
+    "title": "Python Tutorial for Beginners 7: Loops and Iterations - For/While Loops",
+    "channel": "Corey Schafer",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "statsSource": null,
+    "statsAsOf": null,
+    "why": "Selected from the searched Corey Schafer beginner Python tutorials.",
+    "extra": [],
+    "sourceUrl": "https://www.youtube.com/watch?v=6iF8Xb7Z3wQ"
+  },
+  {
+    "lesson": 6,
+    "videoId": "W8KRzm-HUcc",
+    "title": "Python Tutorial for Beginners 4: Lists, Tuples, and Sets",
+    "channel": "Corey Schafer",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "statsSource": null,
+    "statsAsOf": null,
+    "why": "Selected from the searched Corey Schafer beginner Python tutorials.",
+    "extra": [],
+    "sourceUrl": "https://www.youtube.com/watch?v=W8KRzm-HUcc"
+  },
+  {
+    "lesson": 7,
+    "videoId": "daefaLgNkw0",
+    "title": "Python Tutorial for Beginners 5: Dictionaries - Working with Key-Value Pairs",
+    "channel": "Corey Schafer",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "statsSource": null,
+    "statsAsOf": null,
+    "why": "Selected from the searched Corey Schafer beginner Python tutorials.",
+    "extra": [],
+    "sourceUrl": "https://www.youtube.com/watch?v=daefaLgNkw0"
+  },
+  {
+    "lesson": 8,
+    "videoId": "9Os0o3wzS_I",
+    "title": "Python Tutorial for Beginners 8: Functions",
+    "channel": "Corey Schafer",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "statsSource": null,
+    "statsAsOf": null,
+    "why": "Selected from the searched Corey Schafer beginner Python tutorials.",
+    "extra": [],
+    "sourceUrl": "https://www.youtube.com/watch?v=9Os0o3wzS_I"
+  },
+  {
+    "lesson": 9,
+    "videoId": "Uh2ebFW8OYM",
+    "title": "Python Tutorial: File Objects - Reading and Writing to Files",
+    "channel": "Corey Schafer",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "statsSource": null,
+    "statsAsOf": null,
+    "why": "Selected from the searched Corey Schafer beginner Python tutorials.",
+    "extra": [
+      {
+        "videoId": "NIWwJbo-9_8",
+        "title": "Python Tutorial: Using Try/Except Blocks for Error Handling",
+        "channel": "Corey Schafer",
+        "note": "Exceptions: try, except, else and finally, with a missing-file example"
+      }
+    ],
+    "sourceUrl": "https://www.youtube.com/watch?v=Uh2ebFW8OYM"
+  },
+  {
+    "lesson": 10,
+    "videoId": "ZDa-Z5JzLYM",
+    "title": "Python OOP Tutorial 1: Classes and Instances",
+    "channel": "Corey Schafer",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "statsSource": null,
+    "statsAsOf": null,
+    "why": "Selected from the searched Corey Schafer beginner Python tutorials.",
+    "extra": [
+      {
+        "videoId": "RSl87lqOXDE",
+        "title": "Python OOP Tutorial 4: Inheritance - Creating Subclasses",
+        "channel": "Corey Schafer",
+        "note": "Inheritance, overriding methods and super()"
+      },
+      {
+        "videoId": "3ohzBxoFHAY",
+        "title": "Python OOP Tutorial 5: Special (Magic/Dunder) Methods",
+        "channel": "Corey Schafer",
+        "note": "Special methods such as __str__ and __repr__"
+      }
+    ],
+    "sourceUrl": "https://www.youtube.com/watch?v=ZDa-Z5JzLYM"
+  }
+]

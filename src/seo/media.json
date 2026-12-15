@@ -1,0 +1,108 @@
+{
+  "_readme": "Single source of truth for every image and video that search engines and AI engines should find. scripts/seo-postbuild.mjs turns it into sitemap-images.xml, sitemap-video.xml, ImageObject / VideoObject JSON-LD and the /tour and /film pages. Add a screenshot: run `npm run media:shots`, then add an entry here. Files that are listed but missing fail the build.",
+  "brandImage": {
+    "file": "/og-image.png",
+    "alt": { "en": "Forked Learn logo: a blue pixel flag next to the dot-matrix wordmark on a dark background", "ar": "شعار فوركد ليرن: علم بكسل أزرق بجانب اسم المنصة بخط منقّط على خلفية داكنة" }
+  },
+  "screenshots": [
+    {
+      "id": "landing-hero", "lang": "en", "group": "site",
+      "title": { "en": "Forked Learn home page", "ar": "الصفحة الرئيسية لفوركد ليرن (واجهة إنجليزية)" },
+      "alt": { "en": "Forked Learn home page: headline \"Learn to code. Think like an engineer.\", a pixel-art island with a flag and a five-step quest path preview", "ar": "الصفحة الرئيسية لفوركد ليرن بالواجهة الإنجليزية: عنوان Learn to code. Think like an engineer وجزيرة بكسل بعلم ومعاينة لمسار مهام من خمس خطوات" },
+      "caption": { "en": "The home page: start your journey, explore the courses or watch the 25-second film.", "ar": "الصفحة الرئيسية: ابدأ رحلتك أو استكشف الكورسات أو شاهد الفيلم التعريفي (٢٥ ثانية)." }
+    },
+    {
+      "id": "landing-hero", "lang": "ar", "group": "site",
+      "title": { "en": "Forked Learn home page in Arabic (right-to-left)", "ar": "الصفحة الرئيسية لفوركد ليرن بالعربية" },
+      "alt": { "en": "Forked Learn home page in Arabic: right-to-left layout with the headline \"Learn to code, think like an engineer\" in Arabic", "ar": "الصفحة الرئيسية لفوركد ليرن بالواجهة العربية من اليمين لليسار مع عنوان «تعلّم البرمجة، فكّر كمهندس»" },
+      "caption": { "en": "The whole site switches to Arabic with a true right-to-left layout.", "ar": "الموقع كله يتحول للعربية بتخطيط حقيقي من اليمين لليسار." }
+    },
+    {
+      "id": "landing-mobile", "lang": "en", "group": "site",
+      "title": { "en": "Forked Learn on a phone", "ar": "فوركد ليرن على الموبايل" },
+      "alt": { "en": "Forked Learn home page on a phone: headline, three buttons and the quest path preview stacked in one column", "ar": "الصفحة الرئيسية لفوركد ليرن على الموبايل: العنوان وثلاثة أزرار ومعاينة مسار المهام في عمود واحد" },
+      "caption": { "en": "Fully responsive: the same lessons and quests work on phones and tablets.", "ar": "تصميم متجاوب بالكامل: نفس الدروس والمهام تعمل على الموبايل والتابلت." }
+    },
+    {
+      "id": "landing-paths", "lang": "en", "group": "site",
+      "title": { "en": "The three learning paths", "ar": "مسارات التعلّم الثلاثة" },
+      "alt": { "en": "Three cards: Computer Science Foundations, Python Programming and JavaScript Programming, each with lesson and topic counts", "ar": "ثلاث بطاقات: أساسيات علوم الحاسب وبرمجة بايثون وبرمجة جافاسكريبت، لكل منها عدد الدروس والموضوعات" },
+      "caption": { "en": "Three paths: computer science foundations, Python and JavaScript.", "ar": "ثلاثة مسارات: أساسيات علوم الحاسب وبايثون وجافاسكريبت." }
+    },
+    {
+      "id": "dashboard", "lang": "en", "group": "app",
+      "title": { "en": "Learner dashboard", "ar": "لوحة المتعلّم (واجهة إنجليزية)" },
+      "alt": { "en": "Forked Learn dashboard showing total XP, level, day streak, learning hours and shortcuts to the AI assistant, Code Lab and learning paths", "ar": "لوحة تحكم فوركد ليرن بالإنجليزية تعرض إجمالي نقاط الخبرة والمستوى وأيام التتابع وساعات التعلّم واختصارات المساعد الذكي ومعمل الأكواد والمسارات" },
+      "caption": { "en": "The dashboard tracks XP, level, streak and learning time, and picks up where you left off.", "ar": "اللوحة تتابع نقاط الخبرة والمستوى والتتابع ووقت التعلّم وتكمل من حيث توقفت." }
+    },
+    {
+      "id": "dashboard", "lang": "ar", "group": "app",
+      "title": { "en": "Learner dashboard in Arabic", "ar": "لوحة المتعلّم بالعربية" },
+      "alt": { "en": "Forked Learn dashboard in Arabic with right-to-left layout, XP, level, streak and learning shortcuts", "ar": "لوحة تحكم فوركد ليرن بالعربية من اليمين لليسار مع نقاط الخبرة والمستوى والتتابع واختصارات التعلّم" },
+      "caption": { "en": "The signed-in app is fully translated, including right-to-left layout.", "ar": "التطبيق بعد تسجيل الدخول مترجم بالكامل بما في ذلك اتجاه الكتابة." }
+    },
+    {
+      "id": "dashboard-mobile", "lang": "en", "group": "app",
+      "title": { "en": "Dashboard on a phone", "ar": "اللوحة على الموبايل" },
+      "alt": { "en": "Forked Learn dashboard on a phone with stat cards and a bottom navigation bar: Home, Bot, Code Lab, Play, Quests, Masar", "ar": "لوحة فوركد ليرن على الموبايل مع بطاقات الإحصاءات وشريط تنقل سفلي: الرئيسية والمساعد ومعمل الأكواد واللعب والمهام ومسار" },
+      "caption": { "en": "On phones the app gets a bottom navigation bar.", "ar": "على الموبايل يظهر شريط تنقل سفلي." }
+    },
+    {
+      "id": "masar-home", "lang": "en", "group": "app",
+      "title": { "en": "Masar Neonz learning paths", "ar": "مسار نيونز: مسارات التعلّم" },
+      "alt": { "en": "Masar Neonz page: overall path progress, a continue-learning card, XP meter with level and rewards for each lesson", "ar": "صفحة مسار نيونز: تقدم المسار العام وبطاقة متابعة التعلّم وعدّاد نقاط الخبرة والمستوى ومكافآت كل درس" },
+      "caption": { "en": "Masar Neonz: video lessons, quests and XP in three paths, in Arabic or English.", "ar": "مسار نيونز: دروس فيديو ومهام ونقاط خبرة في ثلاثة مسارات بالعربية أو الإنجليزية." }
+    },
+    {
+      "id": "masar-lesson", "lang": "en", "group": "app",
+      "title": { "en": "A Python lesson inside the app", "ar": "درس بايثون داخل التطبيق" },
+      "alt": { "en": "A lesson page, \"Variables and Data Types\": lesson list with check marks, learning objectives, a video player, notes and an on-this-page outline", "ar": "صفحة درس «المتغيرات وأنواع البيانات»: قائمة الدروس بعلامات الإنجاز وأهداف التعلّم ومشغل فيديو وملاحظات وفهرس الصفحة" },
+      "caption": { "en": "Each lesson mixes reading, a video, a quiz and a place for your own notes.", "ar": "كل درس يجمع القراءة والفيديو والاختبار ومكاناً لملاحظاتك." }
+    },
+    {
+      "id": "quest-map", "lang": "en", "group": "app",
+      "title": { "en": "Quest map", "ar": "خريطة المهام" },
+      "alt": { "en": "Quest map for World 01, Computer Science Foundations: a path of quest nodes with completed, in-progress, locked and boss quests", "ar": "خريطة مهام العالم الأول، أساسيات علوم الحاسب: مسار من عُقد المهام بين مكتملة وجارية ومقفلة ومهمة الزعيم" },
+      "caption": { "en": "The quest map turns the curriculum into worlds, quests and a final boss challenge.", "ar": "خريطة المهام تحوّل المنهج إلى عوالم ومهام وتحدٍّ نهائي (Boss)." }
+    },
+    {
+      "id": "code-lab", "lang": "en", "group": "app",
+      "title": { "en": "Code Lab", "ar": "معمل الأكواد" },
+      "alt": { "en": "Code Lab: a JavaScript editor with a Fibonacci program and the output panel showing the first ten Fibonacci numbers and their sum", "ar": "معمل الأكواد: محرر جافاسكريبت ببرنامج فيبوناتشي ولوحة المخرجات تعرض أول عشرة أعداد من المتتالية ومجموعها" },
+      "caption": { "en": "Code Lab runs Python and JavaScript right in your browser. Nothing is sent to a server.", "ar": "معمل الأكواد يشغّل بايثون وجافاسكريبت داخل متصفحك، ولا يُرسل شيء إلى خادم." }
+    },
+    {
+      "id": "ai-assistant", "lang": "en", "group": "app",
+      "title": { "en": "Forked AI assistant", "ar": "المساعد الذكي Forked AI" },
+      "alt": { "en": "Forked AI chat: a question about recursion and an answer with an explanation and a Python code block with Run, Copy and Download buttons", "ar": "محادثة Forked AI: سؤال عن الدوال التكرارية وإجابة بشرح وكود بايثون مع أزرار التشغيل والنسخ والتنزيل" },
+      "caption": { "en": "Ask questions, attach code or screenshots, and run the code the assistant writes.", "ar": "اسأل، وأرفق كوداً أو لقطات شاشة، وشغّل الكود الذي يكتبه المساعد." }
+    }
+  ],
+  "film": {
+    "id": "forked-learn-film",
+    "name": { "en": "Forked Learn: brand film (25 seconds)", "ar": "فوركد ليرن: الفيلم التعريفي (٢٥ ثانية)" },
+    "description": {
+      "en": "A 25-second film about Forked Learn, the free gamified platform for learning computer science, Python and JavaScript in Arabic and English. It shows the three learning paths, the Code Lab, the Forked AI assistant, XP, achievements and certificates, and the quest map from Hello, World to the boss challenge.",
+      "ar": "فيلم تعريفي مدته ٢٥ ثانية عن فوركد ليرن، المنصة المجانية لتعلّم علوم الحاسب وبايثون وجافاسكريبت بالألعاب بالعربية والإنجليزية. يعرض المسارات الثلاثة ومعمل الأكواد والمساعد الذكي ونقاط الخبرة والإنجازات والشهادات وخريطة المهام من Hello, World حتى تحدي الزعيم."
+    },
+    "uploadDate": "2026-11-19",
+    "duration": 25,
+    "width": 1920,
+    "height": 1080,
+    "files": { "hd": "/media/forked-learn-film-1080.mp4", "sd": "/media/forked-learn-film-720.mp4" },
+    "poster": "/media/forked-learn-film-poster.jpg",
+    "thumb": "/media/forked-learn-film-thumb-720.jpg",
+    "captions": { "en": "/media/forked-learn-film.en.vtt", "ar": "/media/forked-learn-film.ar.vtt" },
+    "chapters": [
+      { "id": "chapter-01-intro", "t": 0, "end": 2.4, "thumbAt": 0.9, "en": "CODE: the future belongs to those who build it", "ar": "CODE: المستقبل لمن يبنونه" },
+      { "id": "chapter-02-fundamentals", "t": 2.4, "end": 6.4, "thumbAt": 5.2, "en": "Master the fundamentals: computer science, Python, JavaScript", "ar": "أتقن الأساسيات: علوم الحاسب وبايثون وجافاسكريبت" },
+      { "id": "chapter-03-practice", "t": 6.4, "end": 8.6, "thumbAt": 7.6, "en": "Learn. Practice. Progress.", "ar": "تعلّم. تدرّب. تقدّم." },
+      { "id": "chapter-04-bilingual", "t": 8.6, "end": 11, "thumbAt": 10.2, "en": "Arabic and English", "ar": "بالعربي والإنجليزي" },
+      { "id": "chapter-05-tools", "t": 11, "end": 15, "thumbAt": 12.2, "en": "Your ideas, your tools: Code Lab and Forked AI", "ar": "أفكارك وأدواتك: معمل الأكواد والمساعد الذكي" },
+      { "id": "chapter-06-progress", "t": 15, "end": 18, "thumbAt": 16.8, "en": "Every step takes you further: XP, achievements, certificate", "ar": "كل خطوة تقدّمك: نقاط خبرة وإنجازات وشهادة" },
+      { "id": "chapter-07-quests", "t": 18, "end": 20, "thumbAt": 19.4, "en": "From Hello, World to Boss: the quest map", "ar": "من Hello, World إلى Boss: خريطة المهام" },
+      { "id": "chapter-08-more", "t": 20, "end": 22.3, "thumbAt": 21.2, "en": "More than learning to code", "ar": "أكثر من مجرد تعلّم البرمجة" },
+      { "id": "chapter-09-start", "t": 22.3, "end": 25, "thumbAt": 23.8, "en": "Start building your future at forked-learn.vercel.app", "ar": "ابدأ بناء مستقبلك على forked-learn.vercel.app" }
+    ]
+  }
+}

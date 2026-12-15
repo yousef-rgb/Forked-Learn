@@ -1,0 +1,2190 @@
+[
+  {
+    "order": 1,
+    "slug": "intro-first-program",
+    "title": "Your First JavaScript Program",
+    "summary": "Meet JavaScript, see where it runs, and write your first program with console.log().",
+    "level": "beginner",
+    "readMinutes": 7,
+    "objectives": [
+      "Explain what JavaScript is and where it runs: the browser and the server",
+      "Describe what a JavaScript engine does",
+      "Run code in the browser console and in a file with Node.js",
+      "Use console.log() and read a basic error message"
+    ],
+    "sections": [
+      {
+        "heading": "What is JavaScript?",
+        "body": "JavaScript is a programming language. You write instructions as text, and a program reads them and carries them out. It was created in 1995 so that web pages could react to the user: open a menu, check a form, update a number without reloading the page.\n\nToday it is one of the most widely used languages in the world. Every web browser can run it, which means a JavaScript program works on almost any computer or phone without installing anything extra. Despite the similar name, JavaScript is not the same as Java. They are different languages with different rules.\n\nA web page is built from three layers. HTML describes the content, CSS describes the look, and JavaScript describes the behavior. This course focuses on the third layer.",
+        "tip": {
+          "kind": "note",
+          "text": "The official name of the standard is ECMAScript. When people say ES6 or ES2015, they mean a specific version of the language standard that added many modern features."
+        }
+      },
+      {
+        "heading": "Where JavaScript runs",
+        "body": "JavaScript runs inside a program called a **JavaScript engine**. The engine reads your code, translates it into instructions the computer understands, and runs them. Chrome and Edge use an engine called V8, Firefox uses SpiderMonkey, and Safari uses JavaScriptCore. You never talk to the engine directly, but it is the reason your code runs.\n\nIn the browser, JavaScript can change the page, react to clicks and talk to web servers. On the server, a runtime called **Node.js** (which uses the V8 engine) lets you run JavaScript outside the browser, so the same language can also build command-line tools and back-end services.\n\nThe browser and Node.js give JavaScript different extra tools. The browser has the page and its elements. Node.js has access to files and the network of the computer. The core language is the same in both.",
+        "tip": {
+          "kind": "tip",
+          "text": "You do not need to install anything to start. Every browser already contains a JavaScript engine and a console."
+        }
+      },
+      {
+        "heading": "Setting up your environment",
+        "body": "You need two things: a place to write code and a place to run it. For writing, any text editor works, but VS Code is a popular free choice that colors your code and warns you about mistakes. For running, you have two easy options.\n\nOption one is the browser. Open any page, press F12 (or right-click and choose Inspect), and open the **Console** tab. You can type a line of JavaScript there and press Enter to run it immediately.\n\nOption two is Node.js. Install it from nodejs.org, then check it in a terminal with `node --version`. If you see a version number such as `v22.0.0`, it works. Save code in a file ending in `.js` and run it with `node hello.js`.",
+        "tip": {
+          "kind": "tip",
+          "text": "If a terminal says that `node` is not found, close it and open a new one after installing. The installer updates your PATH only for new windows."
+        }
+      },
+      {
+        "heading": "Your first program",
+        "body": "Create a file called `hello.js` and type the code below. Run it with `node hello.js`, or paste the lines into the browser console.\n\n`console.log()` is a function that prints a value so you can see it. The text inside the quotes is called a string. Each instruction ends with a semicolon `;`. JavaScript can often guess where a statement ends, but writing the semicolon is a clear habit that avoids surprises.\n\nYou can print several values at once by separating them with commas. Numbers do not need quotes: `console.log(2 + 3)` calculates and prints `5`, while `console.log(\"2 + 3\")` prints the text exactly as written.",
+        "code": {
+          "lang": "javascript",
+          "code": "console.log(\"Hello, world!\");\nconsole.log(\"I am learning JavaScript.\");\nconsole.log(\"2 + 3 =\", 2 + 3);\nconsole.log(\"2 + 3\");",
+          "output": "Hello, world!\nI am learning JavaScript.\n2 + 3 = 5\n2 + 3"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Programmers start with Hello, world! because it proves the whole chain works: your editor, your install and the place where you run code."
+        }
+      },
+      {
+        "heading": "Comments, the console and reading errors",
+        "body": "A comment is a note for humans that the engine ignores. A line comment starts with `//`, and a block comment sits between `/*` and `*/`. Use comments to explain why you did something, not to repeat what the code already says.\n\nThe browser console is also your main debugging tool. Besides `console.log()`, you can use `console.error()` for problems and `console.warn()` for warnings; the browser shows them in different colors. When something goes wrong, the console prints an error with a name and a line number.\n\nTwo errors you will meet early: a `SyntaxError` means the engine could not understand the code, for example a missing closing quote. A `ReferenceError` means you used a name that does not exist, for example a misspelled `console.log`. Read the error message first. It usually tells you exactly what is wrong.",
+        "code": {
+          "lang": "javascript",
+          "code": "// This line is a comment\nconsole.log(\"Comments help humans\"); // so does this one\n/* A block comment\n   can cover many lines */\nconsole.log(\"Done\");",
+          "output": "Comments help humans\nDone"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "JavaScript is case-sensitive. `console.log` works, but `Console.log` and `console.Log` cause errors."
+        }
+      }
+    ],
+    "takeaways": [
+      "JavaScript adds behavior to web pages and also runs on servers through Node.js.",
+      "A JavaScript engine such as V8 reads your code and runs it.",
+      "You can run code in the browser console or in a .js file with node.",
+      "console.log() prints values, and the error message tells you what went wrong.",
+      "JavaScript is case-sensitive, so spelling and capital letters matter."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "Which statement about JavaScript is correct?",
+        "options": [
+          "It is the same language as Java with a shorter name",
+          "It can run in the browser and on a server with Node.js",
+          "It can only run inside Chrome",
+          "It is used only to style web pages"
+        ],
+        "answerIndex": 1,
+        "explanation": "JavaScript runs in every major browser and, with Node.js, also outside the browser. It is unrelated to Java despite the name, and styling is the job of CSS, not JavaScript."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What does a JavaScript engine do?",
+        "options": [
+          "It downloads web pages",
+          "It reads JavaScript code and runs it",
+          "It designs the layout of the page",
+          "It stores your files"
+        ],
+        "answerIndex": 1,
+        "explanation": "The engine, such as V8 or SpiderMonkey, is the program that understands your code and executes it. Downloading pages and layout are done by other parts of the browser."
+      },
+      {
+        "id": "q3",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(\"3 + 4\");",
+        "options": [
+          "7",
+          "3 + 4",
+          "34",
+          "undefined"
+        ],
+        "answerIndex": 1,
+        "explanation": "The quotes make it a string, so JavaScript prints the text exactly as written: 3 + 4. The answer 7 would appear only for `console.log(3 + 4)` without quotes."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "Why does this code fail?",
+        "code": "Console.log(\"Hi\");",
+        "options": [
+          "console.log needs two arguments",
+          "JavaScript is case-sensitive and Console is not console",
+          "Strings must use single quotes",
+          "A semicolon is missing and the engine always stops"
+        ],
+        "answerIndex": 1,
+        "explanation": "Names are case-sensitive, so `Console` is a different name from `console` and the engine reports a ReferenceError. Strings can use either quote style, and a missing semicolon alone is usually tolerated."
+      },
+      {
+        "id": "q5",
+        "type": "mcq",
+        "question": "Which line is a valid single-line comment in JavaScript?",
+        "options": [
+          "# this is a comment",
+          "// this is a comment",
+          "-- this is a comment",
+          "<!-- this is a comment -->"
+        ],
+        "answerIndex": 1,
+        "explanation": "JavaScript line comments start with //. The hash sign is Python's comment style and the dashes belong to SQL; the HTML form is for HTML pages only."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What happens when this code runs?",
+        "code": "console.Log(\"Hi\");",
+        "options": [
+          "It prints Hi",
+          "It throws a TypeError",
+          "It prints undefined",
+          "It throws a SyntaxError"
+        ],
+        "answerIndex": 1,
+        "explanation": "JavaScript is case-sensitive, so console.Log does not exist. Calling it throws a TypeError; the correct name is console.log."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "How do you run a file named app.js with Node.js?",
+        "options": [
+          "node app.js",
+          "js app.js",
+          "run app.js",
+          "console.log app.js"
+        ],
+        "answerIndex": 0,
+        "explanation": "Node.js runs a script with the node command followed by the file name: node app.js."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(\"Hello\", \"World\");",
+        "options": [
+          "HelloWorld",
+          "Hello World",
+          "Hello, World",
+          "[\"Hello\",\"World\"]"
+        ],
+        "answerIndex": 1,
+        "explanation": "console.log separates several arguments with a single space, so it prints Hello World."
+      },
+      {
+        "id": "q9",
+        "type": "mcq",
+        "question": "Where can JavaScript run?",
+        "options": [
+          "Only inside HTML files",
+          "In the browser and on servers through Node.js",
+          "Only inside CSS files",
+          "Only on phones"
+        ],
+        "answerIndex": 1,
+        "explanation": "JavaScript started in the browser, and Node.js lets the same language run on servers and on your computer."
+      },
+      {
+        "id": "q10",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "/* console.log(\"A\"); */\nconsole.log(\"B\");",
+        "options": [
+          "A",
+          "B",
+          "A B",
+          "Nothing"
+        ],
+        "answerIndex": 1,
+        "explanation": "Everything between /* and */ is a comment and is ignored, so only console.log(\"B\") runs."
+      }
+    ]
+  },
+  {
+    "order": 2,
+    "slug": "variables-data-types",
+    "title": "Variables and Data Types",
+    "summary": "Store values with let and const, learn the primitive types, and convert between them safely.",
+    "level": "beginner",
+    "readMinutes": 8,
+    "objectives": [
+      "Declare variables with let and const and explain why var is avoided",
+      "Name the primitive data types and check them with typeof",
+      "Explain dynamic typing and the difference between null and undefined",
+      "Convert between strings and numbers and predict surprising results"
+    ],
+    "sections": [
+      {
+        "heading": "Variables: let, const and var",
+        "body": "A variable is a named box that holds a value. You create one with a keyword, a name, and an optional value. Use **`let`** for a value that will change, and **`const`** for a value that should never be reassigned. Trying to reassign a `const` throws a `TypeError`.\n\nThe older keyword **`var`** still works but has confusing rules about where a variable can be seen, which you will learn in the lesson on scope. Modern code uses `const` by default, and `let` only when the value must change.\n\nNames may contain letters, digits, `_` and `$`, cannot start with a digit, and cannot be a reserved word such as `class`. The common style is camelCase: `userName`, `totalPrice`.",
+        "code": {
+          "lang": "javascript",
+          "code": "const siteName = \"Masar\";\nlet score = 10;\nscore = score + 5;\nconsole.log(siteName, score);\n\ntry {\n  siteName = \"Other\";\n} catch (error) {\n  console.log(error.name);\n}",
+          "output": "Masar 15\nTypeError"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Start with const. Change it to let only when you discover that the value really needs to change. This makes your code easier to read."
+        }
+      },
+      {
+        "heading": "Primitive data types",
+        "body": "Every value has a type. JavaScript has seven primitive types. The ones you will use every day are: **string** (text), **number** (integers and decimals, one type for both), **boolean** (`true` or `false`), **undefined** (a variable that has no value yet), and **null** (an intentional empty value). The others are **bigint** for very large integers and **symbol** for unique identifiers.\n\nStrings are written with single quotes, double quotes or backticks. Numbers include special values: `Infinity`, and `NaN` which means Not a Number and appears when a calculation makes no sense, such as `\"abc\" * 2`.\n\nPrimitive values are immutable: you cannot change a character inside a string. You can only create a new string.",
+        "code": {
+          "lang": "javascript",
+          "code": "const name = \"Sara\";\nconst age = 21;\nconst price = 9.99;\nconst isStudent = true;\nlet nothingYet;\nconst empty = null;\nconsole.log(name, age, price, isStudent);\nconsole.log(nothingYet, empty);\nconsole.log(\"abc\" * 2);",
+          "output": "Sara 21 9.99 true\nundefined null\nNaN"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "undefined means no value was ever given. null means someone chose to say there is no value. They are different, but both mean empty."
+        }
+      },
+      {
+        "heading": "Checking types with typeof",
+        "body": "The `typeof` operator returns a string naming the type of a value. It is the quickest way to see what you are working with while debugging.\n\nThere is one famous quirk: `typeof null` returns `\"object\"`. This is a historical mistake in the language that cannot be fixed without breaking old websites. To check for null, compare directly with `=== null`.\n\nArrays and functions need attention too. `typeof` reports `\"function\"` for functions, but arrays report `\"object\"`. You will learn `Array.isArray()` for arrays in lesson 7.",
+        "code": {
+          "lang": "javascript",
+          "code": "console.log(typeof \"hello\");\nconsole.log(typeof 42);\nconsole.log(typeof true);\nconsole.log(typeof undefined);\nconsole.log(typeof null);\nconsole.log(typeof 10n);",
+          "output": "string\nnumber\nboolean\nundefined\nobject\nbigint"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "typeof null is \"object\". It is a known bug that stays for compatibility. Use value === null to test for null."
+        }
+      },
+      {
+        "heading": "Dynamic typing",
+        "body": "JavaScript is **dynamically typed**: a variable does not have a fixed type. The value has a type, and the variable can hold a different type later. This is flexible, but it also means mistakes appear at run time instead of before the program starts.\n\nBecause types can change, you should be careful with names. A variable called `count` that sometimes holds a number and sometimes holds text is a bug waiting to happen. Keep each variable to one kind of value.\n\nA `const` variable cannot be reassigned, but that does not make the type check stricter. It only locks the variable to one value.",
+        "code": {
+          "lang": "javascript",
+          "code": "let x = 5;\nconsole.log(typeof x);\nx = \"five\";\nconsole.log(typeof x);\nx = false;\nconsole.log(typeof x);",
+          "output": "number\nstring\nboolean"
+        }
+      },
+      {
+        "heading": "Type conversion",
+        "body": "JavaScript converts between types in two ways. **Explicit conversion** is when you ask for it with `Number()`, `String()`, `Boolean()` or `parseInt()`. **Implicit conversion** (coercion) is when JavaScript converts automatically, and it can surprise you.\n\nThe classic surprise is the `+` operator. If either side is a string, `+` joins text. Other arithmetic operators such as `-` and `*` convert strings to numbers. That is why `\"5\" + 2` gives `\"52\"` but `\"5\" - 2` gives `3`.\n\nWhen you read numbers from user input, they usually arrive as strings. Convert them first with `Number()`. If the text is not a valid number, you get `NaN`.",
+        "code": {
+          "lang": "javascript",
+          "code": "console.log(\"5\" + 2);\nconsole.log(\"5\" - 2);\nconsole.log(Number(\"42\") + 1);\nconsole.log(Number(\"hello\"));\nconsole.log(String(100) + \"%\");\nconsole.log(parseInt(\"12px\"));",
+          "output": "52\n3\n43\nNaN\n100%\n12"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "NaN is the only value that is not equal to itself. Check for it with Number.isNaN(value), not with ===."
+        }
+      }
+    ],
+    "takeaways": [
+      "Use const by default and let when the value must change; avoid var.",
+      "Primitive types include string, number, boolean, undefined, null, bigint and symbol.",
+      "typeof reports a value's type, but typeof null is \"object\" by historical accident.",
+      "JavaScript is dynamically typed: values have types, variables do not.",
+      "The + operator joins text if either side is a string; convert input with Number() first."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "What happens when this code runs?",
+        "code": "const n = 5;\nn = 6;\nconsole.log(n);",
+        "options": [
+          "It prints 6",
+          "It prints 5",
+          "It throws a TypeError",
+          "It prints undefined"
+        ],
+        "answerIndex": 2,
+        "explanation": "A const variable cannot be reassigned, so the second line throws a TypeError. Using let instead would allow the change."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(typeof null);",
+        "options": [
+          "number",
+          "null",
+          "object",
+          "undefined"
+        ],
+        "answerIndex": 2,
+        "explanation": "typeof null returns \"object\". It is a long-standing quirk of the language, so a direct comparison with === null is the correct way to test for null."
+      },
+      {
+        "id": "q3",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(\"3\" + 4);",
+        "options": [
+          "7",
+          "34",
+          "\"34\"",
+          "NaN"
+        ],
+        "answerIndex": 1,
+        "explanation": "Because one side is a string, + joins text, so the number 4 becomes the text 4 and the result is 34. The answer 7 would need both sides to be numbers."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(\"12\" - 2);",
+        "options": [
+          "\"10\"",
+          "5",
+          "10",
+          "NaN"
+        ],
+        "answerIndex": 2,
+        "explanation": "The - operator forces both sides into numbers, so the string \"12\" becomes the number 12 and 12 - 2 is 10. Only + joins text, which is why \"12\" + 2 would give \"122\" instead."
+      },
+      {
+        "id": "q5",
+        "type": "mcq",
+        "question": "Which describes dynamic typing correctly?",
+        "options": [
+          "A variable can hold values of different types over time",
+          "A variable's type is fixed when it is declared",
+          "const makes a variable change type",
+          "Only numbers can be stored in variables"
+        ],
+        "answerIndex": 0,
+        "explanation": "In JavaScript the type belongs to the value, so a let variable can hold a number now and a string later. Fixed variable types belong to statically typed languages."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(typeof undefined);",
+        "options": [
+          "undefined",
+          "null",
+          "object",
+          "string"
+        ],
+        "answerIndex": 0,
+        "explanation": "typeof undefined gives the text \"undefined\". It is a type of its own; only typeof null gives the odd \"object\"."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "let a = \"5\";\nlet b = 2;\nconsole.log(a + b);",
+        "options": [
+          "7",
+          "52",
+          "NaN",
+          "It throws an error"
+        ],
+        "answerIndex": 1,
+        "explanation": "The + operator joins text when one side is a string, so \"5\" + 2 becomes the string \"52\"."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(Number(\"42\") + 1);",
+        "options": [
+          "421",
+          "43",
+          "NaN",
+          "42 1"
+        ],
+        "answerIndex": 1,
+        "explanation": "Number(\"42\") converts the text to the number 42, so adding 1 gives 43 instead of joining text."
+      },
+      {
+        "id": "q9",
+        "type": "mcq",
+        "question": "Which keyword should you use by default for a variable that will not be reassigned?",
+        "options": [
+          "const",
+          "let",
+          "var",
+          "No keyword is needed"
+        ],
+        "answerIndex": 0,
+        "explanation": "Use const by default. It tells readers the binding never changes, and you switch to let only when the value must change."
+      },
+      {
+        "id": "q10",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "let x;\nconsole.log(x);",
+        "options": [
+          "null",
+          "0",
+          "undefined",
+          "It throws a ReferenceError"
+        ],
+        "answerIndex": 2,
+        "explanation": "A variable that is declared but not given a value holds undefined."
+      }
+    ]
+  },
+  {
+    "order": 3,
+    "slug": "operators-expressions",
+    "title": "Operators and Expressions",
+    "summary": "Calculate, compare and combine values, and understand strict equality and truthy and falsy values.",
+    "level": "beginner",
+    "readMinutes": 8,
+    "objectives": [
+      "Use arithmetic and assignment operators, including ** and %",
+      "Choose === over == and explain why",
+      "Combine conditions with &&, || and !, and predict truthy and falsy results",
+      "Build strings with template literals and apply operator precedence"
+    ],
+    "sections": [
+      {
+        "heading": "Arithmetic and assignment",
+        "body": "An **expression** is any piece of code that produces a value, and an **operator** is a symbol that works on values. The arithmetic operators are `+`, `-`, `*`, `/`, `%` (remainder), and `**` (power). The remainder operator is very useful: `n % 2 === 0` checks whether a number is even.\n\nAssignment operators store a result in a variable. `x += 5` means `x = x + 5`, and there are matching forms `-=`, `*=`, `/=`. The operators `++` and `--` add or subtract one.\n\nRemember that JavaScript numbers are floating-point, so some decimals are not exact. `0.1 + 0.2` is not exactly `0.3`. For money, work in whole cents or round the result.",
+        "code": {
+          "lang": "javascript",
+          "code": "console.log(7 + 3, 7 - 3, 7 * 3);\nconsole.log(7 / 2, 7 % 2, 2 ** 5);\nlet x = 10;\nx += 5;\nx *= 2;\nx++;\nconsole.log(x);\nconsole.log(0.1 + 0.2);\nconsole.log((0.1 + 0.2).toFixed(2));",
+          "output": "10 4 21\n3.5 1 32\n31\n0.30000000000000004\n0.30"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "Division with / always gives a decimal result when needed: 7 / 2 is 3.5. JavaScript has no separate integer division. Use Math.floor(7 / 2) for 3."
+        }
+      },
+      {
+        "heading": "Comparison and strict equality",
+        "body": "Comparison operators produce a boolean: `>`, `<`, `>=`, `<=`, and the equality operators. JavaScript has two kinds of equality. **Strict equality** `===` compares value and type with no conversion. **Loose equality** `==` converts types first, which gives surprising results: `0 == \"\"` is `true` and `null == undefined` is `true`.\n\nBecause of these surprises, use `===` and `!==` almost always. The result is predictable: `5 === \"5\"` is `false` because a number is not a string.\n\nWhen comparing strings, JavaScript compares character by character using their codes, so `\"apple\" < \"banana\"` is `true`, but uppercase letters come before lowercase ones.",
+        "code": {
+          "lang": "javascript",
+          "code": "console.log(5 === 5, 5 === \"5\", 5 == \"5\");\nconsole.log(0 == \"\", 0 === \"\");\nconsole.log(null == undefined, null === undefined);\nconsole.log(\"apple\" < \"banana\");\nconsole.log(\"a\" < \"B\");",
+          "output": "true false true\ntrue false\ntrue false\ntrue\nfalse"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Default to === and !==. Reach for == only if you deliberately want type conversion, which is rare."
+        }
+      },
+      {
+        "heading": "Logical operators and short-circuiting",
+        "body": "The logical operators combine booleans: `&&` (and) is true only if both sides are true, `||` (or) is true if at least one side is true, and `!` (not) flips a value.\n\nIn JavaScript, `&&` and `||` do not always return a boolean. They return one of their operands. `a || b` returns `a` if it can be treated as true, otherwise `b`. `a && b` returns `a` if it is false-like, otherwise `b`. They also **short-circuit**: the right side runs only if it is needed.\n\nThis gives a common pattern for defaults: `name || \"Guest\"` uses \"Guest\" when `name` is empty. Be careful: it also replaces a valid `0` or empty string. Lesson 8 introduces `??`, which fixes this.",
+        "code": {
+          "lang": "javascript",
+          "code": "console.log(true && false, true || false, !true);\nconsole.log(\"Sara\" || \"Guest\");\nconsole.log(\"\" || \"Guest\");\nconsole.log(0 || 10);\nconsole.log(\"a\" && \"b\");\nconsole.log(0 && \"b\");",
+          "output": "false true false\nSara\nGuest\n10\nb\n0"
+        }
+      },
+      {
+        "heading": "Truthy and falsy values",
+        "body": "When JavaScript needs a boolean, for example in an `if`, it converts the value. Exactly eight values are **falsy**: `false`, `0`, `-0`, `0n`, `\"\"` (empty string), `null`, `undefined` and `NaN`. Everything else is **truthy**, including `\"0\"`, `\"false\"`, `[]` and `{}`.\n\nThis surprises beginners: an empty array is truthy, and the text `\"0\"` is truthy. You can see how any value converts by using `Boolean(value)` or the double negation `!!value`.\n\nUse truthiness for simple checks such as an empty string, but use an explicit comparison when `0` or `false` are valid values.",
+        "code": {
+          "lang": "javascript",
+          "code": "const values = [0, \"\", \"0\", [], {}, null, undefined, NaN, \"false\"];\nfor (const v of values) {\n  console.log(JSON.stringify(v), Boolean(v));\n}",
+          "output": "0 false\n\"\" false\n\"0\" true\n[] true\n{} true\nnull false\nundefined false\nnull false\n\"false\" true"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "JSON.stringify prints undefined and NaN in unusual ways, so check the output carefully. The rule is simple: only the eight falsy values convert to false."
+        }
+      },
+      {
+        "heading": "Template literals and precedence",
+        "body": "**Template literals** use backticks and make building text easy. Put any expression inside `${ }` and its value is inserted. They can also span several lines without special characters. This replaces awkward joining with `+`.\n\n**Operator precedence** decides which operator runs first. Multiplication and division run before addition and subtraction, `&&` runs before `||`, and comparison runs before logic. Parentheses override everything, and they make your intent clear, so use them whenever the order is not obvious.",
+        "code": {
+          "lang": "javascript",
+          "code": "const name = \"Sara\";\nconst items = 3;\nconst price = 4.5;\nconsole.log(`Hello ${name}, total: ${items * price} USD`);\nconsole.log(2 + 3 * 4);\nconsole.log((2 + 3) * 4);\nconsole.log(true || false && false);\nconsole.log((true || false) && false);",
+          "output": "Hello Sara, total: 13.5 USD\n14\n20\ntrue\nfalse"
+        }
+      }
+    ],
+    "takeaways": [
+      "% gives the remainder, ** is the power operator, and += style operators update variables.",
+      "Use === and !== to avoid hidden type conversion.",
+      "&& and || return one of their operands and short-circuit.",
+      "Only eight values are falsy; empty arrays, empty objects and the text \"0\" are truthy.",
+      "Template literals with ${} build strings clearly; parentheses make precedence explicit."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(5 === \"5\");",
+        "options": [
+          "true",
+          "false",
+          "undefined",
+          "TypeError"
+        ],
+        "answerIndex": 1,
+        "explanation": "=== compares type as well as value. The number 5 and the string \"5\" have different types, so the result is false. With == the answer would be true."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(\"\" || \"Guest\");",
+        "options": [
+          "Guest",
+          "",
+          "0",
+          "null"
+        ],
+        "answerIndex": 0,
+        "explanation": "The empty string is falsy, so || moves on and returns the right operand, Guest."
+      },
+      {
+        "id": "q3",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(2 + 3 * 4);",
+        "options": [
+          "14",
+          "20",
+          "9",
+          "24"
+        ],
+        "answerIndex": 0,
+        "explanation": "Multiplication has higher precedence than addition, so 3 * 4 is calculated first and then 2 is added, giving 14. Writing (2 + 3) * 4 would give 20."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "Which value is truthy?",
+        "options": [
+          "0",
+          "\"\"",
+          "[]",
+          "null"
+        ],
+        "answerIndex": 2,
+        "explanation": "An empty array is an object, and all objects are truthy. The numbers 0, the empty string and null are three of the eight falsy values."
+      },
+      {
+        "id": "q5",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(`Total: ${3 + 4}`);",
+        "options": [
+          "Total: 7",
+          "Total: 3 + 4",
+          "Total: 34",
+          "Total: ${3 + 4}"
+        ],
+        "answerIndex": 0,
+        "explanation": "Inside a template literal, ${ } evaluates the expression, so 3 + 4 becomes 7. Single or double quotes would not do this and would print the text as it is."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(17 % 5);",
+        "options": [
+          "3",
+          "2",
+          "3.4",
+          "12"
+        ],
+        "answerIndex": 1,
+        "explanation": "% gives the remainder. 17 divided by 5 is 3 with 2 left over, so the result is 2."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(2 ** 3 ** 2);",
+        "options": [
+          "64",
+          "512",
+          "36",
+          "8"
+        ],
+        "answerIndex": 1,
+        "explanation": "** is evaluated from right to left, so 3 ** 2 is 9 first, then 2 ** 9 is 512."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(5 === \"5\", 5 == \"5\");",
+        "options": [
+          "true true",
+          "false true",
+          "true false",
+          "false false"
+        ],
+        "answerIndex": 1,
+        "explanation": "=== compares type and value, so 5 === \"5\" is false. == converts the text to a number first, so 5 == \"5\" is true."
+      },
+      {
+        "id": "q9",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(null || \"guest\");",
+        "options": [
+          "null",
+          "guest",
+          "false",
+          "undefined"
+        ],
+        "answerIndex": 1,
+        "explanation": "|| returns the first truthy operand. null is falsy, so it returns \"guest\"."
+      },
+      {
+        "id": "q10",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(0 || \"\" || \"ok\" || \"no\");",
+        "options": [
+          "0",
+          "ok",
+          "no",
+          "An empty line"
+        ],
+        "answerIndex": 1,
+        "explanation": "0 and \"\" are falsy, so || skips them and stops at the first truthy value, \"ok\"."
+      }
+    ]
+  },
+  {
+    "order": 4,
+    "slug": "conditions-switch",
+    "title": "Conditions and Switch",
+    "summary": "Make programs choose: if, else if, else, switch and the ternary operator.",
+    "level": "beginner",
+    "readMinutes": 8,
+    "objectives": [
+      "Write if, else if and else chains with correct conditions",
+      "Combine and nest conditions without making them hard to read",
+      "Use switch with break, and know when a ternary is a better fit",
+      "Solve small decision-making problems like grading and ticket pricing"
+    ],
+    "sections": [
+      {
+        "heading": "if, else if and else",
+        "body": "A condition lets the program choose a path. The code in `{ }` after `if` runs only when the condition is truthy. Add `else if` for more choices and `else` for everything else. JavaScript checks them from top to bottom and runs only the first block that matches.\n\nBecause only the first match runs, the order of your conditions matters. Put the most specific or highest threshold first. If you test `score >= 50` before `score >= 90`, a score of 95 will stop at the first block.",
+        "code": {
+          "lang": "javascript",
+          "code": "function grade(score) {\n  if (score >= 90) {\n    return \"A\";\n  } else if (score >= 75) {\n    return \"B\";\n  } else if (score >= 50) {\n    return \"C\";\n  } else {\n    return \"F\";\n  }\n}\nconsole.log(grade(95), grade(80), grade(50), grade(20));",
+          "output": "A B C F"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "Always use { } even for one-line blocks. Without them, adding a second line later is a common source of bugs."
+        }
+      },
+      {
+        "heading": "Combining and nesting conditions",
+        "body": "Use `&&`, `||` and `!` to build one condition from several. A person can enter if they are old enough and have a ticket: `age >= 18 && hasTicket`.\n\nYou can also place an `if` inside another `if`. This is called nesting. A little nesting is fine, but deep nesting is hard to read. Two techniques help: combine conditions with `&&`, or use an **early return** that handles the invalid case first and leaves the main logic flat.",
+        "code": {
+          "lang": "javascript",
+          "code": "function canEnter(age, hasTicket) {\n  if (age < 18) return \"Too young\";\n  if (!hasTicket) return \"Buy a ticket\";\n  return \"Welcome\";\n}\nconsole.log(canEnter(15, true));\nconsole.log(canEnter(20, false));\nconsole.log(canEnter(20, true));",
+          "output": "Too young\nBuy a ticket\nWelcome"
+        }
+      },
+      {
+        "heading": "The switch statement",
+        "body": "`switch` compares one value against several `case` labels using strict equality (`===`). When a case matches, the code runs from that case onward. The keyword `break` stops it. Without `break`, execution **falls through** into the next case. Use `default` for the case where nothing matches.\n\nSwitch is a good fit when you compare one value against many fixed options, such as a day number or a command name. For ranges like `score >= 90`, use `if` and `else if`.\n\nFall-through is sometimes useful on purpose: several cases can share the same code if you stack them without a `break` between.",
+        "code": {
+          "lang": "javascript",
+          "code": "function dayType(day) {\n  switch (day) {\n    case \"sat\":\n    case \"sun\":\n      return \"weekend\";\n    case \"mon\":\n    case \"tue\":\n    case \"wed\":\n    case \"thu\":\n    case \"fri\":\n      return \"weekday\";\n    default:\n      return \"unknown\";\n  }\n}\nconsole.log(dayType(\"sun\"), dayType(\"tue\"), dayType(\"xyz\"));",
+          "output": "weekend weekday unknown"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "In a function, return exits immediately, so you do not need break after a return."
+        }
+      },
+      {
+        "heading": "The ternary operator",
+        "body": "The **ternary operator** `condition ? valueIfTrue : valueIfFalse` is a compact if-else that produces a value. It is perfect for small choices inside an expression or a template literal.\n\nKeep it simple. A ternary with one condition and two short values is easy to read. Chaining several ternaries together quickly becomes confusing, and an if-else chain is clearer.\n\nThe difference from `if`: `if` is a statement that does something, while a ternary is an expression that gives back a value you can store or print.",
+        "code": {
+          "lang": "javascript",
+          "code": "const age = 20;\nconst status = age >= 18 ? \"adult\" : \"minor\";\nconsole.log(status);\nconst count = 1;\nconsole.log(`You have ${count} item${count === 1 ? \"\" : \"s\"}`);",
+          "output": "adult\nYou have 1 item"
+        }
+      },
+      {
+        "heading": "Practical decision-making",
+        "body": "Real programs combine these tools. A good approach is to write each rule in plain language first, then translate it into conditions. Handle invalid input first, then the special cases, then the general case.\n\nConsider ticket pricing: children under 6 are free, children under 18 pay 5, seniors of 65 or older pay 7, and everyone else pays 10. Notice that the age ranges do not overlap, so the order only needs to keep them in a clear sequence. Test boundary values such as 5, 6, 17, 18 and 65, because most bugs hide at the edges.",
+        "code": {
+          "lang": "javascript",
+          "code": "function ticketPrice(age) {\n  if (typeof age !== \"number\" || age < 0) return \"invalid\";\n  if (age < 6) return 0;\n  if (age < 18) return 5;\n  if (age >= 65) return 7;\n  return 10;\n}\nconsole.log([5, 6, 17, 18, 64, 65, -1].map(ticketPrice).join(\", \"));",
+          "output": "0, 5, 5, 10, 10, 7, invalid"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Test the boundaries: the values just below, at and just above each threshold."
+        }
+      }
+    ],
+    "takeaways": [
+      "if / else if / else runs only the first matching block, so order matters.",
+      "Early returns keep code flat; combine conditions with &&, || and !.",
+      "switch uses === and needs break (or return) to stop falling through.",
+      "A ternary is an expression for small, simple choices.",
+      "Test boundary values where decisions change."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const x = 50;\nif (x > 100) console.log(\"Big\");\nelse if (x > 10) console.log(\"Medium\");\nelse console.log(\"Small\");",
+        "options": [
+          "Big",
+          "Medium",
+          "Small",
+          "Nothing"
+        ],
+        "answerIndex": 1,
+        "explanation": "The first condition x > 100 is false for 50. The second, x > 10, is true, so Medium prints and the remaining branches are skipped."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "switch (1) {\n  case 1: console.log(\"one\");\n  case 2: console.log(\"two\");\n  default: console.log(\"three\");\n}",
+        "options": [
+          "one",
+          "one then two",
+          "one, two, then three",
+          "two"
+        ],
+        "answerIndex": 2,
+        "explanation": "There is no break, so after the match at case 1 execution falls through to every following case, including default. All three lines print."
+      },
+      {
+        "id": "q3",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(7 % 2 === 0 ? \"even\" : \"odd\");",
+        "options": [
+          "odd",
+          "even",
+          "true",
+          "undefined"
+        ],
+        "answerIndex": 0,
+        "explanation": "7 % 2 is 1, which is not 0, so the condition is false and the ternary returns the second value, odd."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "Why does this function never return B?",
+        "code": "function grade(score) {\n  if (score >= 50) return \"A\";\n  else if (score >= 75) return \"B\";\n  return \"F\";\n}",
+        "options": [
+          "B is not a valid string",
+          "The first condition is also true for scores of 80, so it returns A",
+          "Functions cannot return strings",
+          "else if is not allowed after if"
+        ],
+        "answerIndex": 1,
+        "explanation": "A score of 80 satisfies score >= 50, which is checked first, so the function returns A for every score from 50 up. The highest threshold should be tested first."
+      },
+      {
+        "id": "q5",
+        "type": "mcq",
+        "question": "When is switch the best choice?",
+        "options": [
+          "Comparing one value to many fixed options",
+          "Checking numeric ranges like >= 90",
+          "Running a block once",
+          "Looping over a list"
+        ],
+        "answerIndex": 0,
+        "explanation": "switch matches one value against fixed cases using ===. Ranges are better handled with if / else if, and loops are a different tool."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const n = 7;\nconsole.log(n % 2 === 0 ? \"even\" : \"odd\");",
+        "options": [
+          "even",
+          "odd",
+          "7",
+          "true"
+        ],
+        "answerIndex": 1,
+        "explanation": "7 % 2 is 1, so the condition n % 2 === 0 is false and the ternary picks the second value, \"odd\"."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const c = 2;\nswitch (c) {\n  case 1: console.log(\"one\");\n  case 2: console.log(\"two\");\n  case 3: console.log(\"three\"); break;\n  default: console.log(\"other\");\n}",
+        "options": [
+          "two",
+          "two, three",
+          "two, three, other",
+          "one, two, three"
+        ],
+        "answerIndex": 1,
+        "explanation": "Without break, execution falls through from case 2 into case 3 until the break, so it prints two and then three."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const n = 15;\nif (n > 5) console.log(\"big\");\nelse if (n > 10) console.log(\"huge\");",
+        "options": [
+          "big",
+          "huge",
+          "big, huge",
+          "Nothing"
+        ],
+        "answerIndex": 0,
+        "explanation": "Only the first matching branch runs. 15 > 5 is true, so it prints big and never checks n > 10."
+      },
+      {
+        "id": "q9",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const a = true, b = false;\nconsole.log(!(a && b));",
+        "options": [
+          "true",
+          "false",
+          "undefined",
+          "It throws an error"
+        ],
+        "answerIndex": 0,
+        "explanation": "a && b is false because b is false, and ! flips false to true."
+      },
+      {
+        "id": "q10",
+        "type": "mcq",
+        "question": "A function returns \"pass\" when score >= 50. Which test values check it best?",
+        "options": [
+          "10 and 90",
+          "49, 50 and 51",
+          "0 and 100 only",
+          "50 only"
+        ],
+        "answerIndex": 1,
+        "explanation": "Bugs hide at the boundary where the decision changes, so test just below, on, and just above 50."
+      }
+    ]
+  },
+  {
+    "order": 5,
+    "slug": "loops-iteration",
+    "title": "Loops and Iteration",
+    "summary": "Repeat work with for, while and do...while, control loops with break and continue, and use for...of and for...in.",
+    "level": "beginner",
+    "readMinutes": 8,
+    "objectives": [
+      "Write for, while and do...while loops and avoid infinite loops",
+      "Use break and continue to control a loop",
+      "Choose between for...of and for...in",
+      "Use nested loops and recognize common iteration patterns"
+    ],
+    "sections": [
+      {
+        "heading": "The for loop",
+        "body": "A loop repeats a block of code. The classic `for` loop has three parts in parentheses: an initializer (`let i = 0`), a condition (`i < 5`) that is checked before every round, and an update (`i++`) that runs after every round. The loop stops as soon as the condition becomes false.\n\nThe variable `i` is called the loop counter. It is declared with `let` so that each round has its own `i`. Counting starts at 0 in programming, which matches how arrays are numbered later.\n\nYou can count up, down, or in steps: `i += 2` visits every second number.",
+        "code": {
+          "lang": "javascript",
+          "code": "for (let i = 0; i < 5; i++) {\n  console.log(\"Round\", i);\n}\nfor (let n = 10; n > 0; n -= 3) {\n  console.log(n);\n}",
+          "output": "Round 0\nRound 1\nRound 2\nRound 3\nRound 4\n10\n7\n4\n1"
+        }
+      },
+      {
+        "heading": "while and do...while",
+        "body": "Use `while` when you do not know in advance how many rounds you need. It checks the condition first, so the body may never run. A `do...while` loop runs the body once and then checks, so it always runs at least once.\n\nThe key danger is the **infinite loop**: if nothing inside the loop ever makes the condition false, the program never stops. Always make sure something changes in each round.\n\nA good example is repeating until a value is small enough, such as dividing a number by two until it reaches 1 and counting the steps.",
+        "code": {
+          "lang": "javascript",
+          "code": "let n = 20;\nlet steps = 0;\nwhile (n > 1) {\n  n = n / 2;\n  steps++;\n}\nconsole.log(n, steps);\n\nlet k = 10;\ndo {\n  console.log(\"runs once, k =\", k);\n} while (k < 5);",
+          "output": "0.625 5\nruns once, k = 10"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "If your browser tab freezes, you probably wrote an infinite loop. Check that the loop variable really changes every round."
+        }
+      },
+      {
+        "heading": "break and continue",
+        "body": "`break` ends the whole loop immediately. `continue` skips the rest of the current round and jumps to the next one. They help when you search for something or want to ignore certain values.\n\nUse `break` when you have found what you need, so the loop does not do extra work. Use `continue` to filter out cases at the top of the loop, which avoids deep nesting inside the body.",
+        "code": {
+          "lang": "javascript",
+          "code": "for (let i = 1; i <= 10; i++) {\n  if (i % 2 === 0) continue;\n  if (i > 7) break;\n  console.log(i);\n}",
+          "output": "1\n3\n5\n7"
+        }
+      },
+      {
+        "heading": "for...of and for...in",
+        "body": "`for...of` goes through the **values** of an iterable such as an array or a string. It is the cleanest way to visit every item when you do not need the index.\n\n`for...in` goes through the **keys** (property names) of an object. For an array it gives the indexes as strings, which is rarely what you want, so use `for...of` for arrays and `for...in` for plain objects.\n\nTo get both the index and the value of an array, use `array.entries()` with destructuring: `for (const [i, v] of arr.entries())`.",
+        "code": {
+          "lang": "javascript",
+          "code": "const colors = [\"red\", \"green\", \"blue\"];\nfor (const c of colors) console.log(c);\nfor (const ch of \"JS\") console.log(ch);\n\nconst user = { name: \"Sara\", age: 21 };\nfor (const key in user) console.log(key, \"=\", user[key]);\n\nfor (const [i, c] of colors.entries()) console.log(i, c);",
+          "output": "red\ngreen\nblue\nJ\nS\nname = Sara\nage = 21\n0 red\n1 green\n2 blue"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "const works in for...of because each round creates a new variable. You do not reassign it."
+        }
+      },
+      {
+        "heading": "Nested loops and patterns",
+        "body": "A loop inside another loop is a **nested loop**. The inner loop runs completely for each round of the outer loop. If the outer loop runs 3 times and the inner runs 4 times, the body runs 12 times. Nested loops are used for tables, grids and comparing every item with every other item.\n\nSome iteration patterns appear again and again: **accumulate** (add values into a total), **count** (how many items match), **find** (stop at the first match), and **build** (create a new list or string). Most loop problems are one of these four.",
+        "code": {
+          "lang": "javascript",
+          "code": "let table = \"\";\nfor (let row = 1; row <= 3; row++) {\n  let line = \"\";\n  for (let col = 1; col <= 3; col++) {\n    line += row * col + \" \";\n  }\n  table += line.trim() + \"\\n\";\n}\nconsole.log(table.trim());\n\nlet total = 0;\nfor (const n of [4, 8, 15]) total += n;\nconsole.log(\"total:\", total);",
+          "output": "1 2 3\n2 4 6\n3 6 9\ntotal: 27"
+        }
+      }
+    ],
+    "takeaways": [
+      "A for loop has an initializer, a condition and an update; counting starts at 0.",
+      "while may run zero times, do...while always runs once; make sure the condition can become false.",
+      "break stops the loop and continue skips to the next round.",
+      "Use for...of for values of arrays and strings, for...in for keys of objects.",
+      "Common patterns are accumulate, count, find and build."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const out = [];\nfor (let i = 0; i < 3; i++) out.push(i);\nconsole.log(out.join(\" \"));",
+        "options": [
+          "0 1 2",
+          "1 2 3",
+          "0 1 2 3",
+          "1 2"
+        ],
+        "answerIndex": 0,
+        "explanation": "The counter starts at 0 and the loop stops once i < 3 is false, so it prints 0, 1 and 2 on one line."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "How many times does the body run?",
+        "code": "let x = 5;\nlet runs = 0;\ndo { runs++; } while (x < 3);\nconsole.log(runs);",
+        "options": [
+          "0",
+          "1",
+          "5",
+          "It never stops"
+        ],
+        "answerIndex": 1,
+        "explanation": "A do...while loop runs the body first and checks the condition afterward, so it runs once even though x < 3 is false from the start."
+      },
+      {
+        "id": "q3",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const out = [];\nfor (let i = 1; i <= 3; i++) {\n  if (i === 2) continue;\n  out.push(i);\n}\nconsole.log(out.join(\" \"));",
+        "options": [
+          "1 2",
+          "1 2 3",
+          "1 3",
+          "2 3"
+        ],
+        "answerIndex": 2,
+        "explanation": "When i is 2, continue skips the push for that round, so only 1 and 3 are collected."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const out = [];\nfor (const k in [\"a\", \"b\"]) out.push(k);\nconsole.log(out.join(\" \"));",
+        "options": [
+          "a b",
+          "0 1",
+          "length",
+          "a b length"
+        ],
+        "answerIndex": 1,
+        "explanation": "for...in visits the keys of the array, which are the indexes 0 and 1 (as strings). To get the values a and b you would use for...of."
+      },
+      {
+        "id": "q5",
+        "type": "mcq",
+        "question": "How many times does console.log run?",
+        "code": "let count = 0;\nfor (let i = 0; i < 3; i++) {\n  for (let j = 0; j < 2; j++) {\n    count++;\n  }\n}\nconsole.log(count);",
+        "options": [
+          "3",
+          "4",
+          "6",
+          "9"
+        ],
+        "answerIndex": 2,
+        "explanation": "The outer loop runs 3 times and the inner loop runs 2 times for each of them, so the body runs 3 * 2 = 6 times."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "let s = 0;\nfor (let i = 1; i <= 4; i++) s += i;\nconsole.log(s);",
+        "options": [
+          "4",
+          "10",
+          "6",
+          "15"
+        ],
+        "answerIndex": 1,
+        "explanation": "The loop adds 1, 2, 3 and 4 to s, which gives 10."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "for (let i = 0; i < 5; i++) {\n  if (i === 3) break;\n  console.log(i);\n}",
+        "options": [
+          "0, 1, 2",
+          "0, 1, 2, 3",
+          "0, 1, 2, 4",
+          "0, 1, 2, 3, 4"
+        ],
+        "answerIndex": 0,
+        "explanation": "When i reaches 3, break ends the loop before console.log runs, so only 0, 1 and 2 are printed."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "let r = \"\";\nfor (const ch of \"abc\") r = ch + r;\nconsole.log(r);",
+        "options": [
+          "abc",
+          "cba",
+          "bca",
+          "a b c"
+        ],
+        "answerIndex": 1,
+        "explanation": "Each letter is added in front of r, so the text is built in reverse: cba."
+      },
+      {
+        "id": "q9",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const o = { a: 1, b: 2 };\nconst keys = [];\nfor (const k in o) keys.push(k);\nconsole.log(keys.join(\"\"));",
+        "options": [
+          "ab",
+          "12",
+          "a1b2",
+          "undefined"
+        ],
+        "answerIndex": 0,
+        "explanation": "for...in loops over the keys of an object, so it collects \"a\" and \"b\" and join(\"\") glues them into ab."
+      },
+      {
+        "id": "q10",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "for (let i = 1; i <= 5; i++) {\n  if (i % 2 === 0) continue;\n  console.log(i);\n}",
+        "options": [
+          "1, 3, 5",
+          "2, 4",
+          "1, 2, 3, 4, 5",
+          "1, 3"
+        ],
+        "answerIndex": 0,
+        "explanation": "continue skips the rest of the round for even numbers, so only the odd numbers 1, 3 and 5 are printed."
+      }
+    ]
+  },
+  {
+    "order": 6,
+    "slug": "functions-scope",
+    "title": "Functions and Scope",
+    "summary": "Package code into reusable functions, and understand scope, closures and hoisting.",
+    "level": "beginner",
+    "readMinutes": 9,
+    "objectives": [
+      "Write function declarations, function expressions and arrow functions",
+      "Use parameters, default values and return values correctly",
+      "Explain block scope and function scope, and why let and const differ from var",
+      "Describe closures and hoisting with a small example"
+    ],
+    "sections": [
+      {
+        "heading": "Function declarations and expressions",
+        "body": "A **function** is a named block of code you can run whenever you need it. You define it once and call it many times. A **function declaration** starts with the keyword `function`, followed by a name, parameters in parentheses and a body in braces. The values you pass when calling are called **arguments**.\n\nA function can **return** a value with `return`, which also ends the function. If there is no `return`, the function gives back `undefined`.\n\nA **function expression** stores a function in a variable: `const double = function (n) { return n * 2; };`. It behaves the same way when called, but there is one difference in hoisting, which you will see later in this lesson.",
+        "code": {
+          "lang": "javascript",
+          "code": "function add(a, b) {\n  return a + b;\n}\nconst double = function (n) {\n  return n * 2;\n};\nfunction noReturn() {\n  const x = 1;\n}\nconsole.log(add(2, 3));\nconsole.log(double(4));\nconsole.log(noReturn());",
+          "output": "5\n8\nundefined"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Give a function one clear job and a name that says what it does, such as calculateTotal or isValidEmail."
+        }
+      },
+      {
+        "heading": "Arrow functions",
+        "body": "**Arrow functions** are a shorter way to write function expressions: `(a, b) => a + b`. If the body is a single expression, you can leave out the braces and the `return`, and the value is returned automatically. With one parameter, the parentheses are optional. With braces, you must write `return` yourself.\n\nArrow functions are very common as short callbacks, for example with array methods in lesson 8. They also handle the keyword `this` differently from regular functions, which matters when you work with objects and classes.",
+        "code": {
+          "lang": "javascript",
+          "code": "const add = (a, b) => a + b;\nconst square = n => n * n;\nconst greet = (name) => {\n  const text = `Hello, ${name}`;\n  return text;\n};\nconst makeUser = (name) => ({ name });\nconsole.log(add(2, 3), square(4));\nconsole.log(greet(\"Sara\"));\nconsole.log(makeUser(\"Ali\"));",
+          "output": "5 16\nHello, Sara\n{ name: 'Ali' }"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "To return an object literal from an arrow function with a short body, wrap it in parentheses: () => ({ ... }). Otherwise the braces are read as a function body."
+        }
+      },
+      {
+        "heading": "Parameters and default values",
+        "body": "Parameters are the names a function uses for its inputs. If you call a function with fewer arguments than parameters, the missing ones are `undefined`. A **default parameter** gives a parameter a fallback value: `function greet(name = \"Guest\")`. The default is used only when the argument is missing or `undefined`.\n\nA **rest parameter** `...numbers` collects all remaining arguments into a real array. It must be the last parameter. This lets a function accept any number of inputs.",
+        "code": {
+          "lang": "javascript",
+          "code": "function greet(name = \"Guest\", punctuation = \"!\") {\n  return `Hello, ${name}${punctuation}`;\n}\nconsole.log(greet());\nconsole.log(greet(\"Sara\"));\nconsole.log(greet(undefined, \"?\"));\n\nfunction sum(...numbers) {\n  let total = 0;\n  for (const n of numbers) total += n;\n  return total;\n}\nconsole.log(sum(1, 2, 3, 4));",
+          "output": "Hello, Guest!\nHello, Sara!\nHello, Guest?\n10"
+        }
+      },
+      {
+        "heading": "Scope",
+        "body": "**Scope** decides where a variable can be used. Variables declared with `let` and `const` have **block scope**: they exist only inside the nearest pair of braces `{ }`. Variables declared with `var` have **function scope**: they ignore blocks such as `if` and `for` and are visible in the whole function. This is why `var` causes confusing bugs.\n\nVariables declared outside all functions are in the **global scope** and can be seen everywhere. Keep globals to a minimum because any code can change them.\n\nInner scopes can see variables of outer scopes, but not the other way around. This chain of scopes is called the scope chain.",
+        "code": {
+          "lang": "javascript",
+          "code": "function demo() {\n  if (true) {\n    var a = \"var\";\n    let b = \"let\";\n  }\n  console.log(a);\n  try {\n    console.log(b);\n  } catch (e) {\n    console.log(e.name);\n  }\n}\ndemo();\n\nlet total = 100;\nfunction show() {\n  const local = total + 1;\n  return local;\n}\nconsole.log(show());",
+          "output": "var\nReferenceError\n101"
+        }
+      },
+      {
+        "heading": "Closures and hoisting",
+        "body": "A **closure** is a function that remembers the variables from the place where it was created, even after that outer function has finished. Closures let you keep private state. In the example, `count` cannot be reached from outside, but the returned function can still use and change it.\n\n**Hoisting** means JavaScript registers declarations before it runs the code. Function declarations are fully hoisted, so you can call them before they appear in the file. A `var` variable is hoisted but starts as `undefined`. A `let` or `const` variable is hoisted too, but you cannot use it before its line: it is in the **temporal dead zone** and throws a `ReferenceError`. Function expressions follow the rule of the variable that holds them.",
+        "code": {
+          "lang": "javascript",
+          "code": "function makeCounter() {\n  let count = 0;\n  return () => {\n    count++;\n    return count;\n  };\n}\nconst counter = makeCounter();\nconsole.log(counter(), counter(), counter());\n\nconsole.log(early());\nfunction early() {\n  return \"declarations are hoisted\";\n}\nconsole.log(typeof hoisted);\nvar hoisted = 1;",
+          "output": "1 2 3\ndeclarations are hoisted\nundefined"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "A closure does not copy the value. It keeps access to the variable itself, which is why the counter keeps increasing."
+        }
+      }
+    ],
+    "takeaways": [
+      "A function without return gives back undefined.",
+      "Arrow functions are short; wrap a returned object literal in parentheses.",
+      "Default parameters apply when the argument is missing or undefined; rest parameters collect extra arguments.",
+      "let and const are block-scoped; var is function-scoped.",
+      "Closures remember outer variables; function declarations are hoisted and let/const are in the temporal dead zone."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const f = (x) => { x * 2; };\nconsole.log(f(3));",
+        "options": [
+          "undefined",
+          "6",
+          "NaN",
+          "null"
+        ],
+        "answerIndex": 0,
+        "explanation": "The function body has braces but no return statement, so the call returns undefined. Writing return x * 2 would give 6."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "function hi(name = \"Guest\") { return `Hi, ${name}`; }\nconsole.log(hi());",
+        "options": [
+          "Hi, Guest",
+          "Hi, undefined",
+          "Hi, ",
+          "TypeError"
+        ],
+        "answerIndex": 0,
+        "explanation": "No argument is passed, so the default value Guest is used for name."
+      },
+      {
+        "id": "q3",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "function f() {\n  if (true) { var x = 2; }\n  return x;\n}\nconsole.log(f());",
+        "options": [
+          "1",
+          "2",
+          "undefined",
+          "ReferenceError"
+        ],
+        "answerIndex": 1,
+        "explanation": "Because x is declared with var, it has function scope and is visible after the if block, so it prints 2. With let it would be a ReferenceError."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "function make() {\n  let c = 0;\n  return () => ++c;\n}\nconst next = make();\nconst a = next();\nconst b = next();\nconsole.log(a, b);",
+        "options": [
+          "1 1",
+          "1 2",
+          "0 1",
+          "2 2"
+        ],
+        "answerIndex": 1,
+        "explanation": "The returned function keeps access to the same count variable, so the second call continues from the first and the output is 1 then 2."
+      },
+      {
+        "id": "q5",
+        "type": "mcq",
+        "question": "What does this code do?",
+        "code": "console.log(n);\nlet n = 5;",
+        "options": [
+          "Prints undefined",
+          "Prints 5",
+          "Throws a ReferenceError",
+          "Prints null"
+        ],
+        "answerIndex": 2,
+        "explanation": "let variables are in the temporal dead zone until their line runs, so reading n before it throws a ReferenceError. A var would print undefined instead."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "function hi(name = \"friend\") {\n  return \"Hi \" + name;\n}\nconsole.log(hi());",
+        "options": [
+          "Hi undefined",
+          "Hi friend",
+          "Hi",
+          "It throws an error"
+        ],
+        "answerIndex": 1,
+        "explanation": "The default value \"friend\" is used because no argument was passed for name."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "function count(...args) {\n  return args.length;\n}\nconsole.log(count(5, 6, 7, 8));",
+        "options": [
+          "1",
+          "3",
+          "4",
+          "undefined"
+        ],
+        "answerIndex": 2,
+        "explanation": "The rest parameter ...args collects every argument into an array, and it holds four values here."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "function counter() {\n  let c = 0;\n  return () => ++c;\n}\nconst next = counter();\nnext();\nnext();\nconsole.log(next());",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "0"
+        ],
+        "answerIndex": 2,
+        "explanation": "The inner function remembers c. The first two calls make it 1 and 2, and the third call returns 3."
+      },
+      {
+        "id": "q9",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "if (true) {\n  var a = 1;\n  let b = 2;\n}\nconsole.log(typeof a, typeof b);",
+        "options": [
+          "number number",
+          "number undefined",
+          "undefined number",
+          "undefined undefined"
+        ],
+        "answerIndex": 1,
+        "explanation": "var ignores block scope, so a still exists after the if block. let b lives only inside the block, so typeof b is \"undefined\"."
+      },
+      {
+        "id": "q10",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const f = () => ({ ok: true });\nconsole.log(f().ok);",
+        "options": [
+          "true",
+          "undefined",
+          "{ ok: true }",
+          "It throws a SyntaxError"
+        ],
+        "answerIndex": 0,
+        "explanation": "The parentheses make the arrow function return an object literal, so f().ok is true."
+      }
+    ]
+  },
+  {
+    "order": 7,
+    "slug": "arrays-objects",
+    "title": "Arrays and Objects",
+    "summary": "Store lists and structured data, and use destructuring, spread and rest to work with them.",
+    "level": "beginner",
+    "readMinutes": 9,
+    "objectives": [
+      "Create arrays, read and change items by index, and use basic array methods",
+      "Create objects, read and change properties, and write object methods",
+      "Work with nested data safely",
+      "Use destructuring, spread and rest operators"
+    ],
+    "sections": [
+      {
+        "heading": "Arrays",
+        "body": "An **array** is an ordered list of values. Create one with square brackets. Each item has an **index** starting at 0, and `length` tells you how many items there are. The last item is at `length - 1`, and you can also use `.at(-1)` to read from the end. Reading an index that does not exist gives `undefined`.\n\nUseful methods: `push` adds to the end, `pop` removes the last item, `unshift` adds to the start, `shift` removes the first, `slice` copies a part, `includes` checks for a value, and `join` makes a string.\n\nAn array is an object, so `typeof []` is `\"object\"`. Use `Array.isArray(value)` to check for an array.",
+        "code": {
+          "lang": "javascript",
+          "code": "const fruits = [\"apple\", \"banana\"];\nfruits.push(\"cherry\");\nconsole.log(fruits.length, fruits[0], fruits.at(-1));\nconsole.log(fruits[10]);\nfruits.pop();\nconsole.log(fruits.includes(\"banana\"), fruits.join(\" & \"));\nconsole.log(typeof fruits, Array.isArray(fruits));\nconsole.log(fruits.slice(1));",
+          "output": "3 apple cherry\nundefined\ntrue apple & banana\nobject true\n[ 'banana' ]"
+        }
+      },
+      {
+        "heading": "Objects and properties",
+        "body": "An **object** groups related data as **key-value pairs** called properties. Create one with braces. Read a property with dot notation `user.name` or bracket notation `user[\"name\"]`. Use brackets when the key is stored in a variable or contains unusual characters.\n\nYou can add, change or delete properties at any time, even on a `const` object: `const` stops you from reassigning the variable, not from changing what is inside the object.\n\nA function stored in an object is called a **method**. Inside a method, `this` refers to the object it was called on. Use regular method syntax rather than an arrow function if you need `this`.",
+        "code": {
+          "lang": "javascript",
+          "code": "const user = {\n  name: \"Sara\",\n  age: 21,\n  greet() {\n    return `Hi, I am ${this.name}`;\n  },\n};\nuser.age = 22;\nuser.city = \"Cairo\";\ndelete user.age;\nconst key = \"name\";\nconsole.log(user[key], user.city, user.age);\nconsole.log(user.greet());\nconsole.log(\"city\" in user, Object.keys(user));",
+          "output": "Sara Cairo undefined\nHi, I am Sara\ntrue [ 'name', 'greet', 'city' ]"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "const protects the variable, not the contents. A const array can still have items pushed into it."
+        }
+      },
+      {
+        "heading": "Nested data",
+        "body": "Real data is often nested: objects inside arrays and arrays inside objects. You reach inside by chaining dots, brackets or both: `school.students[0].name`. Reading a property of something that is `undefined` throws a `TypeError`, so check that each level exists first. Optional chaining `?.` (lesson 8) makes this safe.\n\nLoop over arrays of objects with `for...of`, which is the most common data shape you will meet, for example the response from a web API.",
+        "code": {
+          "lang": "javascript",
+          "code": "const school = {\n  name: \"Masar Academy\",\n  students: [\n    { name: \"Sara\", grades: [90, 85] },\n    { name: \"Ali\", grades: [70, 95] },\n  ],\n};\nconsole.log(school.students[1].name);\nfor (const s of school.students) {\n  const total = s.grades.reduce((a, b) => a + b, 0);\n  console.log(s.name, total / s.grades.length);\n}",
+          "output": "Ali\nSara 87.5\nAli 82.5"
+        }
+      },
+      {
+        "heading": "Destructuring",
+        "body": "**Destructuring** unpacks values from arrays or objects into variables in one line. For arrays, position matters: `const [first, second] = list`. For objects, the names matter: `const { name, age } = user`. You can rename with `:` and give defaults with `=`.\n\nDestructuring also works in function parameters, which is a clear way to accept an options object. It makes code shorter and shows exactly which properties you use.",
+        "code": {
+          "lang": "javascript",
+          "code": "const [first, , third] = [\"a\", \"b\", \"c\"];\nconsole.log(first, third);\n\nconst user = { name: \"Sara\", age: 21 };\nconst { name, age: years, country = \"Egypt\" } = user;\nconsole.log(name, years, country);\n\nfunction show({ title, year = 2026 }) {\n  return `${title} (${year})`;\n}\nconsole.log(show({ title: \"Masar\" }));",
+          "output": "a c\nSara 21 Egypt\nMasar (2026)"
+        }
+      },
+      {
+        "heading": "Spread and rest",
+        "body": "The three dots `...` do two related jobs. **Spread** expands an array or object into separate items: copy an array with `[...list]`, join arrays with `[...a, ...b]`, or copy and update an object with `{ ...user, age: 30 }`. **Rest** does the opposite: it collects the remaining items into an array or object, for example in destructuring or function parameters.\n\nSpread makes a **shallow copy**. The outer array or object is new, but nested objects inside are still shared with the original. Changing a nested value changes both.",
+        "code": {
+          "lang": "javascript",
+          "code": "const a = [1, 2];\nconst b = [...a, 3, 4];\nconsole.log(b);\n\nconst user = { name: \"Sara\", age: 21 };\nconst older = { ...user, age: 30 };\nconsole.log(user.age, older.age);\n\nconst [head, ...rest] = [10, 20, 30];\nconsole.log(head, rest);\n\nconst original = { tags: [\"x\"] };\nconst copy = { ...original };\ncopy.tags.push(\"y\");\nconsole.log(original.tags);",
+          "output": "[ 1, 2, 3, 4 ]\n21 30\n10 [ 20, 30 ]\n[ 'x', 'y' ]"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "Spread copies only one level. For a fully independent copy of nested data, use structuredClone(value)."
+        }
+      }
+    ],
+    "takeaways": [
+      "Array indexes start at 0; use push, pop, slice, includes, join and Array.isArray().",
+      "Objects hold key-value pairs; use dot or bracket notation, and methods use this.",
+      "const prevents reassignment, not changes inside arrays and objects.",
+      "Destructuring unpacks arrays by position and objects by name, with renaming and defaults.",
+      "Spread and rest use ...; spread copies are shallow."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const a = [10, 20, 30];\nconsole.log(a.length);",
+        "options": [
+          "3",
+          "4",
+          "2",
+          "undefined"
+        ],
+        "answerIndex": 0,
+        "explanation": "The array has items at indexes 0, 1 and 2, and push does not apply here, so length is 3. The last valid index is 2, which is length - 1."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const [a, b] = [10, 20];\nconsole.log(b);",
+        "options": [
+          "20",
+          "10",
+          "undefined",
+          "TypeError"
+        ],
+        "answerIndex": 0,
+        "explanation": "Array destructuring is by position: the first variable gets 10, and the second gets 20, so b prints 20."
+      },
+      {
+        "id": "q3",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const o = { n: 1 };\no.n = 2;\nconsole.log(o.n);",
+        "options": [
+          "1",
+          "2",
+          "Error",
+          "undefined"
+        ],
+        "answerIndex": 1,
+        "explanation": "A const object can still be changed because const only prevents reassignment of the variable. The property becomes 2."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const original = { inner: { v: 1 } };\nconst copy = { ...original };\ncopy.inner.v = 99;\nconsole.log(original.inner.v);",
+        "options": [
+          "1",
+          "99",
+          "undefined",
+          "TypeError"
+        ],
+        "answerIndex": 1,
+        "explanation": "Spread makes only a shallow copy, so copy.inner and original.inner point to the same object, and the change shows up in both. The answer is 99."
+      },
+      {
+        "id": "q5",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const user = { name: \"Sara\" };\ndelete user.name;\nconsole.log(user.name, \"name\" in user);",
+        "options": [
+          "Sara true",
+          "undefined true",
+          "undefined false",
+          "TypeError"
+        ],
+        "answerIndex": 2,
+        "explanation": "delete removes the property completely, so reading it gives undefined and the in operator reports false. Setting a property to undefined would keep the key, and in would still be true."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const a = [1, 2, 3];\na.push(4);\na.pop();\na.pop();\nconsole.log(a.length);",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "answerIndex": 1,
+        "explanation": "push adds 4 and the two pop calls remove 4 and then 3, leaving [1, 2], so the length is 2."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const arr = [10, 20, 30, 40];\nconsole.log(arr.slice(1, 3).join(\"-\"));",
+        "options": [
+          "10-20",
+          "20-30",
+          "20-30-40",
+          "10-20-30"
+        ],
+        "answerIndex": 1,
+        "explanation": "slice(1, 3) takes the items at index 1 and 2 and stops before index 3, so the result is 20 and 30."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const { a, b: c = 5 } = { a: 1 };\nconsole.log(a, c);",
+        "options": [
+          "1 5",
+          "1 undefined",
+          "undefined 5",
+          "1 2"
+        ],
+        "answerIndex": 0,
+        "explanation": "b is renamed to c, and because the object has no b, the default value 5 is used."
+      },
+      {
+        "id": "q9",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const p = { n: 1, tags: [\"x\"] };\nconst q = { ...p };\nq.tags.push(\"y\");\nconsole.log(p.tags.length);",
+        "options": [
+          "1",
+          "2",
+          "0",
+          "It throws an error"
+        ],
+        "answerIndex": 1,
+        "explanation": "Spread makes a shallow copy. Both objects share the same tags array, so pushing through q changes p too."
+      },
+      {
+        "id": "q10",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const user = { name: \"Sam\" };\nconsole.log(user[\"na\" + \"me\"]);",
+        "options": [
+          "Sam",
+          "undefined",
+          "name",
+          "It throws an error"
+        ],
+        "answerIndex": 0,
+        "explanation": "Bracket notation accepts any expression. \"na\" + \"me\" becomes \"name\", so it reads user.name."
+      }
+    ]
+  },
+  {
+    "order": 8,
+    "slug": "advanced-es6",
+    "title": "Advanced JavaScript and ES6+",
+    "summary": "Transform data with map, filter and reduce, use Set, Map, classes and error handling, and write modern syntax.",
+    "level": "intermediate",
+    "readMinutes": 10,
+    "objectives": [
+      "Use map, filter, reduce, find, forEach, some and every on arrays",
+      "Use optional chaining and nullish coalescing for safe access and defaults",
+      "Choose between Set, Map, arrays and objects",
+      "Write classes with inheritance and handle errors with try/catch/finally"
+    ],
+    "sections": [
+      {
+        "heading": "Transforming arrays: map, filter, reduce",
+        "body": "Array methods take a function and apply it to each item, so you can describe *what* you want instead of writing a loop. `map` returns a new array with each item transformed. `filter` returns a new array with only the items for which the function returns true. `reduce` combines all items into one value, using an accumulator that starts from the second argument.\n\nThese methods do not change the original array. You can chain them: filter first, then map, then reduce. The functions you pass are usually arrow functions.",
+        "code": {
+          "lang": "javascript",
+          "code": "const prices = [10, 25, 40, 5];\nconst doubled = prices.map(p => p * 2);\nconst expensive = prices.filter(p => p >= 10);\nconst total = prices.reduce((sum, p) => sum + p, 0);\nconsole.log(doubled);\nconsole.log(expensive);\nconsole.log(total);\nconsole.log(\n  prices.filter(p => p > 5).map(p => p * 0.9).reduce((a, b) => a + b, 0)\n);",
+          "output": "[ 20, 50, 80, 10 ]\n[ 10, 25, 40 ]\n80\n67.5"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Always give reduce an initial value, like 0. Without it, an empty array throws an error."
+        }
+      },
+      {
+        "heading": "find, forEach, some and every",
+        "body": "`find` returns the first item that matches a test, or `undefined` if there is none, and `findIndex` returns its position. `some` returns true if at least one item passes the test, and `every` returns true only if all items pass. Both stop as soon as the answer is known.\n\n`forEach` runs a function for each item and returns nothing. Use it for side effects such as printing. When you want a new array, use `map` instead. Note that `break` does not work inside `forEach`; use a `for...of` loop if you need to stop early.",
+        "code": {
+          "lang": "javascript",
+          "code": "const users = [\n  { name: \"Sara\", age: 21 },\n  { name: \"Ali\", age: 17 },\n  { name: \"Mona\", age: 30 },\n];\nconsole.log(users.find(u => u.age < 18));\nconsole.log(users.find(u => u.age > 100));\nconsole.log(users.some(u => u.age >= 30), users.every(u => u.age >= 18));\nusers.forEach((u, i) => console.log(i, u.name));",
+          "output": "{ name: 'Ali', age: 17 }\nundefined\ntrue false\n0 Sara\n1 Ali\n2 Mona"
+        }
+      },
+      {
+        "heading": "Optional chaining and nullish coalescing",
+        "body": "**Optional chaining** `?.` stops and gives `undefined` if the value before it is `null` or `undefined`, instead of throwing a `TypeError`. It works on properties, methods and indexes: `user?.address?.city`, `fn?.()`, `arr?.[0]`.\n\n**Nullish coalescing** `??` gives a default only when the left side is `null` or `undefined`. Unlike `||`, it keeps valid values such as `0`, `\"\"` and `false`. Combine them: `user?.settings?.volume ?? 50`.",
+        "code": {
+          "lang": "javascript",
+          "code": "const user = { name: \"Sara\", settings: { volume: 0 } };\nconsole.log(user.address?.city);\nconsole.log(user.settings?.volume || 50);\nconsole.log(user.settings?.volume ?? 50);\nconsole.log(user.missing ?? \"default\");\nconsole.log(user.greet?.());",
+          "output": "undefined\n50\n0\ndefault\nundefined"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "Use ?? when 0, an empty string or false are valid values. Use || only when any falsy value should be replaced."
+        }
+      },
+      {
+        "heading": "Set and Map",
+        "body": "A **Set** stores unique values: adding a duplicate does nothing. It is the quickest way to remove duplicates: `[...new Set(array)]`. A **Map** stores key-value pairs like an object, but its keys can be of any type, it remembers insertion order, and it has a `size` property. Use a Map when keys are not simple strings or when you add and remove entries often.\n\nBoth are iterable with `for...of`. Methods you will use: `add`, `has`, `delete` for Set, and `set`, `get`, `has`, `delete` for Map.",
+        "code": {
+          "lang": "javascript",
+          "code": "const unique = [...new Set([1, 2, 2, 3, 3, 3])];\nconsole.log(unique);\n\nconst seen = new Set();\nseen.add(\"a\").add(\"b\").add(\"a\");\nconsole.log(seen.size, seen.has(\"b\"));\n\nconst scores = new Map();\nscores.set(\"Sara\", 90);\nscores.set(\"Ali\", 75);\nconsole.log(scores.get(\"Sara\"), scores.size);\nfor (const [name, score] of scores) console.log(name, score);",
+          "output": "[ 1, 2, 3 ]\n2 true\n90 2\nSara 90\nAli 75"
+        }
+      },
+      {
+        "heading": "Classes, prototypes and error handling",
+        "body": "A **class** is a template for creating objects. The `constructor` sets up each new object, methods are shared by all instances, and `extends` creates a subclass that can call the parent with `super`. Behind the scenes, JavaScript uses **prototypes**: each object has a link to another object it inherits from. Classes are a clean syntax on top of that mechanism.\n\nFor errors, wrap risky code in `try`, handle failures in `catch`, and use `finally` for code that must always run. Use `throw new Error(\"message\")` to signal a problem. Catching an error lets the program continue instead of stopping.",
+        "code": {
+          "lang": "javascript",
+          "code": "class Animal {\n  constructor(name) {\n    this.name = name;\n  }\n  speak() {\n    return `${this.name} makes a sound`;\n  }\n}\nclass Dog extends Animal {\n  speak() {\n    return `${super.speak()} - woof`;\n  }\n}\nconst d = new Dog(\"Rex\");\nconsole.log(d.speak());\nconsole.log(d instanceof Animal, Object.getPrototypeOf(d) === Dog.prototype);\n\nfunction parse(text) {\n  try {\n    return JSON.parse(text);\n  } catch (error) {\n    return `bad JSON (${error.name})`;\n  } finally {\n    console.log(\"parsed\", text);\n  }\n}\nconsole.log(parse(\"{\\\"a\\\":1}\"));\nconsole.log(parse(\"{oops\"));",
+          "output": "Rex makes a sound - woof\ntrue true\nparsed {\"a\":1}\n{ a: 1 }\nparsed {oops\nbad JSON (SyntaxError)"
+        }
+      }
+    ],
+    "takeaways": [
+      "map transforms, filter selects, reduce combines; none of them change the original array.",
+      "find returns one item or undefined; some and every return booleans; forEach returns nothing.",
+      "?. avoids errors on missing values and ?? sets defaults only for null or undefined.",
+      "Set stores unique values and Map stores key-value pairs with any key type.",
+      "Classes use constructor, extends and super; try/catch/finally handles errors."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log([1, 2, 3, 4].filter(n => n % 2 === 0));",
+        "options": [
+          "[ 2, 4 ]",
+          "[ 1, 3 ]",
+          "[ 1, 2, 3, 4 ]",
+          "[ true, false, true, false ]"
+        ],
+        "answerIndex": 0,
+        "explanation": "filter keeps only the items for which the test returns true, which are the even numbers 2 and 4."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log([1, 2, 3].reduce((a, b) => a + b, 0));",
+        "options": [
+          "10",
+          "6",
+          "[ 1, 2, 3 ]",
+          "undefined"
+        ],
+        "answerIndex": 1,
+        "explanation": "reduce adds each item to the accumulator starting at 0, so 0 + 1 + 2 + 3 gives 6."
+      },
+      {
+        "id": "q3",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const volume = 0;\nconsole.log(volume ?? 50);",
+        "options": [
+          "0",
+          "50",
+          "null",
+          "undefined"
+        ],
+        "answerIndex": 0,
+        "explanation": "?? replaces only null and undefined. The value 0 is valid, so it is kept and 0 is printed. Using || would give 50."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(new Set([1, 1, 2, 2, 3, 3]).size);",
+        "options": [
+          "3",
+          "6",
+          "[ 1, 2, 3 ]",
+          "undefined"
+        ],
+        "answerIndex": 0,
+        "explanation": "A Set ignores duplicates, so after adding six values only the three unique ones remain and size is 3."
+      },
+      {
+        "id": "q5",
+        "type": "mcq",
+        "question": "What does this code print, in order?",
+        "code": "try {\n  JSON.parse(\"{bad\");\n  console.log(\"try\");\n} catch {\n  console.log(\"catch\");\n} finally {\n  console.log(\"finally\");\n}",
+        "options": [
+          "try then finally",
+          "try, catch, then finally",
+          "catch then finally",
+          "finally only"
+        ],
+        "answerIndex": 2,
+        "explanation": "JSON.parse fails immediately, so the rest of the try block is skipped. The catch block runs, then finally always runs. Nothing is printed for try because the throw happens first."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log([1, 2, 3, 4].filter(n => n % 2 === 0).map(n => n * 10).join(\",\"));",
+        "options": [
+          "20,40",
+          "10,20,30,40",
+          "2,4",
+          "20,40,60"
+        ],
+        "answerIndex": 0,
+        "explanation": "filter keeps the even numbers 2 and 4, then map multiplies each by 10, giving 20 and 40."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log([1, 2, 3].reduce((acc, n) => acc + n * n, 0));",
+        "options": [
+          "6",
+          "14",
+          "36",
+          "9"
+        ],
+        "answerIndex": 1,
+        "explanation": "reduce adds the squares: 1 + 4 + 9 = 14, starting from 0."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "const u = { profile: null };\nconsole.log(u.profile?.name ?? \"anon\");",
+        "options": [
+          "anon",
+          "null",
+          "undefined",
+          "It throws a TypeError"
+        ],
+        "answerIndex": 0,
+        "explanation": "?. stops safely when profile is null and gives undefined, then ?? replaces that undefined with \"anon\"."
+      },
+      {
+        "id": "q9",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "console.log(new Set([1, 2, 2, 3, 3, 3]).size);",
+        "options": [
+          "6",
+          "3",
+          "2",
+          "1"
+        ],
+        "answerIndex": 1,
+        "explanation": "A Set keeps only unique values, so the duplicates disappear and three values remain."
+      },
+      {
+        "id": "q10",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "class A {\n  hi() { return \"A\"; }\n}\nclass B extends A {\n  hi() { return super.hi() + \"B\"; }\n}\nconsole.log(new B().hi());",
+        "options": [
+          "A",
+          "B",
+          "AB",
+          "BA"
+        ],
+        "answerIndex": 2,
+        "explanation": "super.hi() calls the parent method, which returns \"A\", and the child adds \"B\" after it."
+      }
+    ]
+  },
+  {
+    "order": 9,
+    "slug": "dom-browser-apis",
+    "title": "The DOM and Browser APIs",
+    "summary": "Select and change page elements, react to events, handle forms, and save data in the browser.",
+    "level": "intermediate",
+    "readMinutes": 10,
+    "objectives": [
+      "Explain the DOM as a tree of nodes that JavaScript can read and change",
+      "Select elements and change their text, attributes and styles",
+      "Create and remove elements, and attach event listeners",
+      "Handle form submission and store data with localStorage"
+    ],
+    "sections": [
+      {
+        "heading": "The DOM tree",
+        "body": "When a browser loads an HTML page, it builds a tree of objects called the **DOM** (Document Object Model). Every tag becomes an **element node**, every piece of text becomes a **text node**, and the nesting of the HTML becomes parent and child relationships. JavaScript can read this tree and change it, and the page updates instantly.\n\nThe global object `document` is the entry point. From it you reach the whole page. The DOM exists only in browsers: Node.js has no `document`, so the code in this lesson runs in a web page, not in a terminal.\n\nPlace your `<script>` tag at the end of `<body>`, or use the `defer` attribute, so the HTML elements already exist when your code runs.",
+        "code": {
+          "lang": "html",
+          "code": "<!-- index.html -->\n<body>\n  <h1 id=\"title\">Hello</h1>\n  <ul class=\"list\">\n    <li>One</li>\n    <li>Two</li>\n  </ul>\n  <script src=\"app.js\" defer></script>\n</body>"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "If querySelector returns null, the element did not exist yet when your script ran, or your selector has a typo."
+        }
+      },
+      {
+        "heading": "Selecting elements",
+        "body": "`document.querySelector(selector)` returns the first element that matches a CSS selector, or `null` if there is none. `document.querySelectorAll(selector)` returns all matches as a list you can loop over with `for...of`. Older methods such as `getElementById` also exist and are still fine.\n\nUse the same selectors you know from CSS: `#id`, `.class`, `tag`, or combinations such as `ul.list li`. Store the result in a `const` so you do not search the page again and again.",
+        "code": {
+          "lang": "javascript",
+          "code": "const title = document.querySelector(\"#title\");\nconst items = document.querySelectorAll(\".list li\");\nconsole.log(title.textContent);\nconsole.log(items.length);\nfor (const li of items) {\n  console.log(li.textContent);\n}"
+        }
+      },
+      {
+        "heading": "Changing content and styles",
+        "body": "Change text with `textContent`. Use it for plain text because it is safe. `innerHTML` interprets the value as HTML, which is powerful but dangerous with user input, because it can run malicious code (an attack called XSS). Change attributes with `setAttribute` or direct properties such as `src` and `href`.\n\nFor styles, the best practice is to define CSS classes and toggle them with `classList.add`, `remove` and `toggle`. This keeps design in CSS and logic in JavaScript. You can also set single styles with `element.style.color = \"red\"`.",
+        "code": {
+          "lang": "javascript",
+          "code": "const title = document.querySelector(\"#title\");\ntitle.textContent = \"Welcome to Masar\";\ntitle.classList.add(\"highlight\");\ntitle.classList.toggle(\"big\");\ntitle.style.color = \"tomato\";\ntitle.setAttribute(\"title\", \"A tooltip\");"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "Never put text typed by a user into innerHTML. Use textContent, so the browser treats it as plain text."
+        }
+      },
+      {
+        "heading": "Creating and removing elements",
+        "body": "To add something new, create it with `document.createElement`, set its content, and attach it with `append` (at the end) or `prepend` (at the start) of a parent. To remove an element, call `element.remove()`.\n\nCreating elements one by one is safe and clear. When you build a list from data, loop over the data, create an `li` for each item and append it to the parent.",
+        "code": {
+          "lang": "javascript",
+          "code": "const list = document.querySelector(\".list\");\nconst tasks = [\"Read\", \"Practice\", \"Quiz\"];\nfor (const task of tasks) {\n  const li = document.createElement(\"li\");\n  li.textContent = task;\n  list.append(li);\n}\nlist.firstElementChild.remove();"
+        }
+      },
+      {
+        "heading": "Events and propagation",
+        "body": "An **event** is something that happens on the page: a click, a key press, a form submit. You react with `element.addEventListener(type, handler)`. The handler receives an **event object** with details such as `event.target`, the element that was clicked.\n\nEvents **bubble**: after firing on the clicked element, the event travels up through its parents. This enables **event delegation**: put one listener on a parent and check `event.target`, instead of adding a listener to every child. It also works for items created later. Use `event.stopPropagation()` to stop bubbling, and `event.preventDefault()` to stop the browser's default action, such as following a link.",
+        "code": {
+          "lang": "javascript",
+          "code": "const list = document.querySelector(\".list\");\nlist.addEventListener(\"click\", (event) => {\n  const li = event.target.closest(\"li\");\n  if (!li) return;\n  li.classList.toggle(\"done\");\n  console.log(\"Clicked:\", li.textContent);\n});"
+        }
+      },
+      {
+        "heading": "Forms and browser storage",
+        "body": "A form fires a `submit` event. Call `event.preventDefault()` to stop the page from reloading, then read the field values from the input elements (`input.value`, always a string) and validate them.\n\n**Web Storage** keeps data in the browser as text. `localStorage` stays until it is deleted, even after the browser is closed. `sessionStorage` is cleared when the tab is closed. Use `setItem`, `getItem` and `removeItem`. Because only strings can be stored, convert objects with `JSON.stringify` when saving and `JSON.parse` when reading. Do not store passwords or private data there, because any script on the page can read it.",
+        "code": {
+          "lang": "javascript",
+          "code": "const form = document.querySelector(\"#note-form\");\nconst input = document.querySelector(\"#note\");\nform.addEventListener(\"submit\", (event) => {\n  event.preventDefault();\n  const text = input.value.trim();\n  if (!text) return;\n  const notes = JSON.parse(localStorage.getItem(\"notes\") ?? \"[]\");\n  notes.push(text);\n  localStorage.setItem(\"notes\", JSON.stringify(notes));\n  input.value = \"\";\n});"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Storage can be unavailable (private mode, blocked cookies). Wrap access in try/catch if your app must still work without it."
+        }
+      }
+    ],
+    "takeaways": [
+      "The DOM is a tree of nodes built from the HTML; document is the entry point.",
+      "querySelector returns one element or null; querySelectorAll returns all matches.",
+      "Use textContent for plain text and classList to change styles; avoid innerHTML with user input.",
+      "Events bubble up, which makes event delegation with event.target possible.",
+      "Call preventDefault() on form submit; localStorage keeps strings, so use JSON.stringify and JSON.parse."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "What does document.querySelector(\".box\") return when no element has the class box?",
+        "options": [
+          "An empty array",
+          "undefined",
+          "null",
+          "It throws an error"
+        ],
+        "answerIndex": 2,
+        "explanation": "querySelector returns null when nothing matches. It is querySelectorAll that returns an empty list, and neither one throws an error."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "Why is textContent safer than innerHTML for showing text typed by a user?",
+        "options": [
+          "textContent is faster",
+          "textContent treats the value as plain text and does not run HTML or scripts",
+          "innerHTML cannot change text",
+          "textContent works only with numbers"
+        ],
+        "answerIndex": 1,
+        "explanation": "innerHTML parses the value as HTML, so malicious markup could execute. textContent inserts it as plain text, which prevents that kind of attack."
+      },
+      {
+        "id": "q3",
+        "type": "mcq",
+        "question": "A list has 100 items added later by the program. What is the best way to react to clicks on them?",
+        "options": [
+          "Add a click listener to each item as it is created, forgetting about the parent",
+          "Put one click listener on the parent list and check event.target",
+          "Use setTimeout to check for clicks",
+          "Reload the page after every click"
+        ],
+        "answerIndex": 1,
+        "explanation": "Because events bubble, a single listener on the parent receives clicks from all children, including ones added later. This is called event delegation and avoids hundreds of listeners."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What does form submit do by default, and how do you stop it?",
+        "options": [
+          "It clears the form; call form.reset()",
+          "It reloads or navigates the page; call event.preventDefault()",
+          "It sends nothing; call event.stopPropagation()",
+          "It closes the tab; call window.stop()"
+        ],
+        "answerIndex": 1,
+        "explanation": "By default a submit event makes the browser send the form and load a page. event.preventDefault() cancels that default action so your JavaScript can handle the data."
+      },
+      {
+        "id": "q5",
+        "type": "mcq",
+        "question": "What is stored when you run localStorage.setItem(\"n\", 5), and what type does getItem return?",
+        "options": [
+          "The number 5, and getItem returns a number",
+          "The string \"5\", and getItem returns a string",
+          "Nothing, because numbers are not allowed",
+          "The string \"5\", and getItem returns a number"
+        ],
+        "answerIndex": 1,
+        "explanation": "Web Storage keeps only strings, so the number is converted to the text 5 and getItem returns the string \"5\". Convert it with Number() when you need arithmetic."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "Which method returns ALL elements that match a CSS selector?",
+        "options": [
+          "document.querySelectorAll()",
+          "document.querySelector()",
+          "document.findAll()",
+          "document.getAll()"
+        ],
+        "answerIndex": 0,
+        "explanation": "querySelectorAll returns every match as a list, while querySelector returns only the first match (or null)."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "How do you add a CSS class to an element without removing its other classes?",
+        "options": [
+          "el.classList.add(\"on\")",
+          "el.className = \"on\"",
+          "el.class = \"on\"",
+          "el.style = \"on\""
+        ],
+        "answerIndex": 0,
+        "explanation": "classList.add adds one class and keeps the others. Assigning className replaces the whole class list."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does event.preventDefault() do when a user clicks a link?",
+        "options": [
+          "It stops the browser from following the link",
+          "It removes the event listener",
+          "It stops the event from bubbling up",
+          "It deletes the link from the page"
+        ],
+        "answerIndex": 0,
+        "explanation": "preventDefault cancels the browser's default action, such as following a link. Stopping bubbling is a different method, stopPropagation."
+      },
+      {
+        "id": "q9",
+        "type": "mcq",
+        "question": "What is the difference between el.onclick = fn and el.addEventListener(\"click\", fn)?",
+        "options": [
+          "addEventListener can attach several listeners to one event; assigning onclick replaces the previous one",
+          "They are identical in every way",
+          "onclick can attach several listeners; addEventListener replaces the previous one",
+          "addEventListener only works on document"
+        ],
+        "answerIndex": 0,
+        "explanation": "addEventListener lets you register many handlers for the same event, while a new onclick assignment overwrites the old handler."
+      },
+      {
+        "id": "q10",
+        "type": "mcq",
+        "question": "Which property reads the text a user typed in an <input> element?",
+        "options": [
+          "input.value",
+          "input.textContent",
+          "input.innerHTML",
+          "input.text"
+        ],
+        "answerIndex": 0,
+        "explanation": "Form fields keep what the user typed in their value property; textContent is for the text inside normal elements."
+      }
+    ]
+  },
+  {
+    "order": 10,
+    "slug": "async-real-apps",
+    "title": "Asynchronous JavaScript and a Real Application",
+    "summary": "Handle waiting with callbacks, promises and async/await, fetch data as JSON, and organize code with modules.",
+    "level": "intermediate",
+    "readMinutes": 11,
+    "objectives": [
+      "Explain synchronous versus asynchronous execution and the order in which code runs",
+      "Use callbacks, promises and async/await",
+      "Fetch JSON from an API and handle HTTP and network errors",
+      "Organize code with ES modules and combine everything in a small application"
+    ],
+    "sections": [
+      {
+        "heading": "Synchronous and asynchronous code",
+        "body": "**Synchronous** code runs one line at a time, and each line waits for the previous one. Some tasks take time, such as loading data from a server or waiting for a timer. If JavaScript waited for them, the page would freeze. So these tasks are **asynchronous**: JavaScript starts them, continues with other code, and handles the result later.\n\nJavaScript has a single thread, but the **event loop** lets it do this. Slow work is handed to the browser or Node.js; when it finishes, its callback is put in a queue, and the event loop runs it as soon as the current code is done. That is why `setTimeout(fn, 0)` still runs after all the code that follows it.",
+        "code": {
+          "lang": "javascript",
+          "code": "console.log(\"1: start\");\nsetTimeout(() => console.log(\"3: timer\"), 0);\nconsole.log(\"2: end\");",
+          "output": "1: start\n2: end\n3: timer"
+        }
+      },
+      {
+        "heading": "Callbacks",
+        "body": "A **callback** is a function you pass to another function to be called later, for example when the timer finishes. This was the original way to handle asynchronous work. It works well for one step, but when steps depend on each other, you end up nesting callbacks inside callbacks, and the code drifts to the right. This is nicknamed **callback hell**, and it makes error handling difficult.\n\nPromises and async/await were created to solve exactly this problem.",
+        "code": {
+          "lang": "javascript",
+          "code": "function loadUser(id, callback) {\n  setTimeout(() => callback({ id, name: \"Sara\" }), 100);\n}\nloadUser(1, (user) => {\n  console.log(\"Got\", user.name);\n  loadUser(2, (other) => {\n    console.log(\"Then\", other.id);\n  });\n});",
+          "output": "Got Sara\nThen 2"
+        }
+      },
+      {
+        "heading": "Promises",
+        "body": "A **promise** is an object that represents a value that will be available later. It is in one of three states: *pending*, *fulfilled* (success) or *rejected* (failure). You attach handlers: `.then()` for success, `.catch()` for errors and `.finally()` for cleanup. Each `.then()` returns a new promise, so steps can be chained in a flat list instead of nested.\n\nIf any step in the chain throws or rejects, the chain skips to the nearest `.catch()`. `Promise.all([...])` waits for several promises at the same time and gives all results together, and it rejects as soon as one fails.",
+        "code": {
+          "lang": "javascript",
+          "code": "const wait = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));\n\nwait(50, 2)\n  .then((n) => n * 10)\n  .then((n) => console.log(\"chain:\", n));\n\nPromise.all([wait(30, \"a\"), wait(10, \"b\")]).then((r) => console.log(\"all:\", r));\n\nPromise.reject(new Error(\"failed\"))\n  .catch((e) => console.log(\"caught:\", e.message))\n  .finally(() => console.log(\"cleanup\"));",
+          "output": "caught: failed\ncleanup\nall: [ 'a', 'b' ]\nchain: 20"
+        }
+      },
+      {
+        "heading": "async and await",
+        "body": "`async` and `await` let you write asynchronous code that reads like normal code. A function marked `async` always returns a promise. Inside it, `await promise` pauses *that function* until the promise settles, then gives you the value, while the rest of the program keeps running. Use it only inside `async` functions (or at the top level of a module).\n\nHandle errors with ordinary `try/catch`. If an awaited promise rejects, the error is thrown at the `await` line. Remember that `await` runs steps one after another. To run independent tasks at the same time, start them together and wait with `Promise.all`.",
+        "code": {
+          "lang": "javascript",
+          "code": "const wait = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));\n\nasync function main() {\n  try {\n    const a = await wait(20, 1);\n    const b = await wait(20, 2);\n    console.log(\"sequential:\", a + b);\n    const [x, y] = await Promise.all([wait(20, 10), wait(20, 20)]);\n    console.log(\"parallel:\", x + y);\n    await Promise.reject(new Error(\"boom\"));\n  } catch (error) {\n    console.log(\"error:\", error.message);\n  }\n}\nmain();\nconsole.log(\"main started\");",
+          "output": "main started\nsequential: 3\nparallel: 30\nerror: boom"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "Forgetting await is a common bug. You then work with a pending promise instead of the value, and the console shows a Promise object where you expected the value."
+        }
+      },
+      {
+        "heading": "fetch, HTTP and JSON",
+        "body": "The **Fetch API** requests data over HTTP: `fetch(url)` returns a promise for a `Response`. Two points trip up beginners. First, `fetch` rejects only on **network failure**; a server error such as 404 or 500 still resolves, so you must check `response.ok` (or `response.status`). Second, reading the body is also asynchronous: `await response.json()` parses the body from **JSON** text into a JavaScript value.\n\nJSON (JavaScript Object Notation) is the standard text format for exchanging data. `JSON.stringify(value)` turns a value into JSON text, and `JSON.parse(text)` turns it back. To send data, use the `POST` method with a JSON body and a `Content-Type` header.",
+        "code": {
+          "lang": "javascript",
+          "code": "async function getTodo(id) {\n  try {\n    const response = await fetch(`https://jsonplaceholder.typicode.com/todos/${id}`);\n    if (!response.ok) {\n      throw new Error(`HTTP ${response.status}`);\n    }\n    const todo = await response.json();\n    return todo;\n  } catch (error) {\n    console.error(\"Request failed:\", error.message);\n    return null;\n  }\n}\n\nasync function addTodo(title) {\n  const response = await fetch(\"https://jsonplaceholder.typicode.com/todos\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ title, completed: false }),\n  });\n  return response.json();\n}"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "This example uses a public practice API. It needs an internet connection and a browser or a recent Node.js version."
+        }
+      },
+      {
+        "heading": "Modules and a final application",
+        "body": "As programs grow, you split them into files. An **ES module** exposes values with `export` and loads them with `import`. A file can have many **named exports** and one **default export**. In the browser, load your entry file with `<script type=\"module\" src=\"main.js\">`; in Node.js, use the `.mjs` extension or set `\"type\": \"module\"` in package.json. Modules have their own scope, so nothing leaks into the global scope.\n\nNow combine the course: a module with data logic (arrays, objects, functions), and a main file that fetches data with `async/await`, handles errors, and renders results into the DOM with events and localStorage. Keep each file focused on one job: one for the API, one for storage, one for the page.",
+        "code": {
+          "lang": "javascript",
+          "code": "// api.js\nexport async function fetchTodos(limit = 5) {\n  const response = await fetch(`https://jsonplaceholder.typicode.com/todos?_limit=${limit}`);\n  if (!response.ok) throw new Error(`HTTP ${response.status}`);\n  return response.json();\n}\n\n// main.js\nimport { fetchTodos } from \"./api.js\";\n\nconst list = document.querySelector(\"#todos\");\nconst status = document.querySelector(\"#status\");\n\nasync function init() {\n  status.textContent = \"Loading...\";\n  try {\n    const todos = await fetchTodos();\n    for (const todo of todos) {\n      const li = document.createElement(\"li\");\n      li.textContent = todo.title;\n      li.classList.toggle(\"done\", todo.completed);\n      list.append(li);\n    }\n    status.textContent = `${todos.length} tasks`;\n  } catch (error) {\n    status.textContent = \"Could not load tasks. Try again.\";\n  }\n}\ninit();"
+        }
+      }
+    ],
+    "takeaways": [
+      "Asynchronous code lets slow tasks run without freezing the program; the event loop runs their callbacks later.",
+      "Callbacks nest quickly; promises chain flatly with then, catch and finally.",
+      "async functions return promises; await pauses the function and try/catch handles errors.",
+      "fetch rejects only on network errors, so always check response.ok before response.json().",
+      "ES modules use export and import and keep each file focused on one job."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "In what order are the lines printed?",
+        "code": "console.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 0);\nconsole.log(\"C\");",
+        "options": [
+          "A, B, C",
+          "A, C, B",
+          "B, A, C",
+          "C, A, B"
+        ],
+        "answerIndex": 1,
+        "explanation": "setTimeout callbacks wait until the current code finishes, even with a delay of 0. So A and C print first, and B comes last."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "async function run() {\n  await null;\n  console.log(\"1\");\n}\nrun();\nconsole.log(\"2\");",
+        "options": [
+          "1 then 2",
+          "2 then 1",
+          "Only 1",
+          "Only 2"
+        ],
+        "answerIndex": 1,
+        "explanation": "await pauses only the async function. The code after the call to run() keeps going, so 2 prints first and 1 prints after the awaited promise resolves."
+      },
+      {
+        "id": "q3",
+        "type": "mcq",
+        "question": "What does console.log(f()) show?",
+        "code": "async function f() { return 42; }\nconsole.log(f());",
+        "options": [
+          "42",
+          "A Promise object, not the number 42",
+          "undefined",
+          "null"
+        ],
+        "answerIndex": 1,
+        "explanation": "An async function always returns a promise, even when the body returns a plain number. To get 42 you must await the call or use .then(). Node prints this one as Promise { 42 }."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "A server answers a fetch request with status 404. What happens?",
+        "options": [
+          "The promise rejects and catch runs",
+          "The promise resolves, and response.ok is false",
+          "The browser throws a SyntaxError",
+          "fetch retries automatically"
+        ],
+        "answerIndex": 1,
+        "explanation": "fetch rejects only when the network fails. An HTTP error status still resolves, so you must check response.ok or response.status yourself."
+      },
+      {
+        "id": "q5",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "async function f() {\n  try {\n    await Promise.reject(new Error(\"caught\"));\n    console.log(\"ok\");\n  } catch (e) {\n    console.log(e.message);\n  }\n}\nf();",
+        "options": [
+          "Error: caught",
+          "caught",
+          "ok",
+          "Nothing"
+        ],
+        "answerIndex": 1,
+        "explanation": "The awaited promise rejects, so the error is thrown at the await line and the catch block prints the message. The line after await never runs."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "In what order are the lines printed?",
+        "code": "Promise.resolve(2)\n  .then(n => n * 3)\n  .then(n => console.log(n));\nconsole.log(\"start\");",
+        "options": [
+          "6, start",
+          "start, 6",
+          "start",
+          "6"
+        ],
+        "answerIndex": 1,
+        "explanation": "The .then callbacks run after the current synchronous code finishes, so start prints first and 6 comes last."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "async function f() {\n  return 5;\n}\nconsole.log(f() instanceof Promise);",
+        "options": [
+          "true",
+          "false",
+          "5",
+          "undefined"
+        ],
+        "answerIndex": 0,
+        "explanation": "An async function always returns a promise, even when it returns a plain value like 5."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "async function run() {\n  try {\n    await Promise.reject(new Error(\"boom\"));\n    console.log(\"ok\");\n  } catch (e) {\n    console.log(e.message);\n  }\n}\nrun();",
+        "options": [
+          "ok",
+          "boom",
+          "undefined",
+          "Nothing; the error is uncaught"
+        ],
+        "answerIndex": 1,
+        "explanation": "await turns the rejected promise into a thrown error, so the catch block runs and prints the message boom."
+      },
+      {
+        "id": "q9",
+        "type": "mcq",
+        "question": "Which line correctly reads the JSON body of a successful fetch response?",
+        "options": [
+          "const data = await response.json();",
+          "const data = response.body;",
+          "const data = JSON.stringify(response);",
+          "const data = await response.text().json;"
+        ],
+        "answerIndex": 0,
+        "explanation": "response.json() reads the body and parses it as JSON, and it returns a promise, so you await it."
+      },
+      {
+        "id": "q10",
+        "type": "mcq",
+        "question": "How do you import a named export add from the file ./math.js?",
+        "options": [
+          "import { add } from \"./math.js\";",
+          "require add from \"./math.js\";",
+          "include \"./math.js\";",
+          "import add = \"./math.js\";"
+        ],
+        "answerIndex": 0,
+        "explanation": "ES modules import named exports with curly braces: import { add } from \"./math.js\"."
+      }
+    ]
+  }
+]

@@ -1,0 +1,2221 @@
+[
+  {
+    "order": 1,
+    "slug": "intro-first-program",
+    "title": "Your First Python Program",
+    "summary": "Meet Python, get it running on your computer, and write your first script with print().",
+    "level": "beginner",
+    "readMinutes": 7,
+    "objectives": [
+      "Explain what Python is and why beginners like it",
+      "Check that Python is installed and run a script from a file",
+      "Use print() to show text and numbers, including the sep and end options",
+      "Read a basic error message and fix a simple mistake"
+    ],
+    "sections": [
+      {
+        "heading": "What is Python?",
+        "body": "Python is a programming language: a way to give a computer step-by-step instructions in text that humans can read. You write the instructions, and a program called the Python interpreter reads them one line at a time and carries them out.\n\nPeople like Python for beginners because the code looks close to plain English and needs very little ceremony. Many languages need a page of setup before they can say hello. Python needs one line. It is also used for real work: websites, data analysis, automation, games, and artificial intelligence.\n\nA file of Python instructions is called a script, and by convention it ends in `.py`, for example `hello.py`. Everything you learn in this course is built from the same idea: write instructions, run the script, read what comes back.",
+        "tip": {
+          "kind": "note",
+          "text": "You will see two version names: Python 2 (very old, no longer supported) and Python 3. Always use Python 3. Everything in this course is Python 3."
+        }
+      },
+      {
+        "heading": "Installing Python and checking it works",
+        "body": "Download the installer for your system from python.org and run it. On Windows, tick the box that says \"Add Python to PATH\" on the first screen, because it lets your terminal find Python. On macOS and most Linux systems you can also install Python with the package manager you already use.\n\nTo check the installation, open a terminal (Command Prompt or PowerShell on Windows, Terminal on macOS and Linux) and type `python --version`. On macOS and Linux the command is often `python3 --version`. If you see something like `Python 3.12.4`, you are ready. Any 3.x version from the last few years is fine.\n\nYou also need somewhere to write code. A plain text editor works, but a beginner-friendly editor such as VS Code or IDLE (which is installed with Python) gives you colors and helpful hints. If you want to try one line quickly without creating a file, type `python` in the terminal to open the interactive prompt, which shows `>>>`. Type `exit()` to leave it.",
+        "tip": {
+          "kind": "warning",
+          "text": "If your terminal says the command was not found, the usual cause is Python missing from PATH. Re-run the installer and tick the PATH box, then open a new terminal window."
+        }
+      },
+      {
+        "heading": "Writing and running your first script",
+        "body": "Create a new file called `hello.py` and type the code below. Save it, then in your terminal go to the folder that contains the file and run `python hello.py` (or `python3 hello.py`).\n\nThe word `print` is a function: a named tool that does one job. Here the job is to show something on the screen. The parentheses hold what you want to print, and the quotes tell Python that the content is text, not code. Text inside quotes is called a string.\n\nEach `print()` call starts on a new line, and Python runs your script from top to bottom, one line at a time. You can use double quotes or single quotes, as long as you open and close with the same kind.",
+        "code": {
+          "lang": "python",
+          "code": "print(\"Hello, world!\")\nprint(\"My name is Sam and I am learning Python.\")",
+          "output": "Hello, world!\nMy name is Sam and I am learning Python."
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Programmers traditionally start with \"Hello, world!\" because it proves the whole chain works: your editor, your install, and your terminal."
+        }
+      },
+      {
+        "heading": "More about print()",
+        "body": "You can give print() several values separated by commas, and it puts a space between them. This is handy for mixing text and numbers without any extra work.\n\nTwo optional settings change how print() behaves. `sep` controls what goes between the values (a space by default), and `end` controls what is printed after the last value (a new line by default). You write them as `name=value` inside the parentheses.\n\nIn the example below, the second line joins the date parts with dashes instead of spaces. The third line ends with `...` instead of a new line, so the next print() continues on the same line.",
+        "code": {
+          "lang": "python",
+          "code": "print(\"Python\", \"is\", \"fun\")\nprint(\"2026\", \"11\", \"12\", sep=\"-\")\nprint(\"Loading\", end=\"...\")\nprint(\"done\")",
+          "output": "Python is fun\n2026-11-12\nLoading...done"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "An empty print() with nothing inside the parentheses prints a blank line. It is a simple way to add space between blocks of output."
+        }
+      },
+      {
+        "heading": "Comments, numbers, and reading errors",
+        "body": "A comment is a note for humans. Anything after a `#` on a line is ignored by Python. Use comments to explain why you did something, not to repeat what the code already says.\n\nNotice the difference between numbers and text. `print(3 + 4)` has no quotes, so Python does the arithmetic and prints `7`. `print(\"3 + 4\")` has quotes, so it is just text and Python prints it exactly as written. Quotes decide whether Python calculates or just displays.\n\nMistakes are normal, and Python tells you what went wrong. If you forget a closing quote you get a `SyntaxError`, which means Python could not understand the line. If you misspell `print` you get a `NameError`, which means Python does not know that name. Read the last line of the error first: it names the problem, and the line above it shows where it happened.",
+        "code": {
+          "lang": "python",
+          "code": "# This line is a comment - Python ignores it\nprint(\"Comments help humans\")  # this one too\nprint(3 + 4)\nprint(\"3 + 4\")",
+          "output": "Comments help humans\n7\n3 + 4"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "Python is case-sensitive. `print` works, but `Print` and `PRINT` give a NameError."
+        }
+      }
+    ],
+    "takeaways": [
+      "Python is a readable language, and your code lives in scripts that end in .py.",
+      "Run a script from the terminal with python filename.py (or python3 on some systems).",
+      "print() shows values on the screen; sep changes the separator and end changes what comes after.",
+      "Quotes make text; no quotes means Python calculates the value.",
+      "Error messages are clues: read the last line first."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "Which line will cause a SyntaxError?",
+        "options": [
+          "print(\"Hello\")",
+          "print('Hello')",
+          "print(\"Hello')",
+          "print(Hello)"
+        ],
+        "answerIndex": 2,
+        "explanation": "The third line opens a string with a double quote but tries to close it with a single quote, so the string never ends and Python reports a SyntaxError. The last line is the most common wrong answer: it has no quotes, so Python treats Hello as a name it has never heard of and raises a NameError, a different kind of error."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "print(\"a\", \"b\", sep=\"-\")",
+        "options": [
+          "a b",
+          "a_b",
+          "ab",
+          "a-b"
+        ],
+        "answerIndex": 3,
+        "explanation": "sep sets the text placed between values, so the dash replaces the usual space and the output is a-b. The wrong answer a b is what you would get if you forgot that sep overrides the default space."
+      },
+      {
+        "id": "q3",
+        "type": "tf",
+        "question": "print(2 + 3) and print(\"2 + 3\") produce the same output.",
+        "code": "print(2 + 3)\nprint(\"2 + 3\")",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "The first has no quotes, so Python calculates 2 + 3 and prints 5. The second is a string, so Python prints it unchanged as 2 + 3. Thinking the two match comes from forgetting that quotes turn code into plain text."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What is the output of this code?",
+        "code": "print(\"Hi\", end=\"\")\nprint(\"there\")",
+        "options": [
+          "Hi there",
+          "Hi\nthere",
+          "Hithere",
+          "there"
+        ],
+        "answerIndex": 2,
+        "explanation": "end=\"\" tells the first print() not to add a new line, and it also adds no space, so the next print() continues right after it: Hithere. People often pick Hi there, but the space only appears between several values inside a single print() call, not between separate calls."
+      },
+      {
+        "id": "q5",
+        "type": "tf",
+        "question": "Python ignores everything after a # on the same line.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "A # starts a comment, and the interpreter skips the rest of that line, which is why comments are safe places for notes. The idea that it would cause an error is wrong, because comments are an official part of the language."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "print(\"a\", \"b\", sep=\"-\")",
+        "options": [
+          "ab",
+          "a b",
+          "a-b",
+          "a,b"
+        ],
+        "answerIndex": 2,
+        "explanation": "sep changes the separator that print puts between values, so the result is a-b."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "print(\"Hi\", end=\"!\")\nprint(\"there\")",
+        "options": [
+          "Hi!there",
+          "Hi! there",
+          "Hi there!",
+          "Hi! and then there on a new line"
+        ],
+        "answerIndex": 0,
+        "explanation": "end=\"!\" replaces the new line that print normally adds, so the next print continues on the same line: Hi!there."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "Why should you read the LAST line of a Python error message first?",
+        "options": [
+          "It names the type of error and says what went wrong",
+          "It contains the corrected code",
+          "It shows the whole program",
+          "It is always just the file name"
+        ],
+        "answerIndex": 0,
+        "explanation": "The last line gives the error type (such as NameError) and a short description, which is the best clue to start with."
+      },
+      {
+        "id": "q9",
+        "type": "tf",
+        "question": "The code prints 10.",
+        "code": "print(\"5\" + \"5\")",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "False. The quotes make both values strings, and + joins strings, so it prints 55."
+      },
+      {
+        "id": "q10",
+        "type": "tf",
+        "question": "The code prints the quotation marks too.",
+        "code": "print(\"Hello\")",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "False. The quotes only mark where the text starts and ends. The output is Hello without them."
+      }
+    ]
+  },
+  {
+    "order": 2,
+    "slug": "variables-data-types",
+    "title": "Variables and Data Types",
+    "summary": "Store values under names, learn the four basic data types, and convert between them safely.",
+    "level": "beginner",
+    "readMinutes": 8,
+    "objectives": [
+      "Create variables and change their values",
+      "Choose valid, readable variable names",
+      "Recognize int, float, str, and bool and check them with type()",
+      "Convert values with int(), float(), str(), and bool()"
+    ],
+    "sections": [
+      {
+        "heading": "Variables are names for values",
+        "body": "A variable is a name that points to a value stored in the computer's memory. You create one with the assignment operator `=`. The name goes on the left, the value on the right: `age = 12`.\n\nRead `=` as \"gets\" or \"is set to\", not as \"equals\" the way you do in math. Python first works out the value on the right, then attaches the name on the left to it. That is why `age = age + 1` makes sense: take the current value of `age`, add one, and store the result back under the same name.\n\nVariables do not have a fixed type or size. You can point a name at a different value whenever you like, and Python simply remembers the latest one.",
+        "code": {
+          "lang": "python",
+          "code": "name = \"Sam\"\nage = 12\nprint(name, age)\nage = age + 1\nprint(name, age)",
+          "output": "Sam 12\nSam 13"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Think of a variable as a sticky label on a box, not the box itself. Reassigning moves the label to a different box."
+        }
+      },
+      {
+        "heading": "Naming your variables",
+        "body": "Variable names can contain letters, digits, and underscores, but they cannot start with a digit and cannot contain spaces or dashes. `score2` is fine, `2score` is not, and `first-name` is read as a subtraction.\n\nPython treats upper and lower case as different, so `score` and `Score` are two separate variables. The community convention is snake_case: all lowercase with underscores between words, such as `first_name` or `total_price`.\n\nGood names make code read like a sentence. `total_price = unit_price * quantity` explains itself, while `x = y * z` forces the reader to guess. You also cannot use Python's reserved words, such as `if`, `for`, `class`, or `True`, as names.",
+        "code": {
+          "lang": "python",
+          "code": "first_name = \"Lina\"\nscore2 = 90\n_hidden = True\nprint(first_name, score2, _hidden)",
+          "output": "Lina 90 True"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "Avoid naming a variable after a built-in such as print, str, or type. It works, but it hides the real function and causes confusing errors later."
+        }
+      },
+      {
+        "heading": "The four basic data types",
+        "body": "Every value in Python has a type that decides what you can do with it. Four types cover most beginner code.\n\nAn `int` is a whole number such as `42` or `-7`. A `float` is a number with a decimal point such as `19.99`. A `str` (string) is text in quotes, such as `\"Python\"`. A `bool` is a yes-or-no value that is either `True` or `False`, written with a capital first letter and no quotes.\n\nThe built-in `type()` function tells you what type a value has. It is one of the best debugging tools you have: when something behaves strangely, print its type and you will often see the problem straight away.",
+        "code": {
+          "lang": "python",
+          "code": "whole = 42\nprice = 19.99\nword = \"Python\"\nis_ready = True\nprint(type(whole))\nprint(type(price))\nprint(type(word))\nprint(type(is_ready))",
+          "output": "<class 'int'>\n<class 'float'>\n<class 'str'>\n<class 'bool'>"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "\"42\" in quotes is a string, not a number, even though it looks like one. Quotes always make a str."
+        }
+      },
+      {
+        "heading": "Ints, floats, and a taste of arithmetic",
+        "body": "Numbers behave the way you expect, with one important detail: dividing with `/` always gives a float, even when the answer is a whole number. `10 / 2` is `5.0`, not `5`. If you want whole-number division, use `//`, and use `%` to get the remainder.\n\nFloats are stored in binary, which cannot represent some decimals exactly. The classic example is `0.1 + 0.2`, which gives a result that is very slightly off. This is not a Python bug; every programming language does it. For everyday programs, you simply format or round the result when you show it.\n\nYou will meet all the arithmetic operators properly in the next lesson. For now, notice that the type of the result depends on the types you put in.",
+        "code": {
+          "lang": "python",
+          "code": "print(10 / 2)\nprint(10 // 3)\nprint(10 % 3)\nprint(0.1 + 0.2)",
+          "output": "5.0\n3\n1\n0.30000000000000004"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Use round(value, 2) to tidy a float for display, for example round(0.1 + 0.2, 2) gives 0.3."
+        }
+      },
+      {
+        "heading": "Converting between types (casting)",
+        "body": "Converting a value from one type to another is called casting. The functions are named after the types: `int()`, `float()`, `str()`, and `bool()`.\n\nCasting matters because Python will not guess for you. The string `\"25\"` and the number `25` are different things: `\"25\" + \"5\"` joins text and gives `\"255\"`, while `25 + 5` adds and gives `30`. Casting `\"25\"` with `int()` first gives you real math.\n\nA few details to remember. `int(9.99)` cuts off the decimal part and gives `9`; it does not round. `bool()` turns `0`, an empty string, and `None` into `False`, and almost everything else into `True`, which is why `bool(\"False\")` is `True`: it is a non-empty string. Finally, casting can fail. `int(\"hello\")` raises a `ValueError` because there is no sensible number in that text.",
+        "code": {
+          "lang": "python",
+          "code": "text = \"25\"\nnumber = int(text)\nprint(number + 5)\nprint(text + \"5\")\nprint(float(\"3.5\") + 1)\nprint(str(100) + \" points\")\nprint(int(9.99))\nprint(bool(0), bool(\"hi\"))",
+          "output": "30\n255\n4.5\n100 points\n9\nFalse True"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "Casting text that is not a valid number, like int(\"12abc\") or int(\"3.5\"), raises a ValueError. Later you will learn to handle that with try/except."
+        }
+      }
+    ],
+    "takeaways": [
+      "A variable is a name attached to a value; = assigns, it does not mean equals.",
+      "Use snake_case names that describe the data, and remember that names are case-sensitive.",
+      "The basic types are int, float, str, and bool; type() reveals which one you have.",
+      "Use int(), float(), str(), and bool() to convert, and expect int(9.99) to give 9, not 10."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "x = 5\nx = x + 2\nprint(x)",
+        "options": [
+          "5",
+          "x + 2",
+          "Error",
+          "7"
+        ],
+        "answerIndex": 3,
+        "explanation": "The line x = x + 2 reads the current value 5, adds 2, and stores 7 back in x, so print shows 7. Choosing 5 means thinking the second line does not change x, but assignment always replaces the old value."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What is printed by this code?",
+        "code": "print(type(\"3.14\"))",
+        "options": [
+          "<class 'float'>",
+          "<class 'int'>",
+          "<class 'str'>",
+          "<class 'bool'>"
+        ],
+        "answerIndex": 2,
+        "explanation": "Anything inside quotes is a string, even if it looks like a number, so type(\"3.14\") is str. The tempting answer is float, but Python decides the type from how the value is written, and quotes mean text."
+      },
+      {
+        "id": "q3",
+        "type": "tf",
+        "question": "print(int(\"5\") + int(\"5\")) prints 10.",
+        "code": "print(int(\"5\") + int(\"5\"))",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "int() converts each string into the number 5, so the + adds them and the result is 10. Without int() the two strings would be joined and you would get 55, which is the usual mix-up."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "print(int(7.9))",
+        "options": [
+          "8",
+          "7",
+          "7.9",
+          "Error"
+        ],
+        "answerIndex": 1,
+        "explanation": "int() on a float removes the decimal part, so 7.9 becomes 7. The wrong answer 8 assumes int() rounds, but it truncates toward zero, so use round() if you want rounding."
+      },
+      {
+        "id": "q5",
+        "type": "tf",
+        "question": "In Python, a variable name is allowed to start with a digit, as in 2nd_place = 2.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "Names must start with a letter or an underscore; a leading digit makes Python think you are writing a number, so it raises a SyntaxError. Digits are allowed later in the name, like place2, which is where the confusion usually comes from."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "a = \"3\"\nb = int(a) * 2\nprint(b)",
+        "options": [
+          "6",
+          "33",
+          "Error",
+          "3 3"
+        ],
+        "answerIndex": 0,
+        "explanation": "int(a) turns the text \"3\" into the number 3, so 3 * 2 is 6. Without int(), \"3\" * 2 would give 33."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "print(type(3.0))",
+        "options": [
+          "<class 'int'>",
+          "<class 'float'>",
+          "<class 'str'>",
+          "<class 'bool'>"
+        ],
+        "answerIndex": 1,
+        "explanation": "A number written with a decimal point is a float, even when its value is 3.0."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "print(bool(0), bool(\"0\"))",
+        "options": [
+          "False True",
+          "False False",
+          "True True",
+          "True False"
+        ],
+        "answerIndex": 0,
+        "explanation": "bool(0) is False, but bool(\"0\") is True because any non-empty string is truthy."
+      },
+      {
+        "id": "q9",
+        "type": "tf",
+        "question": "The code prints 8.",
+        "code": "print(int(7.9))",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "False. int() cuts off the decimal part instead of rounding, so int(7.9) is 7."
+      },
+      {
+        "id": "q10",
+        "type": "tf",
+        "question": "The name my_age follows Python's snake_case style.",
+        "code": "my_age = 12",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "True. snake_case uses lowercase words joined with underscores, which is the usual style for Python variable names."
+      }
+    ]
+  },
+  {
+    "order": 3,
+    "slug": "operators-strings-input",
+    "title": "Operators, Strings, and Input",
+    "summary": "Do math, compare values, work with text using string methods and f-strings, and ask the user for input.",
+    "level": "beginner",
+    "readMinutes": 9,
+    "objectives": [
+      "Use arithmetic, comparison, and logical operators",
+      "Apply common string methods and build text with f-strings",
+      "Read user input with input() and convert it to numbers",
+      "Combine these tools into a small interactive program"
+    ],
+    "sections": [
+      {
+        "heading": "Arithmetic operators",
+        "body": "Python has seven arithmetic operators. `+`, `-`, and `*` do what you expect. `/` is true division and always gives a float. `//` is floor division and drops the decimal part. `%` (modulo) gives the remainder, and `**` raises a number to a power.\n\nModulo is more useful than it looks. `n % 2` is `0` for even numbers and `1` for odd ones, and `n % 10` gives the last digit of a number. You will use it constantly in conditions and loops.\n\nPython follows the usual order of operations: parentheses first, then `**`, then `*`, `/`, `//`, `%`, and finally `+` and `-`. When in doubt, add parentheses. They cost nothing and make your intent clear.",
+        "code": {
+          "lang": "python",
+          "code": "a = 17\nb = 5\nprint(a + b)\nprint(a - b)\nprint(a * b)\nprint(a / b)\nprint(a // b)\nprint(a % b)\nprint(a ** 2)",
+          "output": "22\n12\n85\n3.4\n3\n2\n289"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Shortcuts like score += 10 and count -= 1 are the same as score = score + 10 and count = count - 1. The same works for *=, /=, and the other operators."
+        }
+      },
+      {
+        "heading": "Comparison and logical operators",
+        "body": "Comparison operators ask a question and answer with a bool: `==` (equal), `!=` (not equal), `<`, `>`, `<=`, and `>=`. Note the double equals: a single `=` assigns a value, while `==` compares two values.\n\nLogical operators combine bools. `and` is `True` only if both sides are `True`. `or` is `True` if at least one side is `True`. `not` flips a bool from `True` to `False` and back.\n\nThese are the building blocks of every decision your program makes. In the example, `age >= 13 and has_ticket` is `True` because both parts are true, while `age < 10 or has_ticket` is `True` because only one part needs to be.",
+        "code": {
+          "lang": "python",
+          "code": "age = 15\nhas_ticket = True\nprint(age >= 13)\nprint(age == 18)\nprint(age != 18)\nprint(age >= 13 and has_ticket)\nprint(age < 10 or has_ticket)\nprint(not has_ticket)",
+          "output": "True\nFalse\nTrue\nTrue\nTrue\nFalse"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "Writing if age = 18 instead of age == 18 is one of the most common beginner mistakes. Python will report a SyntaxError, which is a clue to check your equals signs."
+        }
+      },
+      {
+        "heading": "Working with strings",
+        "body": "Strings can be joined with `+` (concatenation) and repeated with `*`. The `len()` function counts characters, including spaces.\n\nStrings come with built-in tools called methods, which you call with a dot after the string. `strip()` removes spaces at both ends, `upper()` and `lower()` change case, and `replace(old, new)` swaps text. Other useful ones are `split()` to cut text into pieces, `startswith()` to check the beginning, and `count()` to count occurrences.\n\nOne rule matters a lot: strings are immutable, which means they cannot be changed in place. Every method returns a new string and leaves the original alone. If you want to keep the result, store it: `name = name.strip()`.",
+        "code": {
+          "lang": "python",
+          "code": "word = \"  Python Rocks  \"\nprint(word.strip())\nprint(word.upper())\nprint(word.lower())\nprint(word.replace(\"Rocks\", \"Rules\"))\nprint(len(word))\nprint(\"ab\" * 3)\nprint(\"Hello\" + \" \" + \"World\")",
+          "output": "Python Rocks\n  PYTHON ROCKS  \n  python rocks  \n  Python Rules  \n16\nababab\nHello World"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "You can pick out single characters with square brackets: \"Python\"[0] is \"P\". You will see indexing in detail in the lists lesson, and it works the same way."
+        }
+      },
+      {
+        "heading": "f-strings: text with values inside",
+        "body": "Gluing values into a sentence with `+` gets messy, because you must convert numbers to strings yourself. An f-string solves this. Put the letter `f` before the opening quote, and write any value or expression inside curly braces.\n\nInside the braces you can use variables, calculations, and even method calls. After a colon you can add a format: `:.2f` means \"show as a float with two decimal places\", which is perfect for money and measurements.\n\nf-strings are the modern, readable way to build text in Python, and you will use them in almost every program from here on.",
+        "code": {
+          "lang": "python",
+          "code": "name = \"Lina\"\nscore = 87.456\nprint(f\"{name} scored {score}\")\nprint(f\"Rounded: {score:.1f}\")\nprint(f\"Double: {score * 2:.2f}\")\nprint(f\"{name.upper()} has {len(name)} letters\")",
+          "output": "Lina scored 87.456\nRounded: 87.5\nDouble: 174.91\nLINA has 4 letters"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "If you forget the f before the quote, Python prints the braces literally, for example {name}, instead of the value."
+        }
+      },
+      {
+        "heading": "Asking the user with input()",
+        "body": "The `input()` function pauses the program, shows a prompt, and waits for the user to type a line and press Enter. Whatever they type comes back as a string.\n\nThat last point trips up almost every beginner. Even if the user types `12`, you receive the text `\"12\"`, not the number. To do math with it, convert it: `int(input(...))` for whole numbers or `float(input(...))` for decimals.\n\nBelow, the program asks two questions. In the output, the text after each prompt is what the user typed, here `Sam` and `12`.",
+        "code": {
+          "lang": "python",
+          "code": "name = input(\"What is your name? \")\nage = int(input(\"How old are you? \"))\nprint(f\"Hi {name}! Next year you will be {age + 1}.\")",
+          "output": "What is your name? Sam\nHow old are you? 12\nHi Sam! Next year you will be 13."
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "If you skip the int() and write age + 1 on the input text, Python raises a TypeError because it cannot add a number to a string."
+        }
+      },
+      {
+        "heading": "Putting it together: a tip calculator",
+        "body": "Now combine everything: input, type conversion, arithmetic, and f-strings. This little program asks for a bill amount and a tip percentage, then shows the tip and the total with two decimals.\n\nTrace it line by line. `float(input(...))` turns the typed text into a decimal number. The tip is the bill times the percentage divided by 100. The f-strings format both results with `:.2f`, so money always looks right.\n\nTry running it yourself with different numbers, then extend it: ask how many people are sharing the bill and print each person's share.",
+        "code": {
+          "lang": "python",
+          "code": "bill = float(input(\"Bill amount: \"))\ntip_percent = int(input(\"Tip percent: \"))\ntip = bill * tip_percent / 100\ntotal = bill + tip\nprint(f\"Tip: {tip:.2f}\")\nprint(f\"Total: {total:.2f}\")",
+          "output": "Bill amount: 40\nTip percent: 15\nTip: 6.00\nTotal: 46.00"
+        }
+      }
+    ],
+    "takeaways": [
+      "Use +, -, *, /, //, %, and ** for math; // and % are the whole-number tools.",
+      "== compares, = assigns; and, or, and not combine True/False values.",
+      "String methods return new strings, because strings cannot be changed in place.",
+      "f-strings put values into text, and :.2f controls decimal places.",
+      "input() always returns a string, so convert it with int() or float() before doing math."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "A user types 10 when this program runs. What is printed?",
+        "code": "x = input()\nprint(x * 2)",
+        "options": [
+          "20",
+          "1010",
+          "10 10",
+          "Error"
+        ],
+        "answerIndex": 1,
+        "explanation": "input() returns the string \"10\", and multiplying a string by 2 repeats it, giving 1010. The tempting answer 20 assumes the typed digits became a number, but you need int() for that."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What does this print?",
+        "code": "print(2 + 3 * 2 ** 2)",
+        "options": [
+          "100",
+          "16",
+          "14",
+          "10"
+        ],
+        "answerIndex": 2,
+        "explanation": "Exponents come first (2 ** 2 is 4), then multiplication (3 * 4 is 12), then addition (2 + 12 is 14). The answer 100 comes from working left to right, ignoring the order of operations."
+      },
+      {
+        "id": "q3",
+        "type": "tf",
+        "question": "In Python, = and == do the same thing.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "A single = assigns a value to a name, while == compares two values and gives True or False. Treating them as the same leads to the classic mistake of writing if x = 5, which is a SyntaxError."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "word = \"python\"\nword.upper()\nprint(word)",
+        "options": [
+          "PYTHON",
+          "Python",
+          "None",
+          "python"
+        ],
+        "answerIndex": 3,
+        "explanation": "upper() returns a new string and does not change the original, and here the result is thrown away, so word is still python. Picking PYTHON assumes the method modified the variable, but strings are immutable."
+      },
+      {
+        "id": "q5",
+        "type": "tf",
+        "question": "not (5 > 3 and 2 > 4) evaluates to True.",
+        "code": "print(not (5 > 3 and 2 > 4))",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "5 > 3 is True and 2 > 4 is False, so the and gives False, and not flips it to True. Many people answer False because they forget that not applies to the whole bracket, not just to the first part."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "print(17 // 5, 17 % 5)",
+        "options": [
+          "3 2",
+          "3.4 2",
+          "2 3",
+          "3 3"
+        ],
+        "answerIndex": 0,
+        "explanation": "// gives the whole-number part of the division (3) and % gives the remainder (2)."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "name = \"ada\"\nprint(name.upper(), name)",
+        "options": [
+          "ADA ADA",
+          "ADA ada",
+          "ada ADA",
+          "ada ada"
+        ],
+        "answerIndex": 1,
+        "explanation": "upper() returns a new uppercase string and leaves name unchanged, because strings cannot be changed in place."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "price = 3.14159\nprint(f\"{price:.2f}\")",
+        "options": [
+          "3.14",
+          "3.1",
+          "3.15",
+          "3.14159"
+        ],
+        "answerIndex": 0,
+        "explanation": ":.2f formats the number with exactly two digits after the decimal point."
+      },
+      {
+        "id": "q9",
+        "type": "tf",
+        "question": "The code prints 6.",
+        "code": "print(2 ** 3)",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "False. ** is the power operator, so 2 ** 3 means 2 × 2 × 2 and prints 8."
+      },
+      {
+        "id": "q10",
+        "type": "tf",
+        "question": "The code prints ababab.",
+        "code": "print(\"ab\" * 3)",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "True. Multiplying a string by an integer repeats it that many times."
+      }
+    ]
+  },
+  {
+    "order": 4,
+    "slug": "conditions",
+    "title": "Making Decisions with Conditions",
+    "summary": "Teach your programs to choose between paths with if, elif, and else, and understand what Python treats as true or false.",
+    "level": "beginner",
+    "readMinutes": 8,
+    "objectives": [
+      "Write if, elif, and else blocks with correct indentation",
+      "Nest conditions and flatten them with and/or",
+      "Predict which values count as truthy or falsy",
+      "Avoid common condition bugs such as the or trap"
+    ],
+    "sections": [
+      {
+        "heading": "The if statement and indentation",
+        "body": "So far every line of your programs has run, in order. An `if` statement lets Python decide whether to run a block of code. You write `if`, then a condition, then a colon. The lines that belong to the `if` are indented underneath, usually four spaces.\n\nThe indentation is not decoration. In Python, it is how you tell the language which lines are inside the block. When the condition is `True`, the whole indented block runs. When it is `False`, Python skips the block and carries on with the first line that is not indented.\n\nIn the example, the two indented lines only run when the temperature is above 25. The last line is not indented, so it always runs.",
+        "code": {
+          "lang": "python",
+          "code": "temperature = 30\nif temperature > 25:\n    print(\"It's hot outside.\")\n    print(\"Drink some water.\")\nprint(\"Done checking.\")",
+          "output": "It's hot outside.\nDrink some water.\nDone checking."
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "Forgetting the colon after the condition gives a SyntaxError, and mixing tabs and spaces gives an IndentationError. Pick four spaces and stay with them."
+        }
+      },
+      {
+        "heading": "Choosing between two paths: else",
+        "body": "Often you want one thing to happen if a condition is true and something different if it is not. Add an `else` block, lined up with the `if`, and followed by its own colon.\n\nExactly one of the two blocks runs, never both and never neither. The `else` has no condition of its own: it simply means \"in every other case\".\n\nThis is a good place to think about the question you are asking. Can the answer only be yes or no? Then `if` and `else` are enough.",
+        "code": {
+          "lang": "python",
+          "code": "age = 16\nif age >= 18:\n    print(\"You can vote.\")\nelse:\n    print(\"Too young to vote.\")",
+          "output": "Too young to vote."
+        }
+      },
+      {
+        "heading": "Many paths: elif",
+        "body": "When there are more than two outcomes, add `elif` (short for \"else if\") branches between the `if` and the `else`. Python checks the conditions from top to bottom and runs the first block whose condition is true. After that block finishes, it skips all the remaining branches.\n\nThat top-to-bottom rule means order matters. In the grade example, a score of 95 is also greater than 70, but because the `>= 90` test comes first, it is the one that wins. If you wrote the `>= 70` test first, every passing student would get a C.\n\nThe final `else` is optional. Use it as a safety net for anything that none of the earlier tests caught.",
+        "code": {
+          "lang": "python",
+          "code": "score = 78\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelse:\n    grade = \"F\"\nprint(f\"Score {score} -> grade {grade}\")",
+          "output": "Score 78 -> grade C"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Put the most specific or most restrictive condition first when conditions overlap. Python never looks at later branches once one has matched."
+        }
+      },
+      {
+        "heading": "Nested conditions and combining tests",
+        "body": "You can put an `if` inside another `if`. This is called nesting, and each level needs its own indentation. It is useful when the second question only makes sense after the first one is answered.\n\nBut deep nesting gets hard to read. Often you can flatten it with `and` or `or`, as in the second half of the example. Both versions allow entry for the same people; the flat one is shorter.\n\nPython also lets you chain comparisons the way you would in math. `18 <= age < 65` is true when age is at least 18 and below 65, and it reads more naturally than `age >= 18 and age < 65`.",
+        "code": {
+          "lang": "python",
+          "code": "age = 20\nhas_id = True\nif age >= 18:\n    if has_id:\n        print(\"Entry allowed\")\n    else:\n        print(\"Show your ID\")\nelse:\n    print(\"Adults only\")\n\nif age >= 18 and has_id:\n    print(\"Entry allowed (flat version)\")",
+          "output": "Entry allowed\nEntry allowed (flat version)"
+        }
+      },
+      {
+        "heading": "Truthiness: values that count as true or false",
+        "body": "An `if` does not need a real bool. Python can treat any value as true or false, and this is called truthiness. A small set of values are falsy: `0`, `0.0`, the empty string `\"\"`, the empty list `[]`, and `None`, which means \"no value\". Almost everything else is truthy, including negative numbers and any non-empty text.\n\nThis makes common checks short. `if name:` means \"if name is not empty\", which is cleaner than `if name != \"\":`.\n\nBe careful with surprising cases. The string `\"False\"` is truthy, because it has characters in it, and so is `\"0\"`. Only the truly empty or zero values are falsy. You can always check with `bool(value)`.",
+        "code": {
+          "lang": "python",
+          "code": "name = \"\"\nif name:\n    print(\"Hello,\", name)\nelse:\n    print(\"No name given\")\n\nprint(bool(0), bool(42), bool(\"\"), bool(\"False\"), bool([]), bool(None))",
+          "output": "No name given\nFalse True False True False False"
+        }
+      },
+      {
+        "heading": "A classic trap: comparing with or",
+        "body": "Beginners often write conditions the way they would say them in English: \"if answer is yes or y\". In Python, `answer == \"yes\" or \"y\"` does not mean that. It is read as `(answer == \"yes\") or (\"y\")`, and the string `\"y\"` on its own is a non-empty string, so it is always truthy. The whole condition is therefore always true.\n\nThe fix is to repeat the comparison on each side of the `or`, as in the second check below. When you have many options, you can also ask whether a value is inside a collection, such as `answer in (\"yes\", \"y\")`.\n\nRun the example with `answer = \"no\"`. The buggy check says yes anyway, and the correct one stays quiet.",
+        "code": {
+          "lang": "python",
+          "code": "answer = \"no\"\nif answer == \"yes\" or \"y\":\n    print(\"Buggy check says yes\")\nif answer == \"yes\" or answer == \"y\":\n    print(\"Correct check says yes\")\nprint(\"Finished\")",
+          "output": "Buggy check says yes\nFinished"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "The same rule applies to and. Always write the full comparison on both sides."
+        }
+      }
+    ],
+    "takeaways": [
+      "if runs a block when the condition is true; else covers the other case; elif adds more branches.",
+      "Indentation defines the block, and a colon ends every if, elif, and else line.",
+      "In an if/elif/else chain, only the first matching branch runs.",
+      "0, empty strings, empty lists, and None are falsy; most other values are truthy.",
+      "Write x == a or x == b, never x == a or b."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "x = 10\nif x > 5:\n    print(\"A\")\nelif x > 8:\n    print(\"B\")\nelse:\n    print(\"C\")",
+        "options": [
+          "B",
+          "A\nB",
+          "A",
+          "C"
+        ],
+        "answerIndex": 2,
+        "explanation": "x > 5 is true, so Python runs the first block and prints A, then skips the elif and else entirely. Choosing B is tempting because x > 8 is also true, but once an earlier branch matches, later branches are never tested."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "Which of these values is falsy?",
+        "options": [
+          "\"0\"",
+          "[0]",
+          "\"False\"",
+          "0.0"
+        ],
+        "answerIndex": 3,
+        "explanation": "The float 0.0 is zero, and zero is falsy. The others are traps: \"0\" and \"False\" are non-empty strings, and [0] is a non-empty list, so all three are truthy, no matter what is written inside them."
+      },
+      {
+        "id": "q3",
+        "type": "tf",
+        "question": "The expression 18 <= age < 65 is valid Python and checks that age is in that range.",
+        "code": "age = 30\nprint(18 <= age < 65)",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "Python supports chained comparisons, so this works like the math notation and is equivalent to age >= 18 and age < 65. People often assume it is a syntax error because other languages do not allow it."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "n = 15\nif n % 3 == 0:\n    print(\"Fizz\")\nif n % 5 == 0:\n    print(\"Buzz\")",
+        "options": [
+          "Fizz",
+          "Fizz\nBuzz",
+          "Buzz",
+          "Nothing"
+        ],
+        "answerIndex": 1,
+        "explanation": "These are two separate if statements, not an if/elif chain, so each condition is checked on its own. 15 is divisible by both 3 and 5, so both lines print. Picking only Fizz would be right if the second test were an elif."
+      },
+      {
+        "id": "q5",
+        "type": "tf",
+        "question": "This code prints \"full\".",
+        "code": "role = \"admin\"\nif role == \"user\" or \"guest\":\n    print(\"limited\")\nelse:\n    print(\"full\")",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "The condition role == \"user\" or \"guest\" is read as (role == \"user\") or \"guest\", and a non-empty string is always truthy, so the if block runs and prints limited. The fix is role == \"user\" or role == \"guest\"."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "x = 4\nif x > 5:\n    print(\"big\")\nelif x > 2:\n    print(\"medium\")\nelse:\n    print(\"small\")",
+        "options": [
+          "big",
+          "medium",
+          "small",
+          "Nothing"
+        ],
+        "answerIndex": 1,
+        "explanation": "4 > 5 is false, but 4 > 2 is true, so the elif branch runs and prints medium."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "print(bool([]), bool([0]))",
+        "options": [
+          "False True",
+          "False False",
+          "True True",
+          "True False"
+        ],
+        "answerIndex": 0,
+        "explanation": "An empty list is falsy. A list with one item is truthy, even if that item is 0."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "age = 70\nif 18 <= age < 65:\n    print(\"work\")\nelse:\n    print(\"other\")",
+        "options": [
+          "work",
+          "other",
+          "Nothing",
+          "True"
+        ],
+        "answerIndex": 1,
+        "explanation": "70 is not less than 65, so 18 <= age < 65 is false and the else branch prints other."
+      },
+      {
+        "id": "q9",
+        "type": "tf",
+        "question": "This is the correct way to test whether x is 1 or 2.",
+        "code": "if x == 1 or 2:\n    print(\"one or two\")",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "False. x == 1 or 2 is read as (x == 1) or 2, and 2 is always truthy. Write x == 1 or x == 2 instead."
+      },
+      {
+        "id": "q10",
+        "type": "tf",
+        "question": "An else block runs only when every earlier condition in the chain was false.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "True. else is the fallback for the case where none of the if or elif conditions matched."
+      }
+    ]
+  },
+  {
+    "order": 5,
+    "slug": "loops",
+    "title": "Repeating Things with Loops",
+    "summary": "Use for and while loops to repeat work, and control them with range, break, and continue.",
+    "level": "beginner",
+    "readMinutes": 8,
+    "objectives": [
+      "Repeat code with for loops and range()",
+      "Build totals with an accumulator variable",
+      "Write while loops that stop correctly",
+      "Control loops with break and continue, and nest loops"
+    ],
+    "sections": [
+      {
+        "heading": "The for loop and range()",
+        "body": "A loop repeats a block of code so you do not have to copy and paste it. The `for` loop is the one to reach for when you know how many times to repeat, or when you want to go through a collection of things one by one.\n\n`range(5)` produces the numbers 0, 1, 2, 3, 4. A `for` loop takes them one at a time, stores each in the variable you name (here `i`), and runs the indented block. Notice that counting starts at 0 and stops before 5, so `range(5)` gives exactly five values.\n\nThe loop variable is just a normal variable. You can name it anything, though `i` is traditional for simple counters. If you do not need the number at all, some programmers name it `_`.",
+        "code": {
+          "lang": "python",
+          "code": "for i in range(5):\n    print(\"Round\", i)",
+          "output": "Round 0\nRound 1\nRound 2\nRound 3\nRound 4"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "A for loop can also walk through text. for letter in \"cat\": gives you \"c\", then \"a\", then \"t\"."
+        }
+      },
+      {
+        "heading": "Controlling range: start, stop, step",
+        "body": "`range()` takes up to three numbers. With one number, `range(stop)` counts from 0 up to but not including stop. With two, `range(start, stop)` begins at start. With three, `range(start, stop, step)` moves by step each time, and a negative step counts down.\n\nThe stop value is always excluded. That is why `range(2, 6)` gives 2, 3, 4, 5 and not 6. It feels odd at first, but it has a nice side effect: the number of values is simply stop minus start.\n\nHere we wrap `range` in `list()` only so you can see the numbers it produces. In a real loop you normally use `range` directly.",
+        "code": {
+          "lang": "python",
+          "code": "print(list(range(3)))\nprint(list(range(2, 6)))\nprint(list(range(10, 0, -3)))",
+          "output": "[0, 1, 2]\n[2, 3, 4, 5]\n[10, 7, 4, 1]"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "To count from 1 to 10 inclusive, write range(1, 11). The stop value must be one past the number you want."
+        }
+      },
+      {
+        "heading": "Accumulating a result",
+        "body": "A very common pattern is to start a variable at a neutral value, such as `0` for a sum, and update it on every pass through the loop. This variable is called an accumulator.\n\nIn the example, `total` starts at 0. On each round the loop adds the current number to it. Printing inside the loop lets you watch the total grow, which is also a great way to debug a loop that gives the wrong answer.\n\nNote where the lines sit. `total = 0` is before the loop, so it runs once. The final print is not indented, so it runs once after the loop is finished. If you put `total = 0` inside the loop, it would reset on every round.",
+        "code": {
+          "lang": "python",
+          "code": "total = 0\nfor n in range(1, 6):\n    total = total + n\n    print(f\"added {n}, total is {total}\")\nprint(\"Final:\", total)",
+          "output": "added 1, total is 1\nadded 2, total is 3\nadded 3, total is 6\nadded 4, total is 10\nadded 5, total is 15\nFinal: 15"
+        }
+      },
+      {
+        "heading": "The while loop",
+        "body": "A `while` loop repeats as long as its condition stays true. Use it when you do not know in advance how many repetitions you need, such as \"keep asking until the password is right\".\n\nThe loop checks the condition before each round. If it is false at the very start, the body never runs. Something inside the loop must eventually change the condition, otherwise the loop runs forever. In the countdown below, `countdown -= 1` moves the program one step closer to finishing on every round.\n\nWhen you do get stuck in an infinite loop, press Ctrl+C in the terminal to stop the program.",
+        "code": {
+          "lang": "python",
+          "code": "countdown = 3\nwhile countdown > 0:\n    print(countdown)\n    countdown -= 1\nprint(\"Liftoff!\")",
+          "output": "3\n2\n1\nLiftoff!"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "If you forget the line that changes the loop variable, the condition never becomes false and the program hangs. Always ask: what makes this loop end?"
+        }
+      },
+      {
+        "heading": "break and continue",
+        "body": "Two keywords give you finer control inside a loop. `break` stops the loop immediately and jumps to the first line after it. `continue` skips the rest of the current round and jumps to the next one.\n\nThe example loops through 1 to 9. Even numbers hit `continue`, so they are skipped before the print. Once a number is greater than 7, `break` ends the loop entirely. That is why 8 is skipped by `continue` and 9 triggers the `break`, and only 1, 3, 5, and 7 are printed.\n\nA popular pattern is `while True:` with a `break` inside. The loop is meant to run until some condition inside it is met, and `break` is the exit.",
+        "code": {
+          "lang": "python",
+          "code": "for n in range(1, 10):\n    if n % 2 == 0:\n        continue\n    if n > 7:\n        break\n    print(n)",
+          "output": "1\n3\n5\n7"
+        }
+      },
+      {
+        "heading": "Loops inside loops",
+        "body": "You can put a loop inside another loop. The inner loop runs completely for every single step of the outer loop. If the outer loop runs 3 times and the inner loop runs 3 times, the inner body runs 9 times in total.\n\nNested loops are how you work with grids and tables. The example prints a small multiplication table. The inner loop prints one row, using `end=\"\"` to stay on the same line, and the empty `print()` after it moves to the next line.\n\nThe format `{row * col:3}` pads each number to a width of 3 characters so the columns line up.",
+        "code": {
+          "lang": "python",
+          "code": "for row in range(1, 4):\n    for col in range(1, 4):\n        print(f\"{row * col:3}\", end=\"\")\n    print()",
+          "output": "  1  2  3\n  2  4  6\n  3  6  9"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Read nested loops from the outside in: for each row, do every column. Tracing the first couple of rounds on paper makes them much easier to understand."
+        }
+      }
+    ],
+    "takeaways": [
+      "for loops repeat over a sequence, and range() makes the numbers; the stop value is excluded.",
+      "An accumulator starts before the loop and is updated inside it.",
+      "while loops repeat while a condition is true, so something inside must eventually make it false.",
+      "break exits a loop, continue skips to the next round, and nested loops run the inner loop fully each time."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "What does this print?",
+        "code": "print(list(range(2, 8, 2)))",
+        "options": [
+          "[2, 4, 6, 8]",
+          "[2, 4, 6]",
+          "[2, 3, 4, 5, 6, 7]",
+          "[4, 6, 8]"
+        ],
+        "answerIndex": 1,
+        "explanation": "range(2, 8, 2) starts at 2, steps by 2, and stops before 8, so the values are 2, 4, and 6. Including 8 is the usual slip, because the stop value is never part of the result."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "total = 0\nfor i in range(4):\n    total += i\nprint(total)",
+        "options": [
+          "10",
+          "4",
+          "6",
+          "3"
+        ],
+        "answerIndex": 2,
+        "explanation": "The loop adds 0, 1, 2, and 3, which gives 6. The answer 10 comes from thinking range(4) includes 4, but it only goes up to 3."
+      },
+      {
+        "id": "q3",
+        "type": "tf",
+        "question": "A while loop whose condition never becomes False, and which has no break, runs forever.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "A while loop only stops when its condition turns false or a break runs, so if neither ever happens the loop never ends. Python does not step in to stop it for you, which is why you must make sure something inside the loop changes the condition."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What is printed?",
+        "code": "for n in range(5):\n    if n == 3:\n        break\n    print(n, end=\" \")",
+        "options": [
+          "0 1 2 3",
+          "0 1 2 4",
+          "0 1 2 3 4",
+          "0 1 2"
+        ],
+        "answerIndex": 3,
+        "explanation": "When n reaches 3, break ends the loop before the print runs, so only 0, 1, and 2 are printed. If the keyword were continue instead, the loop would skip just 3 and print 0 1 2 4, which is the tempting wrong answer."
+      },
+      {
+        "id": "q5",
+        "type": "tf",
+        "question": "for i in range(3): print(i) prints the numbers 1, 2, 3.",
+        "code": "for i in range(3):\n    print(i)",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "range(3) starts at 0 and stops before 3, so the loop prints 0, 1, and 2. Expecting 1 to 3 is the common mistake of assuming counting starts at 1."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "for i in range(2, 6):\n    print(i, end=\" \")",
+        "options": [
+          "2 3 4 5",
+          "2 3 4 5 6",
+          "3 4 5 6",
+          "2 3 4"
+        ],
+        "answerIndex": 0,
+        "explanation": "range(2, 6) starts at 2 and stops before 6, so it produces 2, 3, 4 and 5."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "n = 3\nwhile n > 0:\n    print(n)\n    n -= 1",
+        "options": [
+          "3, 2, 1",
+          "3, 2, 1, 0",
+          "2, 1, 0",
+          "1, 2, 3"
+        ],
+        "answerIndex": 0,
+        "explanation": "n starts at 3 and shrinks by 1 each round. The loop stops when n reaches 0, so 0 is never printed."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "total = 0\nfor i in range(1, 6):\n    if i % 2 == 0:\n        continue\n    total += i\nprint(total)",
+        "options": [
+          "15",
+          "9",
+          "6",
+          "12"
+        ],
+        "answerIndex": 1,
+        "explanation": "continue skips the even numbers, so total adds only 1 + 3 + 5 = 9."
+      },
+      {
+        "id": "q9",
+        "type": "tf",
+        "question": "range(5) produces the numbers 0 to 5, including 5.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "False. The stop value is excluded, so range(5) gives 0, 1, 2, 3 and 4."
+      },
+      {
+        "id": "q10",
+        "type": "tf",
+        "question": "A break inside the inner loop of two nested loops stops both loops.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "False. break leaves only the loop it is written in. The outer loop continues with its next round."
+      }
+    ]
+  },
+  {
+    "order": 6,
+    "slug": "lists-tuples",
+    "title": "Lists and Tuples",
+    "summary": "Store many values in one variable, pick out items with indexes and slices, and learn when to use a tuple instead of a list.",
+    "level": "beginner",
+    "readMinutes": 9,
+    "objectives": [
+      "Create lists and read items by index, including negative indexes",
+      "Slice a list to get part of it",
+      "Use common list methods and loop over a list",
+      "Understand that lists can be shared by accident, and use tuples for fixed data"
+    ],
+    "sections": [
+      {
+        "heading": "Lists and indexing",
+        "body": "A list holds several values in order, written in square brackets and separated by commas. Lists can mix types, but in practice you will usually keep one kind of thing in each list, such as names or scores.\n\nEach item has a position called an index, and indexes start at 0. So `fruits[0]` is the first item and `fruits[2]` is the third. A negative index counts from the end: `fruits[-1]` is the last item, which is handy when you do not know how long the list is.\n\nLists are mutable, which means you can change them after creating them. Assigning to an index replaces that item. `len()` tells you how many items there are.",
+        "code": {
+          "lang": "python",
+          "code": "fruits = [\"apple\", \"banana\", \"cherry\", \"date\"]\nprint(fruits[0])\nprint(fruits[2])\nprint(fruits[-1])\nprint(len(fruits))\nfruits[1] = \"blueberry\"\nprint(fruits)",
+          "output": "apple\ncherry\ndate\n4\n['apple', 'blueberry', 'cherry', 'date']"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "Asking for an index that does not exist, such as fruits[10] in a four-item list, raises an IndexError. The last valid index is always len(list) - 1."
+        }
+      },
+      {
+        "heading": "Slicing",
+        "body": "A slice gives you a piece of a list as a new list. The form is `list[start:stop]`: it begins at start and stops before stop, just like `range()`.\n\nYou can leave out either side. `nums[:3]` means \"from the beginning up to index 3\" and `nums[3:]` means \"from index 3 to the end\". A third number adds a step, so `nums[::2]` takes every second item. A step of -1 walks backward, and `nums[::-1]` is the classic way to reverse a list.\n\nSlicing never raises an error for out-of-range numbers; it just gives you what is there. The original list is not changed.",
+        "code": {
+          "lang": "python",
+          "code": "nums = [10, 20, 30, 40, 50, 60]\nprint(nums[1:4])\nprint(nums[:3])\nprint(nums[3:])\nprint(nums[::2])\nprint(nums[::-1])",
+          "output": "[20, 30, 40]\n[10, 20, 30]\n[40, 50, 60]\n[10, 30, 50]\n[60, 50, 40, 30, 20, 10]"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "Slicing works on strings too: \"Python\"[0:2] gives \"Py\"."
+        }
+      },
+      {
+        "heading": "Useful list methods",
+        "body": "Lists come with methods that change them in place. `append(x)` adds an item at the end, `insert(i, x)` adds one at position i, `remove(x)` deletes the first item equal to x, and `pop()` removes and returns the last item (or the one at an index you give it). `sort()` puts the items in order.\n\nThree built-in functions are also very handy: `max()`, `min()`, and `sum()` for numeric lists. And the `in` keyword checks whether an item is present, giving `True` or `False`.\n\nNotice that methods such as `append()` and `sort()` change the list and return nothing. Writing `scores = scores.sort()` would replace your list with `None`, which is a classic bug.",
+        "code": {
+          "lang": "python",
+          "code": "tasks = [\"email\", \"study\"]\ntasks.append(\"gym\")\ntasks.insert(0, \"wake up\")\ntasks.remove(\"email\")\nlast = tasks.pop()\nprint(tasks, last)\nscores = [70, 95, 82]\nscores.sort()\nprint(scores, max(scores), sum(scores))\nprint(\"study\" in tasks)",
+          "output": "['wake up', 'study'] gym\n[70, 82, 95] 95 247\nTrue"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "remove() raises a ValueError if the item is not in the list. Check with in first if you are not sure."
+        }
+      },
+      {
+        "heading": "Looping over a list",
+        "body": "The easiest way to process every item in a list is a `for` loop directly over it. You do not need indexes or `range(len(...))`. The loop variable takes each item in turn.\n\nSometimes you also want the position. `enumerate()` gives you both the index and the item on each round, which avoids keeping a manual counter. You unpack the pair into two names, as in `for i, color in enumerate(colors)`.\n\nAvoid adding or removing items from a list while you loop over it, because the loop can skip items. Build a new list instead.",
+        "code": {
+          "lang": "python",
+          "code": "colors = [\"red\", \"green\", \"blue\"]\nfor color in colors:\n    print(color.upper())\nfor i, color in enumerate(colors):\n    print(i, color)",
+          "output": "RED\nGREEN\nBLUE\n0 red\n1 green\n2 blue"
+        }
+      },
+      {
+        "heading": "Careful: lists are shared, not copied",
+        "body": "Assigning a list to another variable does not copy it. Both names point to the same list in memory, so a change through one name shows up through the other. This surprises almost every beginner.\n\nIn the example, `b = a` makes `b` another label for the same list, so appending to `b` also changes what `a` shows. To make an independent copy, use `a.copy()` or the slice `a[:]`. After that, changes to the copy leave the original alone.\n\nThis only matters for mutable things such as lists. Numbers and strings cannot be changed in place, so sharing them is never a problem.",
+        "code": {
+          "lang": "python",
+          "code": "a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)\nc = a.copy()\nc.append(5)\nprint(a, c)",
+          "output": "[1, 2, 3, 4]\n[1, 2, 3, 4] [1, 2, 3, 4, 5]"
+        }
+      },
+      {
+        "heading": "Tuples: lists that cannot change",
+        "body": "A tuple is like a list, but it is immutable: once created, its items cannot be changed, added, or removed. You write one with round brackets, and you can still use indexes, slices, loops, and `len()`.\n\nUse a tuple for a small group of values that belong together and should not change, such as a point `(3, 4)` or an RGB color. Because the values are fixed, tuples also signal your intent to other readers.\n\nYou can unpack a tuple into separate variables in one line: `x, y = point`. A tuple with one item needs a trailing comma, as in `(5,)`. Without the comma, Python just sees brackets around a number.",
+        "code": {
+          "lang": "python",
+          "code": "point = (3, 4)\nx, y = point\nprint(point[0], x, y)\nprint(len(point))\nsingle = (5,)\nprint(type(single), type((5)))",
+          "output": "3 3 4\n2\n<class 'tuple'> <class 'int'>"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "Trying point[0] = 10 raises a TypeError, because tuples do not support item assignment."
+        }
+      }
+    ],
+    "takeaways": [
+      "Lists are ordered and changeable; indexes start at 0 and negative indexes count from the end.",
+      "A slice list[start:stop] stops before stop and creates a new list.",
+      "append, insert, remove, pop, and sort change the list in place; sort() and append() return None.",
+      "b = a shares one list; use a.copy() for a real copy.",
+      "Tuples are fixed lists, written with round brackets, and are handy for grouped values."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "letters = [\"a\", \"b\", \"c\", \"d\", \"e\"]\nprint(letters[1:3])",
+        "options": [
+          "['a', 'b', 'c']",
+          "['b', 'c', 'd']",
+          "['b', 'c']",
+          "['a', 'b']"
+        ],
+        "answerIndex": 2,
+        "explanation": "The slice [1:3] starts at index 1 and stops before index 3, so it returns the items at indexes 1 and 2: b and c. Including d is the usual mistake of treating the stop index as part of the result."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What is printed?",
+        "code": "x = [1, 2, 3]\ny = x\ny.append(4)\nprint(len(x))",
+        "options": [
+          "3",
+          "4",
+          "7",
+          "Error"
+        ],
+        "answerIndex": 1,
+        "explanation": "y = x does not copy the list; both names point to the same list, so appending through y also changes x, and its length becomes 4. The answer 3 assumes y is an independent copy."
+      },
+      {
+        "id": "q3",
+        "type": "tf",
+        "question": "Writing t[0] = 5 works for a tuple t, just like it does for a list.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "Tuples are immutable, so assigning to an index raises a TypeError. People assume it works because tuples look and index like lists, but the whole point of a tuple is that it cannot be modified."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What does this print?",
+        "code": "nums = [5, 6, 7]\nprint(nums.pop(), nums)",
+        "options": [
+          "5 [6, 7]",
+          "7 [5, 6, 7]",
+          "[5, 6]",
+          "7 [5, 6]"
+        ],
+        "answerIndex": 3,
+        "explanation": "pop() removes the last item and returns it, so 7 is printed first, and by the time the list is printed it has already lost that item, giving [5, 6]. The answer 5 [6, 7] mixes it up with pop(0), which removes the first item."
+      },
+      {
+        "id": "q5",
+        "type": "tf",
+        "question": "[1, 2, 3][-1] gives 3.",
+        "code": "print([1, 2, 3][-1])",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "A negative index counts from the end of the list, so -1 is always the last item, which here is 3. Many beginners expect an error because they think indexes must be positive."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "nums = [3, 1, 2]\nnums.sort()\nprint(nums)",
+        "options": [
+          "[3, 1, 2]",
+          "[1, 2, 3]",
+          "None",
+          "[3, 2, 1]"
+        ],
+        "answerIndex": 1,
+        "explanation": "sort() puts the list in ascending order in place, so printing the list afterwards shows [1, 2, 3]."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "a = [1, 2]\nb = a\nb.append(3)\nprint(a)",
+        "options": [
+          "[1, 2]",
+          "[1, 2, 3]",
+          "[3]",
+          "Error"
+        ],
+        "answerIndex": 1,
+        "explanation": "b = a does not copy the list. Both names point to the same list, so appending through b changes what a shows."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "print([10, 20, 30, 40][1:3])",
+        "options": [
+          "[10, 20]",
+          "[20, 30]",
+          "[20, 30, 40]",
+          "[10, 20, 30]"
+        ],
+        "answerIndex": 1,
+        "explanation": "The slice [1:3] takes the items at index 1 and 2 and stops before index 3."
+      },
+      {
+        "id": "q9",
+        "type": "tf",
+        "question": "The code prints 3.",
+        "code": "t = (1, 2, 3)\nprint(len(t))",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "True. A tuple with three items has length 3."
+      },
+      {
+        "id": "q10",
+        "type": "tf",
+        "question": "append returns the updated list, so the code prints [1, 2].",
+        "code": "a = [1]\nprint(a.append(2))",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "False. append changes the list in place and returns None, so the code prints None."
+      }
+    ]
+  },
+  {
+    "order": 7,
+    "slug": "dicts-sets",
+    "title": "Dictionaries and Sets",
+    "summary": "Look up values by key with dictionaries, remove duplicates and compare groups with sets, and loop over both.",
+    "level": "beginner",
+    "readMinutes": 9,
+    "objectives": [
+      "Create dictionaries and read, add, and change values by key",
+      "Use get(), in, and del safely",
+      "Loop over keys, values, and key-value pairs",
+      "Use sets to remove duplicates and combine groups"
+    ],
+    "sections": [
+      {
+        "heading": "Dictionaries: values labeled by keys",
+        "body": "A list finds items by position. A dictionary finds them by name. It stores pairs of a key and a value, written in curly braces as `key: value`, and you look up a value by putting its key in square brackets.\n\nDictionaries are perfect for describing one thing with several properties, like a student with a name, age, and grade. Keys are usually strings, but they can be numbers or tuples. Every key must be unique, and if you repeat one, the last value wins.\n\nAssigning to a key that exists changes its value, and assigning to a new key adds a pair. Dictionaries remember the order in which keys were added.",
+        "code": {
+          "lang": "python",
+          "code": "student = {\"name\": \"Lina\", \"age\": 15, \"grade\": \"A\"}\nprint(student[\"name\"])\nstudent[\"age\"] = 16\nstudent[\"city\"] = \"Cairo\"\nprint(student)\nprint(len(student))",
+          "output": "Lina\n{'name': 'Lina', 'age': 16, 'grade': 'A', 'city': 'Cairo'}\n4"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "Dictionaries are fast. Finding a value by key takes about the same time whether the dictionary has ten pairs or ten million."
+        }
+      },
+      {
+        "heading": "Safe lookups: get, in, and del",
+        "body": "If you ask for a key that is not there with square brackets, Python raises a `KeyError`. When a missing key is a normal possibility, use `get()` instead. It returns `None` if the key is missing, or a default value that you provide as a second argument.\n\nTo check first, use `in`, which tests keys: `\"banana\" in prices` is `True` or `False`. To remove a pair, use `del prices[\"banana\"]`, or `pop(key)` if you also want the value back.\n\nRemember that `in` on a dictionary looks at keys, not values. To search the values, use `in prices.values()`.",
+        "code": {
+          "lang": "python",
+          "code": "prices = {\"apple\": 3, \"banana\": 2}\nprint(prices.get(\"apple\"))\nprint(prices.get(\"mango\"))\nprint(prices.get(\"mango\", 0))\nprint(\"banana\" in prices)\ndel prices[\"banana\"]\nprint(prices)",
+          "output": "3\nNone\n0\nTrue\n{'apple': 3}"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "prices[\"mango\"] raises a KeyError when the key is missing, while prices.get(\"mango\") quietly returns None. Choose the one that matches what you want to happen."
+        }
+      },
+      {
+        "heading": "Looping over a dictionary",
+        "body": "A plain `for` loop over a dictionary gives you its keys. Three methods give you more: `keys()`, `values()`, and `items()`. The `items()` method gives key-value pairs, which you unpack into two variables in the loop header. This is the form you will use most.\n\nThe `values()` result works with functions such as `sum()`, `max()`, and `min()`. Wrap it in `list()` if you want to see it as a list, because it is a special view object that prints in an unfamiliar way.\n\nAvoid adding or deleting keys while looping over the same dictionary. Python will complain, so build a new dictionary instead.",
+        "code": {
+          "lang": "python",
+          "code": "stock = {\"pens\": 12, \"books\": 5, \"bags\": 2}\nfor item in stock:\n    print(item)\nfor item, qty in stock.items():\n    print(f\"{item}: {qty}\")\nprint(list(stock.values()))\nprint(sum(stock.values()))",
+          "output": "pens\nbooks\nbags\npens: 12\nbooks: 5\nbags: 2\n[12, 5, 2]\n19"
+        }
+      },
+      {
+        "heading": "A practical pattern: counting",
+        "body": "Dictionaries are the natural tool for counting things. Start with an empty dictionary `{}`. For each item, look up its current count with `get(item, 0)`, add one, and store it back.\n\nThe `get(word, 0)` call is the key trick: if the word has not been seen yet, it gives 0, so you never hit a `KeyError`. The text's `split()` method cuts a string into a list of words at each space.\n\nThis same pattern counts letters, votes, products sold, or visits per page, and it is one of the most useful ten lines in data work.",
+        "code": {
+          "lang": "python",
+          "code": "text = \"apple banana apple cherry banana apple\"\ncounts = {}\nfor word in text.split():\n    counts[word] = counts.get(word, 0) + 1\nprint(counts)",
+          "output": "{'apple': 3, 'banana': 2, 'cherry': 1}"
+        }
+      },
+      {
+        "heading": "Sets: unique items",
+        "body": "A set is an unordered collection of unique values, written with curly braces but without colons: `{\"python\", \"code\"}`. If you add something that is already there, nothing changes, so duplicates disappear automatically.\n\nBecause sets have no order, you cannot use indexes, and the order they print in can vary. Use `sorted(my_set)` when you need a predictable order. Checking membership with `in` is very fast, which makes sets a good choice for \"have I seen this before?\" questions.\n\nThe quickest way to remove duplicates from a list is to convert it: `set([1, 1, 2, 3, 3])` leaves just `1, 2, 3`.",
+        "code": {
+          "lang": "python",
+          "code": "tags = {\"python\", \"code\", \"python\", \"fun\"}\nprint(len(tags))\ntags.add(\"code\")\ntags.add(\"learn\")\nprint(sorted(tags))\nprint(\"fun\" in tags)\nprint(set([1, 1, 2, 3, 3]))",
+          "output": "3\n['code', 'fun', 'learn', 'python']\nTrue\n{1, 2, 3}"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "An empty {} creates an empty dictionary, not an empty set. To make an empty set, write set()."
+        }
+      },
+      {
+        "heading": "Combining sets",
+        "body": "Sets support the same operations as in school math. The union `a | b` gives everything in either set. The intersection `a & b` gives what they share. The difference `a - b` gives what is in `a` but not in `b`. The symmetric difference `a ^ b` gives what is in exactly one of them.\n\nThese are great for practical comparisons: which students signed up for both clubs, which products are in the old catalog but not the new one, which tags two articles have in common.\n\nThe last two lines show the empty-set trap from the tip above, so you can see the types for yourself.",
+        "code": {
+          "lang": "python",
+          "code": "a = {1, 2, 3, 4}\nb = {3, 4, 5}\nprint(a | b)\nprint(a & b)\nprint(a - b)\nprint(a ^ b)\nprint(type({}), type(set()))",
+          "output": "{1, 2, 3, 4, 5}\n{3, 4}\n{1, 2}\n{1, 2, 5}\n<class 'dict'> <class 'set'>"
+        }
+      }
+    ],
+    "takeaways": [
+      "Dictionaries map unique keys to values; use d[key] to read and d[key] = value to add or change.",
+      "get(key, default) avoids a KeyError, and in checks keys.",
+      "for key, value in d.items() is the standard way to loop over a dictionary.",
+      "Sets store unique values with no order; use them to remove duplicates and to compare groups with |, &, and -."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "d = {\"x\": 1, \"x\": 2}\nprint(d)",
+        "options": [
+          "{'x': 1, 'x': 2}",
+          "{'x': 1}",
+          "Error",
+          "{'x': 2}"
+        ],
+        "answerIndex": 3,
+        "explanation": "Keys in a dictionary are unique, so when the same key appears twice the later value replaces the earlier one, leaving {'x': 2}. People pick {'x': 1} because they expect the first value to be kept, but the last assignment always wins."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What is printed?",
+        "code": "d = {\"a\": 1}\nprint(d.get(\"b\", 99))",
+        "options": [
+          "None",
+          "99",
+          "KeyError",
+          "0"
+        ],
+        "answerIndex": 1,
+        "explanation": "get() with a second argument returns that default when the key is missing, so the result is 99. The answer None is what get() returns when you give no default, and KeyError is what square brackets would raise."
+      },
+      {
+        "id": "q3",
+        "type": "tf",
+        "question": "len(set([1, 1, 1])) is 1.",
+        "code": "print(len(set([1, 1, 1])))",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "A set keeps only unique values, so three copies of 1 collapse into a single item and the length is 1. Answering 3 treats the set like a list that keeps every item."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What does this print?",
+        "code": "a = {1, 2, 3}\nb = {2, 3, 4}\nprint(a & b)",
+        "options": [
+          "{1, 2, 3, 4}",
+          "{1}",
+          "{2, 3}",
+          "{4}"
+        ],
+        "answerIndex": 2,
+        "explanation": "The & operator gives the intersection, the values that appear in both sets, which are 2 and 3. The answer {1, 2, 3, 4} is the union, which is made with | instead."
+      },
+      {
+        "id": "q5",
+        "type": "tf",
+        "question": "Writing x = {} creates an empty set.",
+        "code": "print(type({}))",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "Curly braces with nothing inside create an empty dictionary, because dictionaries claimed that syntax first. To get an empty set you must write set(). Both use braces when they have items, which is why people mix them up."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "d = {\"a\": 1}\nprint(d.get(\"b\", 0))",
+        "options": [
+          "0",
+          "None",
+          "KeyError",
+          "b"
+        ],
+        "answerIndex": 0,
+        "explanation": "get returns the default value (0) when the key is missing, instead of raising a KeyError."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "d = {\"x\": 1, \"y\": 2}\nfor k, v in d.items():\n    print(k, v)",
+        "options": [
+          "x 1, y 2",
+          "1, 2",
+          "x, y",
+          "(x, 1), (y, 2)"
+        ],
+        "answerIndex": 0,
+        "explanation": "items() gives key and value pairs, so each round prints one key followed by its value on its own line."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "print({1, 2, 3} & {2, 3, 4})",
+        "options": [
+          "{2, 3}",
+          "{1, 2, 3, 4}",
+          "{1, 4}",
+          "{2}"
+        ],
+        "answerIndex": 0,
+        "explanation": "& gives the intersection of two sets: the values that appear in both."
+      },
+      {
+        "id": "q9",
+        "type": "tf",
+        "question": "The code prints 2.",
+        "code": "print({\"a\": 1, \"a\": 2}[\"a\"])",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "True. Keys must be unique, so the second \"a\" overwrites the first value and the lookup gives 2."
+      },
+      {
+        "id": "q10",
+        "type": "tf",
+        "question": "A set keeps its items in the order they were added.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "False. Sets are unordered, so you cannot rely on any particular order or on indexes."
+      }
+    ]
+  },
+  {
+    "order": 8,
+    "slug": "functions",
+    "title": "Functions",
+    "summary": "Package code into reusable named blocks with parameters, return values, default arguments, and a clear idea of scope.",
+    "level": "beginner",
+    "readMinutes": 8,
+    "objectives": [
+      "Define and call a function with def",
+      "Pass information in with parameters and get results out with return",
+      "Give parameters default values and call with keyword arguments",
+      "Explain the difference between local and global variables"
+    ],
+    "sections": [
+      {
+        "heading": "Defining and calling a function",
+        "body": "A function is a named block of code that you can run whenever you like. You have already used built-in functions such as `print()` and `len()`. Now you can create your own with the `def` keyword.\n\nThe first line gives the function a name, parentheses, and a colon. The indented lines below form its body. Defining a function does not run it: Python just remembers it. To run it, you call it by writing its name followed by parentheses.\n\nFunctions fight repetition. If you catch yourself copying the same few lines in several places, put them in a function and call it instead. When you want to change the behavior, you change it in one place.",
+        "code": {
+          "lang": "python",
+          "code": "def greet():\n    print(\"Hello!\")\n    print(\"Welcome to Python.\")\n\ngreet()\ngreet()",
+          "output": "Hello!\nWelcome to Python.\nHello!\nWelcome to Python."
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Name functions with verbs in snake_case, such as calculate_total or send_message, so a call reads like an instruction."
+        }
+      },
+      {
+        "heading": "Parameters and arguments",
+        "body": "Functions become powerful when they accept information. Names listed in the parentheses of the definition are called parameters. The actual values you pass in when calling the function are called arguments.\n\nPython matches arguments to parameters by position by default. You can also name them in the call, like `greet(times=1, name=\"Omar\")`. These keyword arguments can go in any order and make calls easier to read.\n\nInside the function, a parameter behaves like a normal variable whose value was supplied by the caller. Each call gets its own fresh set of parameters.",
+        "code": {
+          "lang": "python",
+          "code": "def greet(name, times):\n    for _ in range(times):\n        print(f\"Hello, {name}!\")\n\ngreet(\"Lina\", 2)\ngreet(times=1, name=\"Omar\")",
+          "output": "Hello, Lina!\nHello, Lina!\nHello, Omar!"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "Calling a function with the wrong number of arguments raises a TypeError that tells you how many it expected."
+        }
+      },
+      {
+        "heading": "Getting results back with return",
+        "body": "So far our functions only print. Usually you want a function to calculate something and hand the result back so the rest of your program can use it. The `return` statement does this. The value after `return` becomes the value of the call, and you can store it in a variable or use it in an expression.\n\n`return` also ends the function immediately, so any code after it in the same block never runs. That is why `describe()` in the example can `return \"even\"` inside the `if` and simply `return \"odd\"` afterwards.\n\nA function with no `return` gives back `None`. Even `print()` is like that: it shows something on screen, but its return value is `None`, as the last two lines of the example show.",
+        "code": {
+          "lang": "python",
+          "code": "def add(a, b):\n    return a + b\n\ndef describe(n):\n    if n % 2 == 0:\n        return \"even\"\n    return \"odd\"\n\ntotal = add(3, 4)\nprint(total)\nprint(describe(total))\nprint(add(\"Py\", \"thon\"))\nresult = print(\"hi\")\nprint(result)",
+          "output": "7\nodd\nPython\nhi\nNone"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "Printing and returning are different. print shows a value to the person using the program; return gives the value to the code that called the function."
+        }
+      },
+      {
+        "heading": "Default arguments",
+        "body": "You can give a parameter a default value in the definition with `=`. If the caller leaves that argument out, the default is used. If they provide it, theirs wins.\n\nIn the example, `power(5)` uses the default exponent of 2, so it squares the number. `power(2, 10)` overrides the default. You can also combine defaults with keyword arguments to set only the options you care about.\n\nParameters with defaults must come after the ones without. Writing `def power(exponent=2, base)` is a SyntaxError, because Python would not know how to match arguments by position.",
+        "code": {
+          "lang": "python",
+          "code": "def power(base, exponent=2):\n    return base ** exponent\n\nprint(power(5))\nprint(power(2, 10))\nprint(power(exponent=3, base=2))",
+          "output": "25\n1024\n8"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "Never use a list or dictionary as a default value, such as def add(item, items=[]). That one list is shared by every call. Use None as the default and create the list inside the function."
+        }
+      },
+      {
+        "heading": "Scope: where variables live",
+        "body": "A variable created inside a function is local: it exists only while the function runs and is invisible outside it. A variable created at the top of your file is global and can be read from inside functions.\n\nIf you assign to a name inside a function, Python creates a new local variable, even if a global with the same name exists. In the example, `show()` sets its own `counter` to 1 and the global `counter` stays at 100. The two are completely separate.\n\nThis isolation is a feature. Functions cannot accidentally overwrite each other's variables. To share data, pass it in through parameters and send it out with `return`. Using the `global` keyword to change globals from inside functions is possible, but it makes programs hard to follow, so avoid it as a beginner.",
+        "code": {
+          "lang": "python",
+          "code": "counter = 100\n\ndef show():\n    counter = 1\n    print(\"inside:\", counter)\n\nshow()\nprint(\"outside:\", counter)\n\ndef area(w, h):\n    result = w * h\n    return result\n\nprint(area(3, 4))",
+          "output": "inside: 1\noutside: 100\n12"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "Trying to print(result) outside area() would raise a NameError, because result only exists while the function runs."
+        }
+      },
+      {
+        "heading": "Small functions that work together",
+        "body": "Good programs are built from small functions that each do one job, calling each other. That makes every piece easy to test and easy to name.\n\nHere `average()` computes the mean of a list of numbers and returns it. `grade()` turns an average into a letter. The main code just connects them: calculate the average, then ask for the grade.\n\nNotice how readable the main part is. You can understand what happens without reading the details of each function. That is the real payoff of functions: they let you think at a higher level.",
+        "code": {
+          "lang": "python",
+          "code": "def average(numbers):\n    return sum(numbers) / len(numbers)\n\ndef grade(avg):\n    if avg >= 90:\n        return \"A\"\n    elif avg >= 75:\n        return \"B\"\n    return \"C\"\n\nmarks = [88, 92, 79, 85]\navg = average(marks)\nprint(f\"Average: {avg:.1f}\")\nprint(\"Grade:\", grade(avg))",
+          "output": "Average: 86.0\nGrade: B"
+        }
+      }
+    ],
+    "takeaways": [
+      "def creates a function and calling it with () runs it.",
+      "Parameters receive values; arguments are the values you pass, by position or by keyword.",
+      "return sends a value back and ends the function; no return means the result is None.",
+      "Default values make parameters optional, and variables created inside a function are local to it."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "def double(x):\n    x * 2\n\nprint(double(4))",
+        "options": [
+          "8",
+          "4",
+          "None",
+          "Error"
+        ],
+        "answerIndex": 2,
+        "explanation": "The function calculates x * 2 but never returns it, so the call gives back None and that is what print shows. The answer 8 assumes the last line of a function is returned automatically, which Python does not do."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What is printed?",
+        "code": "def f(a, b=10):\n    return a + b\n\nprint(f(5))",
+        "options": [
+          "15",
+          "5",
+          "10",
+          "Error"
+        ],
+        "answerIndex": 0,
+        "explanation": "b has the default value 10 and the call supplies only a, so the function returns 5 + 10 = 15. The answer Error would be right only if b had no default, since a missing argument would raise a TypeError."
+      },
+      {
+        "id": "q3",
+        "type": "tf",
+        "question": "A variable created inside a function can be used outside the function after it has run.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "Variables created inside a function are local and disappear when the function ends, so using them outside raises a NameError. To get a value out, return it from the function and store the result."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "x = 5\n\ndef change():\n    x = 20\n\nchange()\nprint(x)",
+        "options": [
+          "20",
+          "25",
+          "Error",
+          "5"
+        ],
+        "answerIndex": 3,
+        "explanation": "Assigning x = 20 inside change() creates a new local variable, and the global x is never touched, so it is still 5. The answer 20 assumes the function modified the outer variable, but it only works on its own local copy."
+      },
+      {
+        "id": "q5",
+        "type": "tf",
+        "question": "In this code the line print(\"never\") is never executed.",
+        "code": "def f():\n    return 1\n    print(\"never\")\n\nprint(f())",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "return ends the function immediately, so anything after it in the same block is skipped and only 1 is printed. Expecting never to appear comes from thinking return just records a value and keeps going."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "def add(a, b=10):\n    return a + b\n\nprint(add(5))",
+        "options": [
+          "5",
+          "10",
+          "15",
+          "Error"
+        ],
+        "answerIndex": 2,
+        "explanation": "b was not passed, so it uses its default value 10, and 5 + 10 is 15."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "def f(x):\n    x = x + 1\n    return x\n\ny = 1\nf(y)\nprint(y)",
+        "options": [
+          "1",
+          "2",
+          "None",
+          "Error"
+        ],
+        "answerIndex": 0,
+        "explanation": "x inside the function is a separate local name. Changing it does not change y outside, so y is still 1."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "def greet(name, punct=\"!\"):\n    return \"Hi \" + name + punct\n\nprint(greet(punct=\"?\", name=\"Sam\"))",
+        "options": [
+          "Hi Sam?",
+          "Hi Sam!",
+          "Hi ?Sam",
+          "Error"
+        ],
+        "answerIndex": 0,
+        "explanation": "Keyword arguments can come in any order. name is Sam and punct is ?, so the result is Hi Sam?."
+      },
+      {
+        "id": "q9",
+        "type": "tf",
+        "question": "A function can return two values by separating them with a comma.",
+        "code": "def mm(a, b):\n    return a + b, a * b\n\nprint(mm(2, 3))",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "True. Python packs the values into a tuple, so this code prints (5, 6)."
+      },
+      {
+        "id": "q10",
+        "type": "tf",
+        "question": "After a return statement runs, the rest of the function body is skipped.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "True. return ends the function immediately and sends the value back to the caller."
+      }
+    ]
+  },
+  {
+    "order": 9,
+    "slug": "files-exceptions",
+    "title": "Files and Exceptions",
+    "summary": "Save and load text with files, and keep your programs from crashing by handling errors with try and except.",
+    "level": "beginner",
+    "readMinutes": 9,
+    "objectives": [
+      "Write, read, and append to text files using with open()",
+      "Choose the right file mode: r, w, or a",
+      "Catch errors with try and except",
+      "Handle missing files and bad user input gracefully"
+    ],
+    "sections": [
+      {
+        "heading": "Writing a text file",
+        "body": "Variables disappear when a program ends. Files let you keep data between runs. The `open()` function connects your program to a file. Its first argument is the file name and its second is the mode: `\"w\"` to write, `\"r\"` to read, and `\"a\"` to append.\n\nAlways open files with a `with` block. It closes the file automatically when the block ends, even if an error happens inside. Forgetting to close a file can lose data or lock the file.\n\nIn write mode, `write()` puts text in the file exactly as you give it. It does not add a new line, so you add `\\n` yourself where you want line breaks. If the file does not exist, it is created. The next few examples in this lesson reuse this `notes.txt` file.",
+        "code": {
+          "lang": "python",
+          "code": "with open(\"notes.txt\", \"w\") as f:\n    f.write(\"Buy milk\\n\")\n    f.write(\"Study Python\\n\")\nprint(\"File saved\")",
+          "output": "File saved"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "Mode \"w\" erases the existing content of the file as soon as you open it. Use \"a\" if you want to keep what is already there."
+        }
+      },
+      {
+        "heading": "Reading a text file",
+        "body": "To read, open the file in `\"r\"` mode (the default, so you can leave it out). Then you have a few choices. `f.read()` returns the whole file as one string. `f.readline()` returns one line. `f.readlines()` returns a list of lines.\n\nThe most common and memory-friendly way is to loop directly over the file object. Each round gives you one line, including the `\\n` at its end. That is why the example calls `strip()` on each line: without it, `print` would add a second blank line.\n\nIf you are reading text in Arabic or other non-English languages, open the file with `encoding=\"utf-8\"` so the characters are saved and read correctly on every computer.",
+        "code": {
+          "lang": "python",
+          "code": "with open(\"notes.txt\") as f:\n    for line in f:\n        print(\"-\", line.strip())",
+          "output": "- Buy milk\n- Study Python"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Use open(\"notes.txt\", encoding=\"utf-8\") for text that contains Arabic or emoji. It avoids garbled characters, especially on Windows."
+        }
+      },
+      {
+        "heading": "Appending and the three modes",
+        "body": "The three modes you need are `\"r\"` (read; fails if the file does not exist), `\"w\"` (write; creates the file or erases it first), and `\"a\"` (append; creates the file or adds to the end).\n\nIn the example, we append one more line to `notes.txt`, then read it back with `readlines()`. The result is a list with one string per line, and each string still ends with `\\n`. The length of that list is the number of lines.\n\nA good habit is to think about which mode matches your intention before you type it. Most data-loss bugs with files come from opening with `\"w\"` when `\"a\"` was meant.",
+        "code": {
+          "lang": "python",
+          "code": "with open(\"notes.txt\", \"a\") as f:\n    f.write(\"Go for a walk\\n\")\n\nwith open(\"notes.txt\") as f:\n    lines = f.readlines()\nprint(len(lines))\nprint(lines)",
+          "output": "3\n['Buy milk\\n', 'Study Python\\n', 'Go for a walk\\n']"
+        }
+      },
+      {
+        "heading": "Exceptions and try/except",
+        "body": "When Python hits a problem it cannot continue past, such as `int(\"abc\")` or opening a missing file, it raises an exception. If nothing handles it, the program stops with an error message.\n\nYou can handle exceptions with `try` and `except`. Python runs the `try` block. If an error of the named type happens, it jumps straight to the matching `except` block and then carries on after the whole statement. If no error happens, the `except` block is skipped.\n\nAlways name the exception you expect, such as `ValueError`. A bare `except:` catches everything, including mistakes you did not know you had, and hides real bugs. Two optional extras: `else` runs only if no error happened, and `finally` runs no matter what, which is useful for cleanup.",
+        "code": {
+          "lang": "python",
+          "code": "try:\n    number = int(\"abc\")\n    print(\"Converted:\", number)\nexcept ValueError:\n    print(\"That is not a number!\")\nprint(\"Program continues\")",
+          "output": "That is not a number!\nProgram continues"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "Lines inside the try block after the one that failed are skipped. In the example, the \"Converted\" line never runs."
+        }
+      },
+      {
+        "heading": "Handling bad user input",
+        "body": "Real users type unexpected things. A friendly program asks again instead of crashing. Combine a `while True` loop, `try`/`except`, and `break` to build this pattern.\n\nThe loop keeps asking. Inside `try`, the conversion either succeeds, and then `break` leaves the loop, or it raises a `ValueError`, and the `except` block prints a hint and the loop goes around again. Here the user types `abc` and `4.5` (both invalid for `int()`) before finally typing `12`.\n\nThis pattern is worth memorizing. You will use it any time you need a number from a person.",
+        "code": {
+          "lang": "python",
+          "code": "while True:\n    text = input(\"Enter a whole number: \")\n    try:\n        number = int(text)\n        break\n    except ValueError:\n        print(\"That is not a whole number, try again.\")\nprint(f\"You entered {number}\")",
+          "output": "Enter a whole number: abc\nThat is not a whole number, try again.\nEnter a whole number: 4.5\nThat is not a whole number, try again.\nEnter a whole number: 12\nYou entered 12"
+        }
+      },
+      {
+        "heading": "Handling missing files",
+        "body": "Opening a file that does not exist in read mode raises a `FileNotFoundError`. Instead of letting the program crash, you can catch it and respond sensibly, for example by showing a message or creating a default file.\n\nThe function below tries to read a file and returns a friendly message if it is missing. Because it uses `return` inside `try`, the caller gets text either way and does not need to know about the exception.\n\nWrapping file work in `try`/`except` is standard practice, because files can be missing, moved, or locked, and you cannot control that from inside your code.",
+        "code": {
+          "lang": "python",
+          "code": "def read_file(name):\n    try:\n        with open(name) as f:\n            return f.read()\n    except FileNotFoundError:\n        return \"File not found: \" + name\n\nprint(read_file(\"missing.txt\"))\nprint(read_file(\"notes.txt\").count(\"\\n\"), \"lines in notes.txt\")",
+          "output": "File not found: missing.txt\n3 lines in notes.txt"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Other exceptions you will meet often: ZeroDivisionError, IndexError, KeyError, and TypeError. Each one names the kind of mistake, so read the error name first."
+        }
+      }
+    ],
+    "takeaways": [
+      "Use with open(name, mode) so files close automatically.",
+      "Modes: r reads, w writes (and erases), a appends.",
+      "try/except lets your program recover from errors; name the exception you expect.",
+      "Wrap int(input()) in a try/except inside a loop to ask again after bad input."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "with open(\"log.txt\", \"w\") as f:\n    f.write(\"one\\n\")\nwith open(\"log.txt\", \"w\") as f:\n    f.write(\"two\\n\")\nwith open(\"log.txt\") as f:\n    print(f.read().strip())",
+        "options": [
+          "one",
+          "one\ntwo",
+          "Error",
+          "two"
+        ],
+        "answerIndex": 3,
+        "explanation": "The second open() uses mode \"w\", which erases the file before writing, so only two remains. The answer one then two assumes the second write adds to the first, which is what mode \"a\" would do."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "Why is it recommended to open files with a with block?",
+        "options": [
+          "It closes the file automatically when the block ends, even if an error occurs",
+          "It makes reading much faster",
+          "It lets you read and write in two modes at once",
+          "It creates the file in every mode"
+        ],
+        "answerIndex": 0,
+        "explanation": "A with block guarantees the file is closed when the block ends, which protects your data and frees the file. The common wrong idea is that it speeds things up, but speed is the same; the benefit is safe cleanup."
+      },
+      {
+        "id": "q3",
+        "type": "tf",
+        "question": "Opening a file that does not exist with mode \"r\" creates it automatically.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "Read mode never creates files; it raises a FileNotFoundError. It is write mode (\"w\") and append mode (\"a\") that create a missing file, which is where the mix-up comes from."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "try:\n    print(\"A\")\n    int(\"x\")\n    print(\"B\")\nexcept ValueError:\n    print(\"C\")",
+        "options": [
+          "A\nB\nC",
+          "A\nC",
+          "A\nB",
+          "C"
+        ],
+        "answerIndex": 1,
+        "explanation": "A prints, then int(\"x\") raises a ValueError, which skips the rest of the try block, so B is never printed, and the except block prints C. The answer with B assumes the whole try block runs even after an error."
+      },
+      {
+        "id": "q5",
+        "type": "tf",
+        "question": "Calling f.write(\"Hi\") twice in a row writes HiHi, with no space or new line between them.",
+        "code": "with open(\"t.txt\", \"w\") as f:\n    f.write(\"Hi\")\n    f.write(\"Hi\")\nwith open(\"t.txt\") as f:\n    print(f.read())",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "write() puts exactly the text you give it into the file and adds nothing extra, so two calls give HiHi on one line. Expecting a line break is a common mistake, because print() adds one but write() does not."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "try:\n    print(10 / 0)\nexcept ZeroDivisionError:\n    print(\"oops\")",
+        "options": [
+          "oops",
+          "inf",
+          "0",
+          "Nothing; the program crashes"
+        ],
+        "answerIndex": 0,
+        "explanation": "Dividing by zero raises ZeroDivisionError, which the except block catches and prints oops."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "Which file mode adds text to the end of a file without erasing what is already there?",
+        "options": [
+          "\"a\"",
+          "\"w\"",
+          "\"r\"",
+          "\"e\""
+        ],
+        "answerIndex": 0,
+        "explanation": "\"a\" means append. \"w\" erases the old content first, and \"r\" only reads."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "try:\n    n = int(\"abc\")\nexcept ValueError:\n    n = 0\nprint(n)",
+        "options": [
+          "0",
+          "abc",
+          "ValueError",
+          "None"
+        ],
+        "answerIndex": 0,
+        "explanation": "int(\"abc\") raises ValueError, the except block sets n to 0, and the program prints 0."
+      },
+      {
+        "id": "q9",
+        "type": "tf",
+        "question": "The code prints bad and then done.",
+        "code": "try:\n    int(\"x\")\nexcept ValueError:\n    print(\"bad\")\nprint(\"done\")",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "True. The error is caught by except, and the program carries on with the next line after the try statement."
+      },
+      {
+        "id": "q10",
+        "type": "tf",
+        "question": "Inside a with open(...) as f: block you must still call f.close() yourself.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "False. The with statement closes the file automatically when the block ends, even if an error happens."
+      }
+    ]
+  },
+  {
+    "order": 10,
+    "slug": "oop",
+    "title": "Classes and Objects",
+    "summary": "Model real things in code with classes, build objects from them, and reuse behavior through simple inheritance.",
+    "level": "beginner",
+    "readMinutes": 9,
+    "objectives": [
+      "Explain the difference between a class and an object",
+      "Write a class with __init__, attributes, and methods",
+      "Use self correctly and give each object its own data",
+      "Create a subclass that inherits, overrides, and extends a parent class"
+    ],
+    "sections": [
+      {
+        "heading": "Classes and objects",
+        "body": "So far you have stored data in variables and behavior in functions. Object-oriented programming bundles them together. A class is a blueprint that describes what a kind of thing looks like and what it can do. An object (also called an instance) is one real thing built from that blueprint.\n\nThink of a class as a cookie cutter and objects as the cookies. One cutter can make as many cookies as you like, and each cookie is separate. You define a class with the `class` keyword, and you create objects by calling the class like a function.\n\nClass names use CapitalizedWords by convention. In the example, `Dog()` is called twice, which creates two different objects. `a is b` is `False` because they are two separate things, even though they were made from the same class.",
+        "code": {
+          "lang": "python",
+          "code": "class Dog:\n    pass\n\na = Dog()\nb = Dog()\nprint(type(a))\nprint(a is b)",
+          "output": "<class '__main__.Dog'>\nFalse"
+        },
+        "tip": {
+          "kind": "note",
+          "text": "You have been using objects all along. Every string, list, and dictionary is an object of a built-in class, which is why they have methods such as upper() and append()."
+        }
+      },
+      {
+        "heading": "__init__, self, and attributes",
+        "body": "An empty class is not much use. The special method `__init__` runs automatically every time you create an object, and it is where you set up that object's starting data. Its values are called attributes, and you store them on `self`.\n\n`self` is the object being created or used. Python passes it in automatically as the first parameter of every method, so you write it in the definition but not in the call. When you write `Dog(\"Rex\", 3)`, Python creates a new object and calls `__init__(self, \"Rex\", 3)` with that object as `self`.\n\nA line like `self.name = name` means \"store the value of the parameter `name` on this object under the attribute name\". You read it later with `rex.name`. Methods are functions defined inside the class, and `bark()` can use `self.name` to know which dog is barking.",
+        "code": {
+          "lang": "python",
+          "code": "class Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def bark(self):\n        print(f\"{self.name} says Woof!\")\n\nrex = Dog(\"Rex\", 3)\nprint(rex.name, rex.age)\nrex.bark()",
+          "output": "Rex 3\nRex says Woof!"
+        },
+        "tip": {
+          "kind": "warning",
+          "text": "Forgetting self. is a very common bug. Writing name = name inside __init__ only creates a local variable, and the object never stores the name."
+        }
+      },
+      {
+        "heading": "Methods that change an object's state",
+        "body": "The real power of objects is that data and the code that uses it live together. A method can read attributes, change them, and make decisions about them.\n\nThe `BankAccount` below keeps a balance. `deposit()` adds to it. `withdraw()` first checks that there is enough money and otherwise prints a message and changes nothing. That protects the data: the rules live in one place, so every account follows them.\n\nEach object has its own copy of the attributes. Two different accounts have two different balances, and changing one never affects the other. Notice also that `balance=0` in `__init__` is a default argument, exactly like in a normal function.",
+        "code": {
+          "lang": "python",
+          "code": "class BankAccount:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            print(\"Not enough money\")\n        else:\n            self.balance -= amount\n\n    def show(self):\n        print(f\"{self.owner}: {self.balance} EGP\")\n\nacc = BankAccount(\"Lina\", 100)\nacc.deposit(50)\nacc.withdraw(500)\nacc.withdraw(30)\nacc.show()",
+          "output": "Not enough money\nLina: 120 EGP"
+        }
+      },
+      {
+        "heading": "Inheritance: reusing a parent class",
+        "body": "Often one kind of thing is a more specific version of another. A cat is an animal. Inheritance lets a new class (the child or subclass) automatically get everything from an existing class (the parent or superclass), and then add more.\n\nYou write the parent's name in parentheses after the child's name: `class Cat(Animal):`. The `Cat` class here defines only `purr()`, yet `tom` can also use `speak()` and has a `name`, because all of that is inherited from `Animal`.\n\nThe built-in `isinstance(obj, Class)` checks whether an object belongs to a class or any of its parents. Since `tom` is a `Cat` and a `Cat` is an `Animal`, the answer is `True`.",
+        "code": {
+          "lang": "python",
+          "code": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        print(f\"{self.name} makes a sound.\")\n\nclass Cat(Animal):\n    def purr(self):\n        print(f\"{self.name} purrs.\")\n\ntom = Cat(\"Tom\")\ntom.speak()\ntom.purr()\nprint(isinstance(tom, Animal))",
+          "output": "Tom makes a sound.\nTom purrs.\nTrue"
+        }
+      },
+      {
+        "heading": "Overriding methods and using super()",
+        "body": "A child class can replace a method it inherits by defining one with the same name. This is called overriding. Python always uses the version closest to the object, so a `Dog` uses its own `speak()`, while an `Animal` uses the original.\n\nIf a child needs extra data, it can define its own `__init__`. To avoid repeating the parent's setup, call `super().__init__(...)`, which runs the parent's `__init__` for you. Then add the new attributes.\n\nThe loop at the end shows a big benefit: the code calls `pet.speak()` without caring about the exact class. Each object responds in its own way. Programmers call this polymorphism, which is just a fancy word for \"same call, different behavior\".",
+        "code": {
+          "lang": "python",
+          "code": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        print(f\"{self.name} makes a sound.\")\n\nclass Dog(Animal):\n    def __init__(self, name, tricks):\n        super().__init__(name)\n        self.tricks = tricks\n\n    def speak(self):\n        print(f\"{self.name} says Woof!\")\n\nclass Cow(Animal):\n    def speak(self):\n        print(f\"{self.name} says Moo!\")\n\npets = [Animal(\"Generic\"), Dog(\"Rex\", 2), Cow(\"Bessie\")]\nfor pet in pets:\n    pet.speak()\nprint(pets[1].tricks)",
+          "output": "Generic makes a sound.\nRex says Woof!\nBessie says Moo!\n2"
+        }
+      },
+      {
+        "heading": "Printing objects with __str__",
+        "body": "If you print an object without any extra work, Python shows something unhelpful, like the class name and a memory address. You can control this by defining the special method `__str__`, which should return the text that represents the object.\n\nMethods with double underscores on both sides, often called dunder methods, let your classes plug into Python's built-in behavior. `__init__` hooks into object creation, and `__str__` hooks into `print()` and `str()`.\n\nYou now have the main tools of object-oriented Python. A good way to practice is to model something you know: a student, a library book, a game character. Decide what data it has, what it can do, and write the class.",
+        "code": {
+          "lang": "python",
+          "code": "class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n\n    def __str__(self):\n        return f\"{self.title} ({self.pages} pages)\"\n\nbook = Book(\"Learn Python\", 250)\nprint(book)",
+          "output": "Learn Python (250 pages)"
+        },
+        "tip": {
+          "kind": "tip",
+          "text": "Start small. A class with two attributes and one method is a perfectly good first class."
+        }
+      }
+    ],
+    "takeaways": [
+      "A class is a blueprint; an object is one thing built from it.",
+      "__init__ sets up each new object, and self.attribute stores data on that object.",
+      "Methods are functions in a class that receive the object as self, and each object keeps its own data.",
+      "A subclass inherits from its parent, can override methods, and can call super().__init__() to reuse setup."
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "type": "mcq",
+        "question": "Inside a method, what does self refer to?",
+        "options": [
+          "The class itself",
+          "The specific object the method was called on",
+          "The parent class",
+          "The file the code is in"
+        ],
+        "answerIndex": 1,
+        "explanation": "self is the particular object that the method is working on, which is how rex.bark() knows to use Rex's name. Choosing the class is the usual mix-up, but the class is the blueprint, while self is one actual object made from it."
+      },
+      {
+        "id": "q2",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def add(self):\n        self.count += 1\n\na = Counter()\nb = Counter()\na.add()\na.add()\nb.add()\nprint(a.count, b.count)",
+        "options": [
+          "3 3",
+          "1 1",
+          "2 1",
+          "2 3"
+        ],
+        "answerIndex": 2,
+        "explanation": "Each object has its own count attribute, starting at 0. a.add() is called twice and b.add() once, so a.count is 2 and b.count is 1. The answer 3 3 assumes the objects share one counter, but attributes set on self belong to a single object."
+      },
+      {
+        "id": "q3",
+        "type": "tf",
+        "question": "A child class automatically has all the methods of its parent class.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "Inheritance gives the child everything defined in the parent without any copying, so it can call those methods right away, and it can still override any of them. Doubting this usually comes from thinking you must redefine the methods in the child."
+      },
+      {
+        "id": "q4",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "class A:\n    def hi(self):\n        return \"A\"\n\nclass B(A):\n    def hi(self):\n        return \"B\"\n\nprint(B().hi(), A().hi())",
+        "options": [
+          "B B",
+          "A A",
+          "A B",
+          "B A"
+        ],
+        "answerIndex": 3,
+        "explanation": "B overrides hi(), so a B object returns \"B\", while an A object still uses the original and returns \"A\", giving B A. The answer A A or B B assumes that overriding in the child also changes the parent, but the parent class is not affected."
+      },
+      {
+        "id": "q5",
+        "type": "tf",
+        "question": "After this code runs, the object d has an attribute called name.",
+        "code": "class Dog:\n    def __init__(self, name):\n        name = name\n\nd = Dog(\"Rex\")\nprint(hasattr(d, \"name\"))",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 1,
+        "explanation": "Inside __init__, name = name only creates a local variable that disappears when the method ends, so the object never gets a name attribute. The fix is self.name = name, which stores the value on the object."
+      },
+      {
+        "id": "q6",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "class Dog:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return self.name + \" barks\"\n\nprint(Dog(\"Rex\").speak())",
+        "options": [
+          "Rex barks",
+          "Dog barks",
+          "name barks",
+          "Error"
+        ],
+        "answerIndex": 0,
+        "explanation": "self.name holds \"Rex\", the value given when the object was created, so speak() returns Rex barks."
+      },
+      {
+        "id": "q7",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "class A:\n    def hi(self):\n        return \"A\"\n\nclass B(A):\n    def hi(self):\n        return \"B\"\n\nprint(B().hi())",
+        "options": [
+          "A",
+          "B",
+          "AB",
+          "Error"
+        ],
+        "answerIndex": 1,
+        "explanation": "B defines its own hi, which overrides the version inherited from A, so B().hi() returns B."
+      },
+      {
+        "id": "q8",
+        "type": "mcq",
+        "question": "What does this code print?",
+        "code": "class Counter:\n    def __init__(self):\n        self.n = 0\n    def inc(self):\n        self.n += 1\n\nc = Counter()\nc.inc()\nc.inc()\nprint(c.n)",
+        "options": [
+          "0",
+          "1",
+          "2",
+          "Error"
+        ],
+        "answerIndex": 2,
+        "explanation": "The object keeps its own n. It starts at 0, and each call to inc() adds 1, so after two calls it is 2."
+      },
+      {
+        "id": "q9",
+        "type": "tf",
+        "question": "The code prints made.",
+        "code": "class P:\n    def __init__(self):\n        print(\"made\")\n\nP()",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "True. __init__ runs automatically each time an object is created, so P() prints made."
+      },
+      {
+        "id": "q10",
+        "type": "tf",
+        "question": "super().__init__() lets a child class run its parent's setup code.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answerIndex": 0,
+        "explanation": "True. It calls the parent's __init__, so the parent can set up its attributes before the child adds its own."
+      }
+    ]
+  }
+]

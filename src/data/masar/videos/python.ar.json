@@ -1,0 +1,209 @@
+[
+  {
+    "lesson": 1,
+    "videoId": "02a5T6ktx8M",
+    "title": "Learn Python in Arabic #002 - What I Need To Learn ?",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": 7.3,
+    "statsSource": "https://videohighlight.com/playlist/PLDoPjvoNmBAyE_gei5d18qkfIe-Z8mocs",
+    "statsAsOf": "2026-11-12",
+    "why": "Selected from the searched Elzero Web School Python course.",
+    "extra": [],
+    "sourceUrl": "https://www.youtube.com/watch?v=02a5T6ktx8M"
+  },
+  {
+    "lesson": 2,
+    "videoId": "hQnZxqp3Q0Y",
+    "title": "Learn Python in Arabic #007 - Variables Part One",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": 7.6,
+    "statsSource": "https://videohighlight.com/playlist/PLDoPjvoNmBAyE_gei5d18qkfIe-Z8mocs",
+    "statsAsOf": "2026-11-12",
+    "why": "Selected from the searched Elzero Web School Python course.",
+    "extra": [
+      {
+        "videoId": "43lT7k0Zws0",
+        "title": "الحلقة #006",
+        "channel": "Elzero Web School",
+        "note": "أنواع البيانات (Data Types) التي لا تغطيها حلقة المتغيرات"
+      }
+    ],
+    "sourceUrl": "https://www.youtube.com/watch?v=hQnZxqp3Q0Y"
+  },
+  {
+    "lesson": 3,
+    "videoId": "prv7cVm2dxE",
+    "title": "Learn Python in Arabic #020 - Arithmetic Operators",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": 8.8,
+    "statsSource": "https://videohighlight.com/playlist/PLDoPjvoNmBAyE_gei5d18qkfIe-Z8mocs",
+    "statsAsOf": "2026-11-12",
+    "why": "Selected from the searched Elzero Web School Python course.",
+    "extra": [
+      {
+        "videoId": "j0Wktr70Cgw",
+        "title": "الحلقة #011",
+        "channel": "Elzero Web School",
+        "note": "النصوص (Strings) بالتفصيل"
+      },
+      {
+        "videoId": "2EY1CCnByK4",
+        "title": "الحلقة #038",
+        "channel": "Elzero Web School",
+        "note": "قراءة مدخلات المستخدم بـ input()"
+      }
+    ],
+    "sourceUrl": "https://www.youtube.com/watch?v=prv7cVm2dxE"
+  },
+  {
+    "lesson": 4,
+    "videoId": "v8ZehXS3XF0",
+    "title": "Learn Python in Arabic #041 - Control Flow - If, Elif, Else",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "statsSource": null,
+    "statsAsOf": null,
+    "why": "Selected from the searched Elzero Web School Python course.",
+    "extra": [],
+    "sourceUrl": "https://www.youtube.com/watch?v=v8ZehXS3XF0"
+  },
+  {
+    "lesson": 5,
+    "videoId": "hjCAfli7Z7E",
+    "title": "كورس لغة بايثون للمبتدأين من الصفر 5 For Loop while Python For Beginner",
+    "channel": "Data Science بالعربي",
+    "views": null,
+    "likes": null,
+    "durationMin": 13,
+    "statsSource": "https://www.m3aarf.com/lesson/373522-video",
+    "statsAsOf": "2026-11-12",
+    "why": "Selected from the searched Elzero Web School Python course.",
+    "extra": [
+      {
+        "videoId": "A0oBGPSUbeI",
+        "title": "الحلقة #047",
+        "channel": "Elzero Web School",
+        "note": "شرح منفصل لحلقة for"
+      },
+      {
+        "videoId": "4YolrVX6f1Q",
+        "title": "الحلقة #051",
+        "channel": "Elzero Web School",
+        "note": "شرح منفصل لحلقة while"
+      }
+    ],
+    "sourceUrl": "https://www.youtube.com/watch?v=hjCAfli7Z7E"
+  },
+  {
+    "lesson": 6,
+    "videoId": "EpZH9JozUzA",
+    "title": "Learn Python in Arabic #021 - Lists",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": 11.1,
+    "statsSource": "https://videohighlight.com/playlist/PLDoPjvoNmBAyE_gei5d18qkfIe-Z8mocs",
+    "statsAsOf": "2026-11-12",
+    "why": "Selected from the searched Elzero Web School Python course.",
+    "extra": [
+      {
+        "videoId": "gwKxpFG_h_8",
+        "title": "الحلقة #024",
+        "channel": "Elzero Web School",
+        "note": "الصفوف (Tuples)"
+      }
+    ],
+    "sourceUrl": "https://www.youtube.com/watch?v=EpZH9JozUzA"
+  },
+  {
+    "lesson": 7,
+    "videoId": "BQ7jFrysbQU",
+    "title": "Learn Python in Arabic #030 - Dictionary",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "statsSource": null,
+    "statsAsOf": null,
+    "why": "Selected from the searched Elzero Web School Python course.",
+    "extra": [
+      {
+        "videoId": "PSc6QX4Py7k",
+        "title": "الحلقة #026",
+        "channel": "Elzero Web School",
+        "note": "المجموعات (Sets)"
+      }
+    ],
+    "sourceUrl": "https://www.youtube.com/watch?v=BQ7jFrysbQU"
+  },
+  {
+    "lesson": 8,
+    "videoId": "RjPf_8QhOAs",
+    "title": "كورس لغة بايثون للمبتدأين من الصفر 6 Functions Python For Beginner الدوال فى لغة بايثون",
+    "channel": "Data Science بالعربي",
+    "views": null,
+    "likes": null,
+    "durationMin": 32,
+    "statsSource": "https://www.m3aarf.com/lesson/373523-video",
+    "statsAsOf": "2026-11-12",
+    "why": "Selected from the searched Elzero Web School Python course.",
+    "extra": [],
+    "sourceUrl": "https://www.youtube.com/watch?v=RjPf_8QhOAs"
+  },
+  {
+    "lesson": 9,
+    "videoId": "9ZU9FQQbOYE",
+    "title": "Learn Python in Arabic #066 - Files Handling Part 2 Read Files",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "statsSource": null,
+    "statsAsOf": null,
+    "why": "Selected from the searched Elzero Web School Python course.",
+    "extra": [
+      {
+        "videoId": "6TFJs9uzEjI",
+        "title": "الحلقة #065",
+        "channel": "Elzero Web School",
+        "note": "التعامل مع الملفات: الجزء الأول"
+      },
+      {
+        "videoId": "LBf_8txij3I",
+        "title": "الحلقة #091",
+        "channel": "Elzero Web School",
+        "note": "معالجة الأخطاء (Exceptions)"
+      }
+    ],
+    "sourceUrl": "https://www.youtube.com/watch?v=9ZU9FQQbOYE"
+  },
+  {
+    "lesson": 10,
+    "videoId": "V7WP_402HE0",
+    "title": "Learn Python in Arabic #103 - OOP Part 1 - Intro",
+    "channel": "Elzero Web School",
+    "views": null,
+    "likes": null,
+    "durationMin": null,
+    "statsSource": null,
+    "statsAsOf": null,
+    "why": "Selected from the searched Elzero Web School Python course.",
+    "extra": [
+      {
+        "videoId": "Sphiyp42cp0",
+        "title": "الحلقة #104",
+        "channel": "Elzero Web School",
+        "note": "بناء الفئات (Classes) والصياغة العملية"
+      }
+    ],
+    "sourceUrl": "https://www.youtube.com/watch?v=V7WP_402HE0"
+  }
+]
