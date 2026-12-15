@@ -8,11 +8,11 @@
       "alternates": true,
       "en": {
         "title": "Forked Learn — Learn to Code Free | Python, JavaScript & CS",
-        "description": "Forked Learn is a free, gamified platform to learn programming. Play quests, write code in your browser, get help from an AI tutor and earn certificates in Python, JavaScript and computer science."
+        "description": "Free gamified platform to learn programming. Play quests, code in your browser, get help from an AI tutor and earn certificates in Python, JavaScript and CS."
       },
       "ar": {
         "title": "فوركد ليرن (Forked Learn) — تعلّم البرمجة مجاناً بالألعاب",
-        "description": "فوركد ليرن (Forked Learn) منصة مجانية لتعلّم البرمجة بالألعاب: مهمات، محرر أكواد في المتصفح، مساعد ذكي وشهادات في بايثون وجافاسكريبت وعلوم الحاسب، بالعربي والإنجليزي."
+        "description": "فوركد ليرن (Forked Learn) منصة مجانية لتعلّم البرمجة بالألعاب: مهمات، محرر أكواد في المتصفح، مساعد ذكي وشهادات في بايثون وجافاسكريبت وعلوم الحاسب."
       }
     },
     "/ar": {
@@ -20,11 +20,11 @@
       "alternates": true,
       "en": {
         "title": "Forked Learn — Learn to Code Free | Python, JavaScript & CS",
-        "description": "Forked Learn is a free, gamified platform to learn programming. Play quests, write code in your browser, get help from an AI tutor and earn certificates in Python, JavaScript and computer science."
+        "description": "Free gamified platform to learn programming. Play quests, code in your browser, get help from an AI tutor and earn certificates in Python, JavaScript and CS."
       },
       "ar": {
         "title": "فوركد ليرن (Forked Learn) — تعلّم البرمجة مجاناً بالألعاب",
-        "description": "فوركد ليرن (Forked Learn) منصة مجانية لتعلّم البرمجة بالألعاب: مهمات، محرر أكواد في المتصفح، مساعد ذكي وشهادات في بايثون وجافاسكريبت وعلوم الحاسب، بالعربي والإنجليزي."
+        "description": "فوركد ليرن (Forked Learn) منصة مجانية لتعلّم البرمجة بالألعاب: مهمات، محرر أكواد في المتصفح، مساعد ذكي وشهادات في بايثون وجافاسكريبت وعلوم الحاسب."
       }
     },
     "/signup": {
@@ -53,11 +53,11 @@
       "index": false,
       "en": {
         "title": "Reset password — Forked Learn",
-        "description": "Reset your Forked Learn password."
+        "description": "Reset your Forked Learn password. Enter your email and we will send you a secure link to choose a new one."
       },
       "ar": {
         "title": "استعادة كلمة المرور — فوركد ليرن",
-        "description": "استعد كلمة مرور حسابك في فوركد ليرن."
+        "description": "استعد كلمة مرور حسابك في فوركد ليرن. أدخل بريدك الإلكتروني وسنرسل لك رابطاً آمناً لاختيار كلمة مرور جديدة."
       }
     }
   },
@@ -96,7 +96,7 @@
           "ar": "من أول برنامج إلى صفحات الويب والتطبيقات التفاعلية."
         },
         "seoDescription": {
-          "en": "Ten free JavaScript lessons, from your first program and variables to functions, arrays, objects, ES6+, the DOM and asynchronous code, with code examples and quizzes.",
+          "en": "Ten free JavaScript lessons, from your first program to functions, arrays, objects, ES6+, the DOM and async code, with code examples and quizzes.",
           "ar": "عشرة دروس جافاسكريبت مجانية، من أول برنامج والمتغيرات إلى الدوال والمصفوفات والكائنات وES6+ وDOM والكود غير المتزامن، مع أمثلة أكواد واختبارات."
         },
         "about": [
@@ -119,8 +119,8 @@
           "ar": "اكتشف كيف تعمل الحواسيب والبرمجيات والشبكات."
         },
         "seoDescription": {
-          "en": "Ten free computer science lessons: computational thinking, algorithms, data structures, computer architecture, operating systems, networks, databases and AI fundamentals.",
-          "ar": "عشرة دروس مجانية في علوم الحاسب: التفكير الحاسوبي، الخوارزميات، هياكل البيانات، معمارية الحاسب، أنظمة التشغيل، الشبكات، قواعد البيانات وأساسيات الذكاء الاصطناعي."
+          "en": "Ten free computer science lessons: computational thinking, algorithms, data structures, architecture, operating systems, networks, databases and AI basics.",
+          "ar": "عشرة دروس مجانية في علوم الحاسب: التفكير الحاسوبي، الخوارزميات، هياكل البيانات، معمارية الحاسب، أنظمة التشغيل، الشبكات، قواعد البيانات والذكاء الاصطناعي."
         },
         "about": [
           {

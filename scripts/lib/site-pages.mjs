@@ -37,7 +37,7 @@ export const sitePages = {
     tour: {
       kicker: 'Product tour', cardTitle: 'Forked Learn in screenshots', chips: ['Dashboard', 'Quest map', 'Code Lab'], icon: 'rocket',
       title: 'Product tour: Forked Learn in screenshots | Forked Learn',
-      description: 'See Forked Learn in screenshots: the dashboard, the quest map, Masar learning paths, the Code Lab and the Forked AI assistant, in English and Arabic, on desktop and phone.',
+      description: 'See Forked Learn in screenshots: the dashboard, quest map, Masar learning paths, Code Lab and Forked AI assistant, in English and Arabic, on desktop and phone.',
       h1: 'Product tour: Forked Learn in screenshots',
       lead: 'Forked Learn is a free web app for learning programming. These screenshots show what you get after you sign up: a dashboard with XP and streaks, a quest map, video and text lessons, a Code Lab that runs Python and JavaScript in your browser, and an AI assistant, in English and in Arabic.',
       sections: { site: 'The website', app: 'Inside the app', features: 'What each part does', gallery: 'Screenshots' },
@@ -53,7 +53,7 @@ export const sitePages = {
     film: {
       kicker: 'Brand film', cardTitle: 'Watch the Forked Learn film', chips: ['25 seconds', 'Arabic + English', 'Captions'], icon: 'rocket',
       title: 'Watch the Forked Learn film (25 seconds) | Forked Learn',
-      description: 'A 25-second film about Forked Learn, the free gamified platform for learning computer science, Python and JavaScript in Arabic and English. With captions and a transcript.',
+      description: 'A 25-second film about Forked Learn, the free gamified platform to learn computer science, Python and JavaScript in Arabic and English. With captions.',
       h1: 'Forked Learn: the 25-second film',
       lead: 'This 25-second film shows what Forked Learn is: a free, gamified platform for learning computer science, Python and JavaScript, in Arabic and English, with a Code Lab, an AI assistant, XP, achievements and certificates.',
       sections: { chapters: 'Chapters', transcript: 'Transcript', about: 'About the film' },
@@ -64,8 +64,8 @@ export const sitePages = {
     },
     about: {
       kicker: 'About', cardTitle: 'About Forked Learn', chips: ['Free', 'Arabic + English', 'Python · JS · CS'], icon: 'flag',
-      title: 'About Forked Learn: free gamified coding platform | Forked Learn',
-      description: 'What Forked Learn is, who made it and how it works: a free gamified platform for learning Python, JavaScript and computer science in English and Arabic. Quick facts and FAQ.',
+      title: 'About Forked Learn: a Free Gamified Coding Platform',
+      description: 'What Forked Learn is, who made it and how it works: a free gamified platform to learn Python, JavaScript and computer science in English and Arabic.',
       h1: 'About Forked Learn',
       lead: 'Forked Learn (Arabic: فوركد ليرن) is a free, gamified web platform for learning programming and computer science. You learn Python, JavaScript and computer science foundations with quests, a Code Lab in the browser, an AI assistant and certificates, in English and Arabic.',
       sections: { facts: 'Quick facts', faq: 'Frequently asked questions', links: 'Explore' },
@@ -115,7 +115,7 @@ export const sitePages = {
     },
     about: {
       kicker: 'عن المنصة', cardTitle: 'عن فوركد ليرن', chips: ['مجانية', 'عربي + English', 'بايثون · JS · CS'], icon: 'flag',
-      title: 'عن فوركد ليرن: منصة مجانية لتعلّم البرمجة بالألعاب | فوركد ليرن',
+      title: 'عن فوركد ليرن: منصة مجانية لتعلّم البرمجة بالألعاب',
       description: 'ما هي فوركد ليرن ومن صنعها وكيف تعمل: منصة مجانية لتعلّم بايثون وجافاسكريبت وعلوم الحاسب بالعربية والإنجليزية. معلومات سريعة وأسئلة شائعة.',
       h1: 'عن فوركد ليرن',
       lead: 'فوركد ليرن (Forked Learn) منصة ويب مجانية لتعلّم البرمجة وعلوم الحاسب بطريقة اللعب. تتعلم بايثون وجافاسكريبت وأساسيات علوم الحاسب بالمهام ومعمل أكواد في المتصفح ومساعد ذكي وشهادات، بالعربية والإنجليزية.',

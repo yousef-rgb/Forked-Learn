@@ -20,6 +20,7 @@
     "media:film": "node scripts/media/film.mjs",
     "media:thumbs": "node scripts/media/thumbs.mjs",
     "media": "npm run media:shots && npm run media:film && npm run media:thumbs && npm run media:cards",
+    "seo:check": "node scripts/seo-check.mjs",
     "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {

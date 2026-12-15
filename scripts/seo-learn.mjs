@@ -33,6 +33,9 @@ function blocks(body) {
   }).join('\n')
 }
 
+/** Google shows ~60 characters of a title. Take the first (most descriptive) candidate that fits; else the shortest. */
+const fit = (...candidates) => candidates.find((c) => c.length <= 60) ?? candidates[candidates.length - 1]
+
 const T = {
   en: {
     dir: 'ltr', locale: 'en_US', other: 'ar', home: '/', learn: '/learn', brand: 'Forked Learn',
@@ -41,7 +44,7 @@ const T = {
     prev: 'Previous lesson', next: 'Next lesson', lessonsIn: 'Lessons in this path', lessonWord: 'Lesson', lessons: 'lessons',
     cta: 'Practice this lesson for free', ctaText: 'Run the code in your browser, take the quiz, watch the video, ask the AI tutor and earn a certificate.', signup: 'Start learning free', switchTo: 'العربية',
     free: 'Free', paths: 'Learning paths', pathsText: 'Three free paths with 10 lessons each. Read them here, or sign up to practice with quizzes, videos, a code lab and certificates.',
-    lessonTitle: (l, t) => `${l} — ${t} lesson | Forked Learn`, trackTitle: (t) => `Learn ${t} free: 10 lessons | Forked Learn`, indexTitle: 'Free coding lessons: Python, JavaScript & Computer Science | Forked Learn',
+    lessonTitle: (l, t) => fit(`${l} — ${t} lesson | Forked Learn`, `${l} — ${t} | Forked Learn`, `${l} | Forked Learn`, l), trackTitle: (t) => `Learn ${t} free: 10 lessons | Forked Learn`, indexTitle: 'Free Coding Lessons: Python, JS & CS | Forked Learn',
     indexDesc: 'Read free lessons in Python, JavaScript and computer science. Ten lessons per path with code examples, quizzes and key takeaways, in English and Arabic.',
     trackH1: (t) => `Learn ${t}: 10 free lessons`, indexH1: 'Free coding lessons',
     faq: 'Frequently asked questions', quick: 'Quick answer', markdown: 'Markdown version', arabicIface: 'Arabic interface', minutes: 'minutes',
@@ -56,7 +59,7 @@ const T = {
     prev: 'الدرس السابق', next: 'الدرس التالي', lessonsIn: 'دروس هذا المسار', lessonWord: 'الدرس', lessons: 'دروس',
     cta: 'تدرّب على هذا الدرس مجاناً', ctaText: 'شغّل الكود في متصفحك، وحُلّ الاختبار، وشاهد الفيديو، واسأل المساعد الذكي، واحصل على شهادة.', signup: 'ابدأ التعلّم مجاناً', switchTo: 'English',
     free: 'مجاني', paths: 'مسارات التعلّم', pathsText: 'ثلاثة مسارات مجانية، في كل مسار 10 دروس. اقرأها هنا، أو سجّل لتتدرّب بالاختبارات والفيديوهات ومعمل الأكواد والشهادات.',
-    lessonTitle: (l, t) => `${l} — درس ${t} | فوركد ليرن`, trackTitle: (t) => `تعلّم ${t} مجاناً: 10 دروس | فوركد ليرن`, indexTitle: 'دروس برمجة مجانية: بايثون وجافاسكريبت وعلوم الحاسب | فوركد ليرن',
+    lessonTitle: (l, t) => fit(`${l} — درس ${t} | فوركد ليرن`, `${l} — ${t} | فوركد ليرن`, `${l} | فوركد ليرن`, l), trackTitle: (t) => `تعلّم ${t} مجاناً: 10 دروس | فوركد ليرن`, indexTitle: 'دروس برمجة مجانية: بايثون وجافاسكريبت | فوركد ليرن',
     indexDesc: 'اقرأ دروساً مجانية في بايثون وجافاسكريبت وعلوم الحاسب. عشرة دروس في كل مسار مع أمثلة أكواد واختبارات وأهم النقاط، بالعربي والإنجليزي.',
     trackH1: (t) => `تعلّم ${t}: 10 دروس مجانية`, indexH1: 'دروس برمجة مجانية',
     faq: 'أسئلة شائعة', quick: 'إجابة سريعة', markdown: 'نسخة Markdown', arabicIface: 'الواجهة العربية', minutes: 'دقيقة',
