@@ -24,14 +24,70 @@
   },
   "company": "Forked FD",
   "url": "https://yousef-rgb.github.io/jou/",
+  "image": {
+    "path": "/developer/yousef-el-tayel.jpg",
+    "width": 1200,
+    "height": 1334,
+    "type": "image/jpeg",
+    "alt": {
+      "en": "Portrait of Yousef Mohamed El-Tayel, founder and developer of Forked Learn",
+      "ar": "صورة يوسف محمد الطايل، مؤسس ومطوّر فوركد ليرن"
+    },
+    "caption": {
+      "en": "Yousef Mohamed El-Tayel, Founder and CEO of Forked FD",
+      "ar": "يوسف محمد الطايل، المؤسس والرئيس التنفيذي لـ Forked FD"
+    }
+  },
   "links": [
-    { "key": "portfolio", "url": "https://yousef-rgb.github.io/jou/", "label": { "en": "Portfolio", "ar": "الموقع الشخصي" } },
-    { "key": "linkedin", "url": "https://www.linkedin.com/in/youssef-tayel/", "label": { "en": "LinkedIn", "ar": "لينكد إن" } },
-    { "key": "github", "url": "https://github.com/yousef-rgb", "label": { "en": "GitHub", "ar": "جيت هاب" } },
-    { "key": "facebook", "url": "https://www.facebook.com/profile.php?id=61577128654445", "label": { "en": "Facebook", "ar": "فيسبوك" } }
+    {
+      "key": "portfolio",
+      "url": "https://yousef-rgb.github.io/jou/",
+      "label": {
+        "en": "Portfolio",
+        "ar": "الموقع الشخصي"
+      }
+    },
+    {
+      "key": "linkedin",
+      "url": "https://www.linkedin.com/in/youssef-tayel/",
+      "label": {
+        "en": "LinkedIn",
+        "ar": "لينكد إن"
+      }
+    },
+    {
+      "key": "github",
+      "url": "https://github.com/yousef-rgb",
+      "label": {
+        "en": "GitHub",
+        "ar": "جيت هاب"
+      }
+    },
+    {
+      "key": "facebook",
+      "url": "https://www.facebook.com/profile.php?id=61577128654445",
+      "label": {
+        "en": "Facebook",
+        "ar": "فيسبوك"
+      }
+    }
   ],
   "knowsAbout": {
-    "en": ["Programming education", "Gamified learning", "Web development", "Python", "JavaScript", "Computer science"],
-    "ar": ["تعليم البرمجة", "التعلّم بالألعاب", "تطوير الويب", "بايثون", "جافاسكريبت", "علوم الحاسب"]
+    "en": [
+      "Programming education",
+      "Gamified learning",
+      "Web development",
+      "Python",
+      "JavaScript",
+      "Computer science"
+    ],
+    "ar": [
+      "تعليم البرمجة",
+      "التعلّم بالألعاب",
+      "تطوير الويب",
+      "بايثون",
+      "جافاسكريبت",
+      "علوم الحاسب"
+    ]
   }
 }

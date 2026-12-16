@@ -114,7 +114,8 @@ function developerHtml(lang, P) {
   const links = developer.links.map((l) => `<li><a href="${esc(l.url)}" rel="me noopener" target="_blank">${esc(l.label[lang])}</a></li>`).join('')
   return `<section id="developer" aria-labelledby="developer-h">
 <h2 id="developer-h">${esc(P.sections.developer)}</h2>
-<div class="card"><p><strong>${esc(developer.name[lang])}</strong> <span lang="${other}" dir="${other === 'ar' ? 'rtl' : 'ltr'}">(${esc(developer.name[other])})</span></p>
+<div class="card"><img src="${developer.image.path}" width="${developer.image.width}" height="${developer.image.height}" alt="${esc(developer.image.alt[lang])}" loading="lazy" decoding="async" style="display:block;width:min(100%,240px);height:auto;border-radius:12px;margin:0 0 14px">
+<p><strong>${esc(developer.name[lang])}</strong> <span lang="${other}" dir="${other === 'ar' ? 'rtl' : 'ltr'}">(${esc(developer.name[other])})</span></p>
 <p>${esc(developer.role[lang])}</p>
 <p>${esc(developer.description[lang])}</p>
 <ul class="lessons" aria-label="${esc(P.sections.developerLinks)}">${links}</ul></div>
@@ -500,6 +501,7 @@ ${ctaBox(lang, undefined).replace(esc(T[lang].cta), esc(P.cta))}`,
         lang, p: '/about', title: P.title, description: P.description, h1: P.h1, imageKey: 'about', kind: 'about', pageType: 'AboutPage',
         imageAlt: lang === 'ar' ? 'بطاقة عن فوركد ليرن: مجانية، عربي وإنجليزي، بايثون وجافاسكريبت وعلوم الحاسب' : 'About Forked Learn card: free, Arabic and English, Python, JavaScript and computer science',
         crumbs: [home, { name: P.h1, path: pathFor(lang, '/about') }],
+        images: [{ loc: `${origin}${developer.image.path}`, title: developer.name[lang], caption: developer.image.caption[lang] }],
         graph: [...(orgFull ? [{ ...orgFull, '@id': I.org }] : []), faqNode(self, faq)],
         pageExtra: { mainEntity: { '@id': I.org }, author: { '@id': I.dev } },
         body: `<p class="lead">${esc(P.lead)}</p>

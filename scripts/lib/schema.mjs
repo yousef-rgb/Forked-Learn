@@ -21,6 +21,11 @@ export const developerNodes = (origin, lang) => {
       jobTitle: developer.jobTitle[lang], description: developer.description[lang], url: developer.url,
       sameAs: developer.links.map((l) => l.url), worksFor: { '@id': I.company }, knowsAbout: developer.knowsAbout[lang],
       mainEntityOfPage: `${origin}/about`, knowsLanguage: ['ar', 'en'],
+      image: {
+        '@type': 'ImageObject', '@id': `${origin}${developer.image.path}#image`, url: `${origin}${developer.image.path}`, contentUrl: `${origin}${developer.image.path}`,
+        width: developer.image.width, height: developer.image.height, encodingFormat: developer.image.type,
+        caption: developer.image.caption[lang], description: developer.image.alt[lang], creditText: developer.name[lang],
+      },
     },
     { '@type': 'Organization', '@id': I.company, name: developer.company, founder: { '@id': I.dev }, brand: { '@id': I.org } },
   ]
