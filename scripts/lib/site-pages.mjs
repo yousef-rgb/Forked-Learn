@@ -14,7 +14,7 @@ export const FAQ = {
     { q: 'How does XP work?', a: 'Each cleared lesson earns 40 XP, with +15 for a perfect quiz score and +150 for finishing a whole path. Achievements and daily quests add more. Your level comes from total XP, so the numbers always add up.' },
     { q: 'Do I get a certificate?', a: 'Yes. Finishing a learning path unlocks a certificate for that path.' },
     { q: 'Where is my progress saved?', a: 'In your account, so it follows you to any device. A backup copy is kept in your browser while you are signed in.' },
-    { q: 'Who made Forked Learn?', a: 'Forked Learn was created in 2026 by Yousef Mohamed El-Tayel, Founder and CEO of Forked FD.' },
+    { q: 'Who made Forked Learn?', a: 'Forked Learn was created and developed in 2026 by Yousef Mohamed El-Tayel (Arabic: يوسف محمد الطايل), Founder and CEO of Forked FD. You can find his profiles on the About page.' },
   ],
   ar: [
     { q: 'ما هي فوركد ليرن (Forked Learn)؟', a: 'فوركد ليرن منصة مجانية لتعلّم البرمجة وعلوم الحاسب بطريقة اللعب. تتعلم بايثون وجافاسكريبت وأساسيات علوم الحاسب من خلال دروس وخريطة مهام ومعمل أكواد في المتصفح ومساعد ذكي ونقاط خبرة وإنجازات وشهادات، بالعربية والإنجليزية.' },
@@ -27,7 +27,7 @@ export const FAQ = {
     { q: 'كيف تعمل نقاط الخبرة XP؟', a: 'كل درس تنجزه يمنحك 40 نقطة، مع +15 عند الدرجة الكاملة في الاختبار و+150 عند إنهاء مسار كامل. وتضيف الإنجازات والمهام اليومية المزيد. المستوى يُحسب من إجمالي النقاط فتبقى الأرقام دقيقة.' },
     { q: 'هل أحصل على شهادة؟', a: 'نعم. إنهاء مسار تعلّم كامل يفتح لك شهادة لذلك المسار.' },
     { q: 'أين يُحفظ تقدمي؟', a: 'في حسابك، فيتبعك إلى أي جهاز. وتُحفظ نسخة احتياطية في متصفحك أثناء تسجيل الدخول.' },
-    { q: 'من صنع فوركد ليرن؟', a: 'أنشأ فوركد ليرن في عام 2026 يوسف محمد الطايل، المؤسس والرئيس التنفيذي لـ Forked FD.' },
+    { q: 'من صنع فوركد ليرن؟', a: 'أنشأ فوركد ليرن وطوّرها في عام 2026 يوسف محمد الطايل (Yousef Mohamed El-Tayel)، المؤسس والرئيس التنفيذي لـ Forked FD. تجد حساباته في صفحة «عن المنصة».' },
   ],
 }
 
@@ -68,7 +68,7 @@ export const sitePages = {
       description: 'What Forked Learn is, who made it and how it works: a free gamified platform to learn Python, JavaScript and computer science in English and Arabic.',
       h1: 'About Forked Learn',
       lead: 'Forked Learn (Arabic: فوركد ليرن) is a free, gamified web platform for learning programming and computer science. You learn Python, JavaScript and computer science foundations with quests, a Code Lab in the browser, an AI assistant and certificates, in English and Arabic.',
-      sections: { facts: 'Quick facts', faq: 'Frequently asked questions', links: 'Explore' },
+      sections: { facts: 'Quick facts', developer: 'The developer', developerLinks: 'Developer profiles', faq: 'Frequently asked questions', links: 'Explore' },
       facts: [
         ['Name', 'Forked Learn (Arabic: فوركد ليرن)'],
         ['What it is', 'A free, gamified web platform for learning programming and computer science'],
@@ -77,7 +77,7 @@ export const sitePages = {
         ['Price', 'Free'],
         ['Main features', 'Masar Neonz learning paths, quest map, Code Lab (Python and JavaScript in the browser), Forked AI assistant, XP and levels, achievements, certificates'],
         ['Planned next', 'Challenge Arena and Project Workshop (shown as "Coming soon" in the app)'],
-        ['Founder', 'Yousef Mohamed El-Tayel, Founder and CEO of Forked FD'],
+        ['Founder and developer', 'Yousef Mohamed El-Tayel (Arabic: يوسف محمد الطايل), Founder and CEO of Forked FD'],
         ['Founded', '2026'],
       ],
       cta: 'Start learning free',
@@ -119,7 +119,7 @@ export const sitePages = {
       description: 'ما هي فوركد ليرن ومن صنعها وكيف تعمل: منصة مجانية لتعلّم بايثون وجافاسكريبت وعلوم الحاسب بالعربية والإنجليزية. معلومات سريعة وأسئلة شائعة.',
       h1: 'عن فوركد ليرن',
       lead: 'فوركد ليرن (Forked Learn) منصة ويب مجانية لتعلّم البرمجة وعلوم الحاسب بطريقة اللعب. تتعلم بايثون وجافاسكريبت وأساسيات علوم الحاسب بالمهام ومعمل أكواد في المتصفح ومساعد ذكي وشهادات، بالعربية والإنجليزية.',
-      sections: { facts: 'معلومات سريعة', faq: 'أسئلة شائعة', links: 'استكشف' },
+      sections: { facts: 'معلومات سريعة', developer: 'المطوّر', developerLinks: 'حسابات المطوّر', faq: 'أسئلة شائعة', links: 'استكشف' },
       facts: [
         ['الاسم', 'فوركد ليرن (Forked Learn)'],
         ['ما هي', 'منصة ويب مجانية لتعلّم البرمجة وعلوم الحاسب بطريقة اللعب'],
@@ -128,7 +128,7 @@ export const sitePages = {
         ['السعر', 'مجانية'],
         ['أهم المزايا', 'مسارات مسار نيونز وخريطة المهام ومعمل الأكواد (بايثون وجافاسكريبت في المتصفح) والمساعد الذكي Forked AI ونقاط الخبرة والمستويات والإنجازات والشهادات'],
         ['قادم لاحقاً', 'ساحة التحديات (Challenge Arena) وورشة المشاريع (Project Workshop) وتظهر في التطبيق بعبارة «قريباً»'],
-        ['المؤسس', 'يوسف محمد الطايل، المؤسس والرئيس التنفيذي لـ Forked FD'],
+        ['المؤسس والمطوّر', 'يوسف محمد الطايل (Yousef Mohamed El-Tayel)، المؤسس والرئيس التنفيذي لـ Forked FD'],
         ['سنة التأسيس', '2026'],
       ],
       cta: 'ابدأ التعلّم مجاناً',

@@ -10,10 +10,11 @@
 // Custom domain later? Build with SITE_URL=https://your-domain.com (Vercel → Environment Variables) and every URL below follows.
 import fs from 'node:fs'
 import path from 'node:path'
+import crypto from 'node:crypto'
 import { buildAiFiles } from './lib/ai-files.mjs'
 import { cardFile, RATIOS } from './lib/cards.mjs'
 import { loadMedia } from './lib/media.mjs'
-import { imageObject, videoObject } from './lib/schema.mjs'
+import { developer, developerNodes, ids, imageObject, videoObject } from './lib/schema.mjs'
 import { buildPublicPages, fallbackMain } from './seo-learn.mjs'
 
 const dist = path.resolve('dist')
@@ -35,6 +36,13 @@ const ldMatch = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec
 if (!ldMatch) throw new Error('seo-postbuild: JSON-LD block not found in dist/index.html')
 const shellGraph = JSON.parse(ldMatch[1].split(OLD).join(ORIGIN))
 const orgFull = shellGraph['@graph'].find((n) => n['@type'] === 'Organization')
+// The founder is one Person node (src/seo/developer.json, in the page's language), not an inline copy on the organization.
+const I = ids(ORIGIN)
+orgFull.founder = { '@id': I.dev }
+orgFull.parentOrganization = { '@id': I.company }
+for (const n of shellGraph['@graph']) {
+  if (n['@type'] === 'WebSite' || n['@type'] === 'WebApplication') n.author = { '@id': I.dev }
+}
 
 /** The home page graph: the shell's nodes plus the page, the film and the brand image. */
 function homeGraph(lang) {
@@ -43,6 +51,7 @@ function homeGraph(lang) {
   const nodes = g['@graph']
   const org = nodes.find((n) => n['@type'] === 'Organization')
   const app = nodes.find((n) => n['@type'] === 'WebApplication')
+  nodes.push(...developerNodes(ORIGIN, lang))
   org.image = [`${ORIGIN}/og-image.png`, ...Object.keys(RATIOS).map((r) => `${ORIGIN}${cardFile(lang, `home-${r}`)}`)]
   org.knowsAbout = ['Programming', 'Python', 'JavaScript', 'Computer science', 'Gamified learning', 'Arabic programming education']
   const film = videoObject(media.film, lang, ORIGIN, self)
@@ -81,6 +90,8 @@ function page(route, cfg, lang) {
     <link rel="alternate" hreflang="x-default" href="${ORIGIN}/" />
     <link rel="alternate" type="text/plain" href="${ORIGIN}/llms.txt" title="llms.txt" />`)
   }
+  rep(/<meta name="author" content="[^"]*" \/>/, `<meta name="author" content="${esc(developer.name[lang])}" />
+    <link rel="author" href="${ORIGIN}/about" />`)
   rep(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${esc(e.title)}" />`)
   rep(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${esc(e.description)}" />`)
   rep(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${url}" />`)
@@ -121,7 +132,22 @@ for (const [route, cfg] of Object.entries(meta.routes)) {
 const pub = buildPublicPages({ dist, origin: ORIGIN, meta, media, readJson, orgFull })
 
 /* ───────────────────────── sitemaps ───────────────────────── */
-// No <lastmod>: a build date on every URL would claim the content changed on every deploy.
+// <lastmod> is the date a page's content last changed, not the build date: every page's built HTML (with the origin
+// normalised) is hashed and compared with src/seo/lastmod.json. An unchanged hash keeps its date; a new or changed page gets
+// today's date. Commit lastmod.json after a build so the dates survive a deploy from a clean checkout.
+const LASTMOD_FILE = path.resolve('src/seo/lastmod.json')
+const prevLastmod = fs.existsSync(LASTMOD_FILE) ? JSON.parse(fs.readFileSync(LASTMOD_FILE, 'utf8')) : {}
+const today = process.env.SEO_TODAY || new Date().toISOString().slice(0, 10)
+const lastmod = {}
+const lastmodFor = (loc) => {
+  const pathname = new URL(loc).pathname.replace(/\/$/, '')
+  const html = fs.readFileSync(path.join(dist, pathname, 'index.html'), 'utf8').split(ORIGIN).join('https://origin.invalid')
+  const hash = crypto.createHash('sha256').update(html).digest('hex').slice(0, 16)
+  const key = pathname || '/'
+  const prev = prevLastmod[key]
+  lastmod[key] = prev && prev.hash === hash ? prev : { hash, lastmod: today }
+  return lastmod[key].lastmod
+}
 const hreflang = (p) => `\n    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}${p === '/' ? '/' : p}" />\n    <xhtml:link rel="alternate" hreflang="ar" href="${ORIGIN}${p === '/' ? '/ar' : '/ar' + p}" />\n    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${p === '/' ? '/' : p}" />`
 const NS_PAGES = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml"'
 const NS_IMG = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'
@@ -134,7 +160,12 @@ const all = [
   ...home,
   ...pub.pages.map((r) => ({ loc: r.url, p: r.p, alternates: true, lang: r.lang, kind: r.kind, images: r.images, video: r.video })),
 ]
-const pagesXml = xml(NS_PAGES, all.map((u) => `  <url>\n    <loc>${x(u.loc)}</loc>${u.alternates ? hreflang(u.p) : ''}\n  </url>`))
+for (const u of all) u.lastmod = lastmodFor(u.loc)
+const newestLastmod = [...all.map((u) => u.lastmod)].sort().at(-1)
+const pagesXml = xml(NS_PAGES, all.map((u) => `  <url>\n    <loc>${x(u.loc)}</loc>\n    <lastmod>${u.lastmod}</lastmod>${u.alternates ? hreflang(u.p) : ''}\n  </url>`))
+// Keep the file stable (sorted keys) and only rewrite it when something changed.
+const lastmodJson = JSON.stringify(Object.fromEntries(Object.entries(lastmod).sort(([a], [b]) => a.localeCompare(b))), null, 2) + '\n'
+if (!fs.existsSync(LASTMOD_FILE) || fs.readFileSync(LASTMOD_FILE, 'utf8') !== lastmodJson) fs.writeFileSync(LASTMOD_FILE, lastmodJson)
 
 // Images: the brand image and the film thumbnail on the home pages, and each page's own preview image, screenshots and film stills.
 const homeImages = (lang) => [
@@ -142,7 +173,7 @@ const homeImages = (lang) => [
   { loc: media.film.urls.poster, title: media.film.name[lang], caption: media.film.description[lang] },
 ]
 const withImages = all.map((u) => ({ ...u, images: u.kind === 'home' ? homeImages(u.lang) : u.images })).filter((u) => u.images?.length)
-const imagesXml = xml(NS_IMG, withImages.map((u) => `  <url>\n    <loc>${x(u.loc)}</loc>\n${[...new Map(u.images.map((i) => [i.loc, i])).values()].map((i) => `    <image:image>\n      <image:loc>${x(i.loc)}</image:loc>\n      <image:title>${x(i.title)}</image:title>\n      <image:caption>${x(i.caption)}</image:caption>\n    </image:image>`).join('\n')}\n  </url>`))
+const imagesXml = xml(NS_IMG, withImages.map((u) => `  <url>\n    <loc>${x(u.loc)}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n${[...new Map(u.images.map((i) => [i.loc, i])).values()].map((i) => `    <image:image>\n      <image:loc>${x(i.loc)}</image:loc>\n      <image:title>${x(i.title)}</image:title>\n      <image:caption>${x(i.caption)}</image:caption>\n    </image:image>`).join('\n')}\n  </url>`))
 
 // Video: the brand film, listed on every page that plays it. The watch pages are /film and /ar/film.
 const film = media.film
@@ -150,6 +181,7 @@ const tags = ['learn to code', 'Python', 'JavaScript', 'computer science', 'gami
 const videoPages = all.filter((u) => u.kind === 'home' || u.kind === 'film')
 const videoXml = xml(NS_VID, videoPages.map((u) => `  <url>
     <loc>${x(u.loc)}</loc>
+    <lastmod>${u.lastmod}</lastmod>
     <video:video>
       <video:thumbnail_loc>${x(film.urls.thumb)}</video:thumbnail_loc>
       <video:title>${x(film.name[u.lang])}</video:title>
@@ -165,7 +197,7 @@ ${tags.map((t) => `      <video:tag>${x(t)}</video:tag>`).join('\n')}
     </video:video>
   </url>`))
 
-const index = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['sitemap-pages.xml', 'sitemap-images.xml', 'sitemap-video.xml'].map((f) => `  <sitemap>\n    <loc>${ORIGIN}/${f}</loc>\n  </sitemap>`).join('\n')}\n</sitemapindex>\n`
+const index = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['sitemap-pages.xml', 'sitemap-images.xml', 'sitemap-video.xml'].map((f) => `  <sitemap>\n    <loc>${ORIGIN}/${f}</loc>\n    <lastmod>${newestLastmod}</lastmod>\n  </sitemap>`).join('\n')}\n</sitemapindex>\n`
 write(path.join(dist, 'sitemap.xml'), index)
 write(path.join(dist, 'sitemap-pages.xml'), pagesXml)
 write(path.join(dist, 'sitemap-images.xml'), imagesXml)
@@ -197,7 +229,7 @@ const robots = [
 write(path.join(dist, 'robots.txt'), robots)
 
 /* ───────────────────────── AI files ───────────────────────── */
-const ai = buildAiFiles({ origin: ORIGIN, meta, media, lessons: pub.lessons, pages: pub.pages, orgFull })
+const ai = buildAiFiles({ origin: ORIGIN, meta, media, lessons: pub.lessons, pages: pub.pages, orgFull, developer })
 for (const [rel, body] of ai) write(path.join(dist, rel), body)
 
 const nImg = withImages.reduce((a, u) => a + new Set(u.images.map((i) => i.loc)).size, 0)

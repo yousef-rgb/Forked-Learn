@@ -84,7 +84,7 @@ export function MarketingLayout() {
           <div><h4>{t('Explore')}</h4><Link to={`${home}#how`}>{t('How it works')}</Link><Link to={`${home}#gamification`}>{t('Rewards')}</Link><Link to={`${home}#faq`}>{t('FAQ')}</Link><a href={`${home === '/ar' ? '/ar' : ''}/tour`}>{t('Product tour')}</a><a href={`${home === '/ar' ? '/ar' : ''}/film`}>{t('Brand film')}</a><a href={`${home === '/ar' ? '/ar' : ''}/about`}>{t('About Forked Learn')}</a></div>
           <div><h4>{t('Account')}</h4><Link to="/login">{t('Log in')}</Link><Link to="/signup">{t('Sign up')}</Link><Link to="/forgot-password">{t('Forgot password')}</Link></div>
         </div>
-        <div className="container footer__bar"><span>© 2026 Forked Learn · فوركد ليرن</span><a className="btn btn--sm devbtn" href="https://yousef-rgb.github.io/jou/" target="_blank" rel="noopener noreferrer" aria-label="Developer: Yousef Mohamed El-Tayel (opens in a new tab)"><Code2 size={14} /> Developed by Yousef Mohamed El-Tayel <ExternalLink size={13} /></a></div>
+        <div className="container footer__bar"><span>© 2026 Forked Learn · فوركد ليرن</span><a className="btn btn--sm devbtn" href="https://yousef-rgb.github.io/jou/" target="_blank" rel="author me noopener noreferrer" aria-label="Developer: Yousef Mohamed El-Tayel (opens in a new tab)"><Code2 size={14} /> Developed by Yousef Mohamed El-Tayel <ExternalLink size={13} /></a></div>
         <div className="grass" aria-hidden="true" />
       </footer>
     </>

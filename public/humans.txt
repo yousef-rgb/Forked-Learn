@@ -1,0 +1,21 @@
+/* TEAM · الفريق */
+Developer / المطوّر: Yousef Mohamed El-Tayel / يوسف محمد الطايل
+Role / الدور: Founder and CEO of Forked FD, creator and developer of Forked Learn
+          المؤسس والرئيس التنفيذي لـ Forked FD، ومنشئ ومطوّر فوركد ليرن
+Company / الشركة: Forked FD
+Portfolio / الموقع الشخصي: https://yousef-rgb.github.io/jou/
+LinkedIn / لينكد إن: https://www.linkedin.com/in/youssef-tayel/
+GitHub / جيت هاب: https://github.com/yousef-rgb
+Facebook / فيسبوك: https://www.facebook.com/profile.php?id=61577128654445
+
+/* PROJECT · المشروع */
+Name / الاسم: Forked Learn / فوركد ليرن
+Site / الموقع: https://forked-learn.vercel.app
+About / عن المنصة: https://forked-learn.vercel.app/about  ·  https://forked-learn.vercel.app/ar/about
+Languages / اللغات: English, العربية
+Subjects / المواد: Python, JavaScript, Computer Science
+Started / بدأ: 2026
+
+/* SITE · الموقع */
+Standards: HTML5, CSS3, JSON-LD (schema.org), sitemap.xml, llms.txt
+Stack: React, TypeScript, Vite, Supabase, Pyodide

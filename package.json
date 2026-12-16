@@ -1,6 +1,29 @@
 {
   "name": "forked-learn",
   "private": true,
+  "description": "Forked Learn (فوركد ليرن): a free gamified platform to learn programming, Python, JavaScript and computer science in English and Arabic.",
+  "author": {
+    "name": "Yousef Mohamed El-Tayel",
+    "url": "https://yousef-rgb.github.io/jou/"
+  },
+  "homepage": "https://forked-learn.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yousef-rgb/Forked-Learn.git"
+  },
+  "keywords": [
+    "education",
+    "learn-to-code",
+    "python",
+    "javascript",
+    "computer-science",
+    "gamification",
+    "arabic",
+    "rtl",
+    "react",
+    "vite",
+    "seo"
+  ],
   "version": "0.7.0",
   "type": "module",
   "engines": {

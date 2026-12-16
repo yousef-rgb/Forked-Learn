@@ -12,7 +12,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { cardFile } from './lib/cards.mjs'
 import { imageSize, mmss, requireFile } from './lib/media.mjs'
-import { brandNodes, ids, imageObject, videoObject } from './lib/schema.mjs'
+import { brandNodes, developer, ids, imageObject, videoObject } from './lib/schema.mjs'
 import { FAQ, sitePages } from './lib/site-pages.mjs'
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -108,6 +108,19 @@ dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:8px 20px}dl.fact
 @media (max-width:560px){dl.facts{grid-template-columns:1fr}dl.facts dd{margin-bottom:8px}}
 `
 
+/** The "Developer" block on /about (visible text a crawler and a reader both get; the Person node is in the page's JSON-LD). */
+function developerHtml(lang, P) {
+  const other = lang === 'ar' ? 'en' : 'ar'
+  const links = developer.links.map((l) => `<li><a href="${esc(l.url)}" rel="me noopener" target="_blank">${esc(l.label[lang])}</a></li>`).join('')
+  return `<section id="developer" aria-labelledby="developer-h">
+<h2 id="developer-h">${esc(P.sections.developer)}</h2>
+<div class="card"><p><strong>${esc(developer.name[lang])}</strong> <span lang="${other}" dir="${other === 'ar' ? 'rtl' : 'ltr'}">(${esc(developer.name[other])})</span></p>
+<p>${esc(developer.role[lang])}</p>
+<p>${esc(developer.description[lang])}</p>
+<ul class="lessons" aria-label="${esc(P.sections.developerLinks)}">${links}</ul></div>
+</section>`
+}
+
 const TRACK_LANG = { python: 'Python', js: 'JavaScript', javascript: 'JavaScript', cs: undefined }
 const LEVEL_EN = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' }
 
@@ -152,7 +165,15 @@ export function buildPublicPages({ dist, origin, meta, media, readJson, orgFull 
       breadcrumb: { '@id': `${self}#breadcrumb` }, ...pageExtra,
     }
     const breadcrumb = { '@type': 'BreadcrumbList', '@id': `${self}#breadcrumb`, itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: origin + c.path })) }
-    const ld = { '@context': 'https://schema.org', '@graph': [...brandNodes(origin, lang), webpage, breadcrumb, imgNode, ...graph] }
+    // Nodes that share an @id (for example the compact and the full Organization) are merged into one.
+    const byId = new Map()
+    const merged = []
+    for (const n of [...brandNodes(origin, lang), webpage, breadcrumb, imgNode, ...graph]) {
+      const prev = n['@id'] && byId.get(n['@id'])
+      if (prev) Object.assign(prev, n)
+      else { merged.push(n); if (n['@id']) byId.set(n['@id'], n) }
+    }
+    const ld = { '@context': 'https://schema.org', '@graph': merged }
     const ogVideo = video
       ? `<meta property="og:video" content="${video.urls.hd}">
 <meta property="og:video:secure_url" content="${video.urls.hd}">
@@ -169,6 +190,9 @@ export function buildPublicPages({ dist, origin, meta, media, readJson, orgFull 
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="${INDEX}">
+<meta name="author" content="${esc(developer.name[lang])}">
+<link rel="author" href="${origin}/about">
+<link rel="author" type="text/plain" href="${origin}/humans.txt">
 <link rel="canonical" href="${self}">
 <link rel="alternate" hreflang="en" href="${en}">
 <link rel="alternate" hreflang="ar" href="${ar}">
@@ -310,7 +334,7 @@ ${ctaBox(lang)}`,
       const course = {
         '@type': 'Course', '@id': `${trackUrl}#course`, url: trackUrl, name: t.trackH1(name), description: tr.seoDescription[lang], inLanguage: lang,
         isAccessibleForFree: true, educationalLevel: levels.map((x) => LEVEL_EN[x] || x).join(', '), timeRequired: `PT${total}M`,
-        about: trackAbout(id), teaches: lessons.map((l) => l.title), provider: { '@id': I.org }, image: card(lang, `learn-${id}`).url,
+        about: trackAbout(id), teaches: lessons.map((l) => l.title), provider: { '@id': I.org }, author: { '@id': I.dev }, image: card(lang, `learn-${id}`).url,
         offers: { '@type': 'Offer', category: 'Free', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${origin}/signup` },
         hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: `PT${total}M`, inLanguage: lang },
         hasPart: lessons.map((l) => ({ '@type': 'LearningResource', name: l.title, url: urlFor(lang, `/learn/${id}/${l.slug}`) })),
@@ -360,7 +384,7 @@ ${s.tip ? `<p class="tip">${rich(s.tip.text)}</p>` : ''}
         const lesson = {
           '@type': 'LearningResource', '@id': `${self}#lesson`, url: self, name: l.title, description: l.summary, inLanguage: lang, isAccessibleForFree: true,
           educationalLevel: level, learningResourceType: 'lesson', educationalUse: 'instruction', timeRequired: `PT${l.readMinutes}M`, position: l.order,
-          teaches: l.objectives.map(plain), about: trackAbout(id), provider: { '@id': I.org }, publisher: { '@id': I.org },
+          teaches: l.objectives.map(plain), about: trackAbout(id), provider: { '@id': I.org }, publisher: { '@id': I.org }, author: { '@id': I.dev }, creator: { '@id': I.dev },
           isPartOf: { '@type': 'Course', '@id': `${trackUrl}#course`, name: t.trackH1(name), url: trackUrl },
           mainEntityOfPage: { '@id': `${self}#webpage` }, image: card(lang, `learn-${id}-${l.slug}`).url, thumbnailUrl: card(lang, `learn-${id}-${l.slug}`).url,
           hasPart: [...(quizNode ? [{ '@id': `${self}#quiz` }] : []), ...codeNodes],
@@ -477,10 +501,11 @@ ${ctaBox(lang, undefined).replace(esc(T[lang].cta), esc(P.cta))}`,
         imageAlt: lang === 'ar' ? 'بطاقة عن فوركد ليرن: مجانية، عربي وإنجليزي، بايثون وجافاسكريبت وعلوم الحاسب' : 'About Forked Learn card: free, Arabic and English, Python, JavaScript and computer science',
         crumbs: [home, { name: P.h1, path: pathFor(lang, '/about') }],
         graph: [...(orgFull ? [{ ...orgFull, '@id': I.org }] : []), faqNode(self, faq)],
-        pageExtra: { mainEntity: { '@id': I.org } },
+        pageExtra: { mainEntity: { '@id': I.org }, author: { '@id': I.dev } },
         body: `<p class="lead">${esc(P.lead)}</p>
 <h2>${esc(P.sections.facts)}</h2>
 <dl class="facts">${P.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+${developerHtml(lang, P)}
 ${faqHtml(lang, faq)}
 <h2>${esc(P.sections.links)}</h2>
 <ul><li><a href="${t.learn}">${esc(t.all)}</a></li><li><a href="${pathFor(lang, '/tour')}">${esc(sp.nav.tour)}</a></li><li><a href="${pathFor(lang, '/film')}">${esc(sp.nav.film)}</a></li><li><a href="${t.home}">${esc(t.homeL)}</a></li></ul>

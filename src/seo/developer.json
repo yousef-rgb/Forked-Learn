@@ -1,0 +1,37 @@
+{
+  "name": {
+    "en": "Yousef Mohamed El-Tayel",
+    "ar": "يوسف محمد الطايل"
+  },
+  "alternateName": [
+    "Yousef El-Tayel",
+    "Youssef El-Tayel",
+    "Youssef Eltayel",
+    "Youssef Tayel",
+    "يوسف الطايل"
+  ],
+  "jobTitle": {
+    "en": "Founder & CEO, Forked FD",
+    "ar": "المؤسس والرئيس التنفيذي لـ Forked FD"
+  },
+  "role": {
+    "en": "Founder and CEO of Forked FD, creator and developer of Forked Learn",
+    "ar": "المؤسس والرئيس التنفيذي لـ Forked FD، ومنشئ ومطوّر فوركد ليرن"
+  },
+  "description": {
+    "en": "Yousef Mohamed El-Tayel is the founder and CEO of Forked FD, and the creator and developer of Forked Learn, a free gamified platform for learning programming in English and Arabic.",
+    "ar": "يوسف محمد الطايل هو المؤسس والرئيس التنفيذي لـ Forked FD، ومنشئ ومطوّر فوركد ليرن، المنصة المجانية لتعلّم البرمجة بالألعاب بالعربية والإنجليزية."
+  },
+  "company": "Forked FD",
+  "url": "https://yousef-rgb.github.io/jou/",
+  "links": [
+    { "key": "portfolio", "url": "https://yousef-rgb.github.io/jou/", "label": { "en": "Portfolio", "ar": "الموقع الشخصي" } },
+    { "key": "linkedin", "url": "https://www.linkedin.com/in/youssef-tayel/", "label": { "en": "LinkedIn", "ar": "لينكد إن" } },
+    { "key": "github", "url": "https://github.com/yousef-rgb", "label": { "en": "GitHub", "ar": "جيت هاب" } },
+    { "key": "facebook", "url": "https://www.facebook.com/profile.php?id=61577128654445", "label": { "en": "Facebook", "ar": "فيسبوك" } }
+  ],
+  "knowsAbout": {
+    "en": ["Programming education", "Gamified learning", "Web development", "Python", "JavaScript", "Computer science"],
+    "ar": ["تعليم البرمجة", "التعلّم بالألعاب", "تطوير الويب", "بايثون", "جافاسكريبت", "علوم الحاسب"]
+  }
+}

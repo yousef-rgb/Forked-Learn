@@ -5,14 +5,13 @@
 import { mmss } from './media.mjs'
 import { FAQ } from './site-pages.mjs'
 
-export function buildAiFiles({ origin, meta, media, lessons, pages, orgFull }) {
+export function buildAiFiles({ origin, meta, media, lessons, pages, orgFull, developer }) {
   const tracks = Object.keys(meta.learn.tracks)
   const T = (id, lang) => meta.learn.tracks[id].name[lang]
   const byLang = (lang) => lessons.filter((l) => l.lang === lang)
   const minutes = (id) => lessons.filter((l) => l.lang === 'en' && l.track === id).reduce((a, l) => a + l.lesson.readMinutes, 0)
   const count = (id) => lessons.filter((l) => l.lang === 'en' && l.track === id).length
   const film = media.film
-  const founder = orgFull?.founder
   const totalLessons = tracks.reduce((a, id) => a + count(id), 0)
 
   const facts = [
@@ -21,7 +20,8 @@ export function buildAiFiles({ origin, meta, media, lessons, pages, orgFull }) {
     `- Languages: English and Arabic (full right-to-left support)`,
     `- Price: free, no payment required`,
     `- Tools: Masar Neonz learning paths, quest map, Code Lab (Python and JavaScript run in the browser), Forked AI assistant, XP/levels/streaks/achievements, certificates`,
-    `- Founder: ${founder ? `${founder.name} (${founder.jobTitle})` : 'Yousef Mohamed El-Tayel'}; founded 2026`,
+    `- Founder and developer: ${developer.name.en} (Arabic: ${developer.name.ar}), ${developer.jobTitle.en}; founded 2026`,
+    `- Developer profiles: ${developer.links.map((l) => `${l.label.en} ${l.url}`).join(' · ')}`,
     `- Website: ${origin}/`,
   ]
 
@@ -84,7 +84,8 @@ export function buildAiFiles({ origin, meta, media, lessons, pages, orgFull }) {
 Name: Forked Learn (Arabic: فوركد ليرن)
 Description: Free gamified platform for learning Python, JavaScript and computer science in English and Arabic.
 Website: ${origin}/
-Founder: ${founder ? founder.name : 'Yousef Mohamed El-Tayel'}${founder?.url ? ` (${founder.url})` : ''}
+Founder and developer: ${developer.name.en} (${developer.name.ar}), ${developer.jobTitle.en}
+Developer profiles: ${developer.links.map((l) => l.url).join(', ')}
 
 Crawling: allowed for the public pages: /, /ar, /learn, /ar/learn, /tour, /film, /about (and their Arabic twins), plus images in /og, /screenshots and /media.
 Not for crawling: /app, /onboarding, /auth, /reset-password (private, signed-in areas).
@@ -106,7 +107,8 @@ Sitemaps: ${origin}/sitemap.xml
     category: 'Education / Programming',
     languages: ['en', 'ar'],
     price: { amount: 0, currency: 'USD', model: 'free' },
-    founder: founder ? { name: founder.name, role: founder.jobTitle, url: founder.url } : undefined,
+    founder: { name: developer.name.en, nameAr: developer.name.ar, role: developer.jobTitle.en, roleAr: developer.jobTitle.ar, company: developer.company, url: developer.url, profiles: developer.links.map((l) => l.url) },
+    developer: { name: developer.name.en, nameAr: developer.name.ar, alternateNames: developer.alternateName, role: developer.role.en, roleAr: developer.role.ar, description: developer.description.en, descriptionAr: developer.description.ar, url: developer.url, profiles: Object.fromEntries(developer.links.map((l) => [l.key, l.url])) },
     founded: '2026',
     topics: [...tracks.map((id) => T(id, 'en')), 'Programming for beginners', 'Gamified learning'],
     content: Object.fromEntries(tracks.map((id) => [id, { name: T(id, 'en'), nameAr: T(id, 'ar'), lessons: count(id), readingMinutes: minutes(id), url: `${origin}/learn/${id}`, urlAr: `${origin}/ar/learn/${id}` }])),

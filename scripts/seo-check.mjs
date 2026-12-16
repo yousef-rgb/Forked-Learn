@@ -1,6 +1,6 @@
 // Audits the built site in dist/ (run after `npm run build`): `npm run seo:check`.
 // Fails (exit 1) on hard problems that hurt indexing; prints warnings for snippet-length issues.
-//   errors:   missing/duplicate <title> or description, not exactly one <h1>, missing canonical, missing lang,
+//   errors:   missing/invalid sitemap <lastmod>, missing/duplicate <title> or description, not exactly one <h1>, missing canonical, missing lang,
 //             indexable page without Open Graph image or JSON-LD, <img> without alt, sitemap URL with no matching file
 //   warnings: title > 60 characters, description > 160 or < 70 characters (Google truncates or rewrites these)
 import fs from 'node:fs'
@@ -68,6 +68,11 @@ if (fs.existsSync(sm)) {
     const base = path.join(dist, loc)
     if (!fs.existsSync(path.join(base, 'index.html')) && !fs.existsSync(base + '.html')) errors.push(`sitemap-pages.xml: ${loc} has no built file`)
   }
+  const xml = fs.readFileSync(sm, 'utf8')
+  const mods = [...xml.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map((m) => m[1])
+  const today = new Date().toISOString().slice(0, 10)
+  if (mods.length !== locs.length) errors.push(`sitemap-pages.xml: ${mods.length} <lastmod> for ${locs.length} URLs`)
+  for (const m of new Set(mods)) if (!/^\d{4}-\d{2}-\d{2}$/.test(m) || m > today) errors.push(`sitemap-pages.xml: invalid <lastmod> ${m}`)
   console.log(`seo-check: ${locs.length} sitemap URLs verified`)
 }
 

@@ -1,0 +1,306 @@
+{
+  "/": {
+    "hash": "b7682b20212a271c",
+    "lastmod": "2026-12-16"
+  },
+  "/about": {
+    "hash": "1cea68f7783c8c58",
+    "lastmod": "2026-12-16"
+  },
+  "/ar": {
+    "hash": "fc1fecf75eead729",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/about": {
+    "hash": "b3fbf93e66023ead",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/film": {
+    "hash": "90badbbc5b84b9d8",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn": {
+    "hash": "891d0e22d36c0d54",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/cs": {
+    "hash": "fc12392c755dc048",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/cs/advanced-data-structures": {
+    "hash": "4e4f555b6ea3dadd",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/cs/ai-machine-learning": {
+    "hash": "0cff77e2341982c0",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/cs/algorithms-complexity": {
+    "hash": "35e2ae033df404a1",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/cs/architecture-digital-logic": {
+    "hash": "9c142663abd236ba",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/cs/computational-thinking": {
+    "hash": "9cbaa1d1595b3c70",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/cs/database-systems": {
+    "hash": "71073bef9121c4c2",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/cs/languages-compilers": {
+    "hash": "86411dfacec55791",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/cs/networks-internet": {
+    "hash": "a44632a658166db0",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/cs/operating-systems": {
+    "hash": "4cd517534b49c8ad",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/cs/software-engineering-system-design": {
+    "hash": "8249b5d11a83edf2",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/js": {
+    "hash": "d5531cd000e38bc4",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/js/advanced-es6": {
+    "hash": "af0f583831407a7c",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/js/arrays-objects": {
+    "hash": "eca6f994f7512ee9",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/js/async-real-apps": {
+    "hash": "b96b7ee0168e86e5",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/js/conditions-switch": {
+    "hash": "06431afe8840cd6c",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/js/dom-browser-apis": {
+    "hash": "39123b6e2a034623",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/js/functions-scope": {
+    "hash": "f3c8843e5bce3a33",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/js/intro-first-program": {
+    "hash": "513707ff51765d93",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/js/loops-iteration": {
+    "hash": "7524fa5949067dfd",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/js/operators-expressions": {
+    "hash": "fc0eee569d5271d7",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/js/variables-data-types": {
+    "hash": "aa767a05f46abcd8",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/python": {
+    "hash": "afa3f9cbee0f96cb",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/python/conditions": {
+    "hash": "0e61b24fb6520bcd",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/python/dicts-sets": {
+    "hash": "6e9baf557a4e7f85",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/python/files-exceptions": {
+    "hash": "a81b5d6f1b46c837",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/python/functions": {
+    "hash": "13f03ee44d8e9aa7",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/python/intro-first-program": {
+    "hash": "74a2379fe3833df6",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/python/lists-tuples": {
+    "hash": "69ceaea48f7c4d05",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/python/loops": {
+    "hash": "54d92386317a94c4",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/python/oop": {
+    "hash": "eab82cd095fa926a",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/python/operators-strings-input": {
+    "hash": "588e48376a08146e",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/learn/python/variables-data-types": {
+    "hash": "76ad56a3b0c00773",
+    "lastmod": "2026-12-16"
+  },
+  "/ar/tour": {
+    "hash": "791bdb6eeaf86fbf",
+    "lastmod": "2026-12-16"
+  },
+  "/film": {
+    "hash": "2b6ccb19cca3ccf9",
+    "lastmod": "2026-12-16"
+  },
+  "/learn": {
+    "hash": "84b16f5eb7380280",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/cs": {
+    "hash": "09d36944afdde0c3",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/cs/advanced-data-structures": {
+    "hash": "2b6cef9040ca6666",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/cs/ai-machine-learning": {
+    "hash": "750fb70f326186a2",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/cs/algorithms-complexity": {
+    "hash": "a28b7bd8c1fd5c1d",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/cs/architecture-digital-logic": {
+    "hash": "68c4b9d98b72c5bb",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/cs/computational-thinking": {
+    "hash": "3d810311a06a36f2",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/cs/database-systems": {
+    "hash": "1e05d703a88c5535",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/cs/languages-compilers": {
+    "hash": "cbe97049e072f806",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/cs/networks-internet": {
+    "hash": "4edfa4653bae1d80",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/cs/operating-systems": {
+    "hash": "b70ff994aac043ea",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/cs/software-engineering-system-design": {
+    "hash": "c0d135a9210703e0",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/js": {
+    "hash": "d7f7019afe2ea2cd",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/js/advanced-es6": {
+    "hash": "bd9c82cc5897c734",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/js/arrays-objects": {
+    "hash": "8dd20988ac8ef0f0",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/js/async-real-apps": {
+    "hash": "1cabe7e5441535d5",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/js/conditions-switch": {
+    "hash": "f6db34feb06732ab",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/js/dom-browser-apis": {
+    "hash": "6e716528e861503f",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/js/functions-scope": {
+    "hash": "779239e2cb177018",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/js/intro-first-program": {
+    "hash": "61ebbdfbaaf2b1fd",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/js/loops-iteration": {
+    "hash": "633746402b39a2e1",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/js/operators-expressions": {
+    "hash": "0e37bb1f1ff9a3c6",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/js/variables-data-types": {
+    "hash": "19ebd3029a194d55",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/python": {
+    "hash": "848aa9d0e03a7916",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/python/conditions": {
+    "hash": "2b6f5c22c46adcb0",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/python/dicts-sets": {
+    "hash": "1f7ace9ab7c604d3",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/python/files-exceptions": {
+    "hash": "e54774a985ef26ee",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/python/functions": {
+    "hash": "af3a0e985fcf0e9d",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/python/intro-first-program": {
+    "hash": "0b01b53ced8c5c05",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/python/lists-tuples": {
+    "hash": "8ce35ff5e5be04f1",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/python/loops": {
+    "hash": "34146d3488b30a99",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/python/oop": {
+    "hash": "441357b9a8d35e5c",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/python/operators-strings-input": {
+    "hash": "a52e83c283c1d379",
+    "lastmod": "2026-12-16"
+  },
+  "/learn/python/variables-data-types": {
+    "hash": "f886818d8db70252",
+    "lastmod": "2026-12-16"
+  },
+  "/tour": {
+    "hash": "42f63e4f1f6031c0",
+    "lastmod": "2026-12-16"
+  }
+}
