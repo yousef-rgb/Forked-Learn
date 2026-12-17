@@ -60,6 +60,7 @@ export function GuestOnly() {
   if (status === 'loading') return <AuthPending />
   if (status === 'authenticated' && user) {
     const from = safePath((loc.state as { from?: string } | null)?.from)
+    if (user.phone === null) return <Navigate to="/onboarding/phone" replace state={{ from }} />
     return <Navigate to={user.track ? from : '/onboarding'} replace />
   }
   return <Outlet />

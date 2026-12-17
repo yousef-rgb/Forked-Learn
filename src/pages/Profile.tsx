@@ -6,6 +6,8 @@ import { ActivityCalendar } from '../components/Charts'
 import { Character, CHARACTERS } from '../components/Character'
 import { Field } from '../components/forms'
 import { NameInput } from '../components/NameInput'
+import { PhoneInput } from '../components/PhoneInput'
+import { fromE164, toE164 } from '../utils/phone'
 import { cleanName, nameIssue } from '../utils/name'
 import { courseProgress, learningMinutes, questStatus, snapshot } from '../store/engine'
 import { useAuth } from '../store/auth'
@@ -29,7 +31,8 @@ export default function Profile() {
   const [edit, setEdit] = useState(false)
   const [name, setName] = useState(user?.name ?? '')
   const [username, setUsername] = useState(user?.username ?? '')
-  const [err, setErr] = useState<{ name?: string; username?: string }>({})
+  const [phone, setPhone] = useState(() => fromE164(user?.phone))
+  const [err, setErr] = useState<{ name?: string; username?: string; phone?: string }>({})
   const [detail, setDetail] = useState<Achievement | null>(null)
   if (!user) return null
 
@@ -43,10 +46,12 @@ export default function Profile() {
     if (ni === 'chars') e.name = t('Use letters only: no numbers or symbols.')
     else if (ni) e.name = t('At least 2 letters.')
     if (!/^[a-z0-9_]{3,16}$/i.test(username)) e.username = t('3–16 letters, numbers or underscores.')
+    const e164 = toE164(phone)
+    if (!e164) e.phone = t('Enter a valid mobile number for the selected country.')
     setErr(e)
-    if (Object.keys(e).length) return
+    if (Object.keys(e).length || !e164) return
     try {
-      await updateProfile({ name: cleanName(name), username: username.toLowerCase() })
+      await updateProfile({ name: cleanName(name), username: username.toLowerCase(), phone: e164 })
       setEdit(false); toast({ kind: 'success', title: t('Profile updated') })
     } catch (e2) {
       toast({ kind: 'error', title: t('Could not update your profile'), body: friendlyError(e2, t('Please try again.')) })
@@ -63,7 +68,7 @@ export default function Profile() {
           <div className="row" style={{ flexWrap: 'wrap', marginTop: 8 }}><span className="chip chip--blue">{t('LV')} {level.level}</span><span className="chip chip--soft">{t(level.rank)}</span>{user.goal && <span className="chip chip--soft">{user.goal}</span>}</div>
         </div>
         <div className="pf-hero__xp"><div className="row" style={{ gap: 12 }}><Character stage={level.level - 1} size={64} label /><div style={{ display: 'grid' }}><strong style={{ fontFamily: 'var(--font-heading)', fontSize: '1.3rem' }}>{t(level.rank)}</strong><span className="muted" style={{ fontSize: '0.78rem' }}>{t(CHARACTERS[level.level - 1].title)}</span></div></div><span className="mono pf-xp"><CountUp value={xp} /> XP</span><ProgressBar value={level.pct} label={t('Progress to next rank')} /><span className="muted" style={{ fontSize: '0.8rem' }}>{level.nextRank ? t('{xp} XP to {rank}', { xp: level.toNext, rank: t(level.nextRank) }) : t('Max rank')}</span></div>
-        <Button icon={<Pencil size={14} />} onClick={() => { setName(user.name); setUsername(user.username); setEdit(true) }}>{t('Edit profile')}</Button>
+        <Button icon={<Pencil size={14} />} onClick={() => { setName(user.name); setUsername(user.username); setPhone(fromE164(user.phone)); setErr({}); setEdit(true) }}>{t('Edit profile')}</Button>
       </Card>
 
       <section className="stats-row" aria-label={t('Learning statistics')}>
@@ -106,6 +111,7 @@ export default function Profile() {
         <div className="grid" style={{ gap: 14 }}>
           <Field label={t('Display name')} error={err.name} hint={t('Letters only. This name is printed on your certificates.')}>{(p) => <NameInput {...p} value={name} onValueChange={setName} />}</Field>
           <Field label={t('Username')} error={err.username}>{(p) => <input {...p} className="input" value={username} onChange={(e) => setUsername(e.target.value)} />}</Field>
+          <PhoneInput value={phone} onChange={setPhone} error={err.phone} />
           <div className="row" style={{ justifyContent: 'flex-end' }}><Button variant="ghost" onClick={() => setEdit(false)}>{t('Cancel')}</Button><Button variant="primary" onClick={save}>{t('Save')}</Button></div>
         </div>
       </Modal>

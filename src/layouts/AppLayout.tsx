@@ -153,6 +153,7 @@ export function AppLayout() {
   // Never redirect while the session is still being restored (OAuth return, page refresh).
   if (status === 'loading') return <div className="container" style={{ padding: '48px 24px', display: 'grid', gap: 16 }} role="status" aria-label={t('Loading your account')}><Skeleton h={40} w="50%" /><Skeleton h={140} /><Skeleton h={140} /></div>
   if (status === 'unauthenticated' || !user) return <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />
+  if (user.phone === null) return <Navigate to="/onboarding/phone" replace state={{ from: loc.pathname + loc.search }} />
 
   const lessonView = loc.pathname.startsWith('/app/lesson') || /^\/app\/masar\/[^/]+\/(?!certificate)[^/]+/.test(loc.pathname)
   const toolView = loc.pathname.startsWith('/app/assistant') || loc.pathname.startsWith('/app/code')

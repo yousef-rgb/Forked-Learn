@@ -44,6 +44,7 @@ const Login = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Login 
 const Signup = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Signup })))
 const Forgot = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Forgot })))
 const Reset = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Reset })))
+const AddPhone = lazy(() => import('./pages/Auth').then((m) => ({ default: m.AddPhone })))
 const Onboarding = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Onboarding })))
 const AuthCallback = lazy(() => import('./pages/Auth').then((m) => ({ default: m.AuthCallback })))
 
@@ -100,6 +101,7 @@ export default function App() {
                     <Route path="/auth/callback" element={<AuthCallback />} />
                     <Route element={<RequireAuth />}>
                       <Route path="/onboarding" element={<Onboarding />} />
+                      <Route path="/onboarding/phone" element={<AddPhone />} />
                     </Route>
                   </Route>
                   <Route path="/app" element={<AppLayout />}>
