@@ -20,7 +20,7 @@ import { useToast } from '../store/toast'
 import type { CourseId } from '../types'
 import { NameInput } from '../components/NameInput'
 import { PhoneInput } from '../components/PhoneInput'
-import { EMPTY_PHONE, toE164 } from '../utils/phone'
+import { EMPTY_PHONE, phoneError, toE164 } from '../utils/phone'
 import { cleanName, nameIssue } from '../utils/name'
 import { translate, useI18n, type Lang } from '../i18n'
 
@@ -199,7 +199,8 @@ export function Signup() {
     else if (ni) er.name = t('Tell us what to call you (2+ letters).')
     if (!EMAIL_RE.test(f.email.trim())) er.email = t('Enter a valid email address.')
     const e164 = toE164(phone)
-    if (!e164) er.phone = t('Enter a valid mobile number for the selected country.')
+    const badPhone = phoneError(phone)
+    if (badPhone) er.phone = t(badPhone)
     if (f.password.length < 8) er.password = t('Use at least 8 characters.')
     else if (passwordScore(f.password) < 2) er.password = t('Add upper and lower case letters or a number.')
     if (!f.terms) er.terms = t('Please accept the terms to continue.')
@@ -480,7 +481,8 @@ export function AddPhone() {
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     const e164 = toE164(phone)
-    if (!e164) return setError(t('Enter a valid mobile number for the selected country.'))
+    const badPhone = phoneError(phone)
+    if (badPhone || !e164) return setError(t(badPhone ?? ''))
     setError('')
     setBusy(true)
     try {
