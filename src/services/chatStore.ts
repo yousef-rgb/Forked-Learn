@@ -157,6 +157,36 @@ export async function signedUrl(userId: string, convId: string, fileId: string, 
   return data.signedUrl
 }
 
+/* ───────────── gallery: every picture of every conversation ───────────── */
+export interface GalleryItem { id: string; conversationId: string; at: number; gen: Record<string, unknown>; url: string }
+export const GALLERY_PAGE = 24
+
+export async function listGallery(userId: string, offset = 0): Promise<{ items: GalleryItem[]; more: boolean }> {
+  const { data, error } = await supabase.from('chat_messages').select('id, conversation_id, gen, created_at')
+    .not('gen', 'is', null).order('created_at', { ascending: false }).range(offset, offset + GALLERY_PAGE - 1)
+  fail('Could not load your images', error)
+  const rows = data as { id: string; conversation_id: string; gen: Record<string, unknown>; created_at: string }[]
+  const paths = rows.flatMap((r) => (typeof r.gen.fileId === 'string' ? [filePath(userId, r.conversation_id, r.gen.fileId)] : []))
+  const signed = new Map<string, string>()
+  if (paths.length) {
+    const res = await supabase.storage.from(BUCKET).createSignedUrls(paths, SIGN_TTL)
+    fail('Could not load your images', res.error)
+    for (const s of res.data ?? []) if (s.path && s.signedUrl) signed.set(s.path, s.signedUrl)
+  }
+  const items = rows.flatMap((r): GalleryItem[] => {
+    const url = typeof r.gen.fileId === 'string' ? signed.get(filePath(userId, r.conversation_id, r.gen.fileId)) : typeof r.gen.url === 'string' ? r.gen.url : undefined
+    return url ? [{ id: r.id, conversationId: r.conversation_id, at: ms(r.created_at), gen: r.gen, url }] : []
+  })
+  return { items, more: rows.length === GALLERY_PAGE }
+}
+
+/** A link anyone can open for seven days. */
+export async function shareLink(userId: string, convId: string, fileId: string): Promise<string> {
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(filePath(userId, convId, fileId), 60 * 60 * 24 * 7)
+  if (error || !data?.signedUrl) throw new Error(error?.message ?? 'No link')
+  return data.signedUrl
+}
+
 /* ───────────── one-time import of the old browser-only history ───────────── */
 interface OldMsg { id?: unknown; role?: unknown; at?: unknown; text?: unknown; error?: unknown; info?: unknown; stopped?: unknown; failNote?: unknown; files?: unknown; gen?: { status?: string; url?: string; temporary?: boolean; kind?: string; prompt?: string; enhanced?: string; width?: number; height?: number; quality?: string; mime?: string } }
 

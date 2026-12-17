@@ -294,10 +294,10 @@ export async function streamChat({ message, sessionId, files = [], refs = [], si
 }
 
 /** Runs one hidden, throwaway request on the chat model (used to write image prompts). */
-export async function askOnce(instruction: string, signal?: AbortSignal, timeoutMs = 20_000): Promise<string> {
+export async function askOnce(instruction: string, signal?: AbortSignal, timeoutMs = 20_000, files: File[] = []): Promise<string> {
   const sessionId = `enhance-${crypto.randomUUID()}`
   const t = withTimeout(signal, timeoutMs)
   try {
-    return await sendChat({ message: instruction, sessionId, signal: t.signal })
+    return await sendChat({ message: instruction, sessionId, files, signal: t.signal })
   } finally { t.done(); void clearChat(sessionId) }
 }

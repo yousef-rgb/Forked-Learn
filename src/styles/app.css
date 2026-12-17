@@ -256,3 +256,28 @@
 .vmap__card { min-width: 0; } .vmap__card .row { flex-wrap: wrap; gap: 6px; }
 .roadmap { min-width: 0; max-width: 100%; }
 @media (max-width: 899px) { .course-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ───── image studio: styles, words on pictures, comparison, gallery ───── */
+.bot__styles { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 0 8px; }
+.bot__styles .chip { cursor: pointer; min-height: 32px; } .bot__styles .chip.is-on { background: var(--primary); color: #fff; border-color: var(--primary); }
+.studio { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .studio { grid-template-columns: minmax(0, 1fr) minmax(0, 260px); align-items: start; } }
+.studio__preview { display: block; width: 100%; max-height: 60vh; object-fit: contain; }
+.studio__form { display: grid; gap: 12px; }
+.studio__colors { display: flex; gap: 8px; flex-wrap: wrap; }
+.studio__colors button { width: 32px; height: 32px; border: 2px solid var(--border-soft); cursor: pointer; }
+.studio__colors button.is-on { outline: 3px solid var(--primary); outline-offset: 2px; }
+.studio__check { display: flex; gap: 8px; align-items: center; }
+.compare { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
+.compare img { display: block; max-width: 100%; max-height: 65vh; }
+.compare__before { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.compare__line { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 4px #000a; pointer-events: none; }
+.compare__tag { position: absolute; top: 8px; background: var(--surface); pointer-events: none; }
+.compare__tag--before { left: 8px; } .compare__tag--after { right: 8px; }
+.compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.compare:focus-within { outline: 3px solid var(--primary); }
+.gallery { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.gallery__item { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.gallery__item img { width: 100%; aspect-ratio: 1; object-fit: cover; border: 2px solid var(--border-soft); }
+.gallery__item time { font-size: 0.7rem; }
+.gallery__actions { display: flex; flex-wrap: wrap; gap: 4px; }

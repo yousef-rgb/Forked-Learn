@@ -1,9 +1,11 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowDown, Check, Copy, FileCode2, FolderOpen, Image as ImageIcon, ImagePlus, PanelLeft, Paperclip, Plus, RefreshCw, Send, SlidersHorizontal, Sparkles, Square, Trash2, Wand2, X } from 'lucide-react'
+import { ArrowDown, Check, Copy, FileCode2, FolderOpen, Image as ImageIcon, ImagePlus, Images, PanelLeft, Paperclip, Plus, RefreshCw, Send, SlidersHorizontal, Sparkles, Square, Trash2, Wand2, X } from 'lucide-react'
 import { Button, PixelIcon } from '../ui'
 import { Markdown } from './Markdown'
 import { ImageCard } from './ImageCard'
+import { Gallery } from './Gallery'
+import { STYLES, type Overlay, type StyleId } from '../../services/studio'
 import { ThinkingLoader } from './ThinkingLoader'
 import { ChatSidebar } from './ChatSidebar'
 import { FilesPanel } from './FilesPanel'
@@ -47,13 +49,15 @@ function Chip({ c, onRemove, onOpen }: { c: FileChip | PreparedFile; onRemove?: 
   )
 }
 
+type ImageProps = ComponentProps<typeof ImageCard>
 interface ViewProps {
   m: Msg; isLast: boolean; busy: boolean; locale: string
   onCancel: (id: string) => void; onRegenerate: (id: string) => void; onEdit: (id: string) => void; onDelete: (id: string) => void
   onCopy: (t: string) => void; onRetry: () => void; onStop: () => void; onFile: (c: FileChip) => void
+  onOverlay: (id: string, o: Overlay | undefined) => void; sourceUrl: ImageProps['sourceUrl']; onLink: (id: string, g: Parameters<ImageProps['onLink']>[0], url: string) => void
 }
 
-const MsgView = memo(function MsgView({ m, isLast, busy, locale, onCancel, onRegenerate, onEdit, onDelete, onCopy, onRetry, onStop, onFile }: ViewProps) {
+const MsgView = memo(function MsgView({ m, isLast, busy, locale, onCancel, onRegenerate, onEdit, onDelete, onCopy, onRetry, onStop, onFile, onOverlay, sourceUrl, onLink }: ViewProps) {
   const { t } = useI18n()
   const [copied, setCopied] = useState(false)
   const time = new Date(m.at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
@@ -87,7 +91,8 @@ const MsgView = memo(function MsgView({ m, isLast, busy, locale, onCancel, onReg
         <div className="bmsg__top"><span>▪ FORKED AI</span><time className="mono">{time}</time></div>
         <div className="bmsg__body">
           {m.gen ? (
-            <ImageCard gen={m.gen} at={m.at} onCancel={() => onCancel(m.id)} onRegenerate={() => onRegenerate(m.id)} onEdit={() => onEdit(m.id)} onDelete={() => onDelete(m.id)} onCopy={onCopy} />
+            <ImageCard gen={m.gen} at={m.at} onCancel={() => onCancel(m.id)} onRegenerate={() => onRegenerate(m.id)} onEdit={() => onEdit(m.id)} onDelete={() => onDelete(m.id)} onCopy={onCopy}
+              onOverlay={(o) => onOverlay(m.id, o)} sourceUrl={sourceUrl} onLink={(g, url) => onLink(m.id, g, url)} />
           ) : thinking ? (
             <ThinkingLoader onStop={onStop} />
           ) : failed || m.info ? (
@@ -127,6 +132,8 @@ export function BotChat({ height = '100%' }: { height?: number | string }) {
   const [custom, setCustom] = useState({ w: 1024, h: 1024 })
   const [enhance, setEnhance] = useState(false)
   const [quality, setQuality] = useState<Quality>('balanced')
+  const [style, setStyle] = useState<StyleId>()
+  const [gallery, setGallery] = useState(false)
   const [choice, setChoice] = useState<'original' | 'enhanced'>('enhanced')
   const [draft, setDraft] = useState('')
   const [dragging, setDragging] = useState(false)
@@ -185,8 +192,11 @@ export function BotChat({ height = '100%' }: { height?: number | string }) {
 
   const submit = async () => {
     if ((bot.chatBusy && !bot.building) || reading > 0) return // while a project builds, a new message is allowed: it stops the build
-    const opts: SendOpts = { mode, width: dimsW, height: dimsH, enhance, quality, autoSize: shape === 'auto' }
-    const ok = await bot.send(text, picked, opts)
+    // A style alone is a request too: "restyle this picture as anime".
+    const chosen = STYLES.find((s) => s.id === style)
+    const restyle = !text.trim() && chosen && mode !== 'chat' && (target || picked.length > 0)
+    const opts: SendOpts = { mode: restyle ? 'image' : mode, width: dimsW, height: dimsH, enhance, quality, autoSize: shape === 'auto', style }
+    const ok = await bot.send(restyle ? t('Restyle it as: {style}', { style: t(chosen.label) }) : text, picked, opts)
     if (ok) {
       pickedRef.current.forEach((p) => p.previewUrl && URL.revokeObjectURL(p.previewUrl))
       pickedRef.current = []; setPicked([]); setText(''); stick.current = true; setAtBottom(true)
@@ -205,6 +215,16 @@ export function BotChat({ height = '100%' }: { height?: number | string }) {
   const deleteConv = async (id: string) => { if (window.confirm(t('Delete this conversation? Its messages and files will be removed permanently.'))) await bot.removeConversation(id) }
   const narrow = () => window.matchMedia('(max-width: 799px)').matches
   const { downloadFile } = bot
+  const { setOverlay, sourceUrl, linkFor } = bot
+  const copyLink = useCallback(async (convId: string, msgId: string, g: Parameters<typeof linkFor>[2], url: string) => {
+    try {
+      const link = await linkFor(convId, msgId, g, url)
+      await navigator.clipboard.writeText(link)
+      toast({ kind: 'success', title: t('Link copied'), body: t('Anyone with this link can see the picture for 7 days.') })
+    } catch (e) { console.warn('[Forked] share link failed:', e); notify('Could not create the link', 'Please try again.') }
+  }, [linkFor, notify, t, toast])
+  const activeId = bot.activeId
+  const onLink = useCallback((msgId: string, g: Parameters<typeof linkFor>[2], url: string) => void copyLink(activeId, msgId, g, url), [activeId, copyLink])
   const onFile = useCallback((c: FileChip) => { void downloadFile({ id: c.id, name: c.name, kind: c.kind }) }, [downloadFile])
   const scrollDown = () => { const el = log.current; if (el) { stick.current = true; el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }) } }
 
@@ -227,7 +247,7 @@ export function BotChat({ height = '100%' }: { height?: number | string }) {
     )
   }
 
-  const sendDisabled = (!text.trim() && picked.length === 0) || reading > 0 || (shape === 'custom' && !!dimError && mode !== 'chat') || !!bot.pending || enhancing || bot.loading || bot.opening
+  const sendDisabled = (!text.trim() && picked.length === 0 && !(style && target)) || reading > 0 || (shape === 'custom' && !!dimError && mode !== 'chat') || !!bot.pending || enhancing || bot.loading || bot.opening
 
   return (
     <ProjectsProvider convId={bot.activeId} messages={bot.msgs} onContinue={bot.chatBusy ? undefined : continueProject} builds={bot.builds} onStopBuild={cancelChat}>
@@ -245,6 +265,7 @@ export function BotChat({ height = '100%' }: { height?: number | string }) {
         <span className="bot__logo" aria-hidden="true"><PixelIcon name="brain" size={30} /></span>
         <div className="bot__title"><strong>Forked AI</strong><span className="muted mono">{isImageConfigured ? t('chat · images · code files') : t('chat · code files')}</span></div>
         <span className={`chip ${isImageConfigured ? 'chip--done' : 'chip--warn'}`}>{isImageConfigured ? t('Online') : t('Images off')}</span>
+        {userId && <button type="button" className="icon-btn" onClick={() => setGallery(true)} aria-label={t('My images')} title={t('My images')}><Images size={18} /></button>}
         <button type="button" className={`icon-btn bot__filesbtn ${filesOpen ? 'is-on' : ''}`} onClick={() => setFilesOpen((v) => !v)} aria-expanded={filesOpen} aria-label={t('Files in this conversation')} title={t('Files in this conversation')}><FolderOpen size={17} />{bot.files.length > 0 && <span className="bot__badge">{bot.files.length}</span>}</button>
         <button type="button" className="icon-btn" onClick={() => bot.newChat()} aria-label={t('New chat')} title={t('New chat')} disabled={bot.msgs.length === 0}><Plus size={18} /></button>
         <button type="button" className="icon-btn" onClick={() => void clearAll()} aria-label={t('Delete conversation')} title={t('Delete conversation')} disabled={bot.msgs.length === 0}><Trash2 size={17} /></button>
@@ -265,7 +286,8 @@ export function BotChat({ height = '100%' }: { height?: number | string }) {
             )}
             {bot.msgs.map((m) => (
               <MsgView key={m.id} m={m} isLast={m.id === lastId} busy={bot.chatBusy} locale={locale}
-                onCancel={cancel} onRegenerate={regenerate} onEdit={onEdit} onDelete={removeMessage} onCopy={copy} onRetry={retryLast} onStop={cancelChat} onFile={onFile} />
+                onCancel={cancel} onRegenerate={regenerate} onEdit={onEdit} onDelete={removeMessage} onCopy={copy} onRetry={retryLast} onStop={cancelChat} onFile={onFile}
+                onOverlay={setOverlay} sourceUrl={sourceUrl} onLink={onLink} />
             ))}
             {enhancing && (
               <div className="bmsg bmsg--ai" role="status">
@@ -276,6 +298,10 @@ export function BotChat({ height = '100%' }: { height?: number | string }) {
           </div>
         </div>
         {!atBottom && <button type="button" className="bot__down icon-btn" onClick={scrollDown} aria-label={t('Jump to latest')}><ArrowDown size={18} /></button>}
+        {gallery && userId && <Gallery userId={userId} onClose={() => setGallery(false)}
+          onOpen={(c) => { setGallery(false); void bot.openConversation(c) }}
+          onRecreate={(c, m) => { setGallery(false); void bot.recreate(c, m) }}
+          onLink={(c, m, g, url) => void copyLink(c, m, g, url)} />}
         {filesOpen && <FilesPanel files={bot.files} onDownload={(f) => void bot.downloadFile(f)} onView={setViewing} onClose={() => setFilesOpen(false)} />}
         {viewing && <FileViewerModal file={viewing} userId={userId} convId={bot.activeId} onDownload={(f) => void bot.downloadFile(f)} onClose={() => setViewing(null)} />}
         {dragging && <div className="bot__drop" aria-hidden="true"><FileCode2 size={34} /><strong>{t('Drop files to attach')}</strong><span>{t('Code, documents, notebooks and images')}</span></div>}
@@ -295,6 +321,11 @@ export function BotChat({ height = '100%' }: { height?: number | string }) {
       )}
 
       <div className="bot__composer">
+        {(mode === 'image' || showSettings || !!style) && (
+          <div className="bot__styles" role="radiogroup" aria-label={t('Image style')}>
+            {STYLES.map((s) => <button key={s.id} type="button" role="radio" aria-checked={style === s.id} className={`chip ${style === s.id ? 'is-on' : ''}`} onClick={() => setStyle((v) => (v === s.id ? undefined : s.id))}>{t(s.label)}</button>)}
+          </div>
+        )}
         {target?.gen?.url && <div className="bot__target"><img src={target.gen.url} alt="" /><span>{t('Editing this image. Describe the change.')}</span><button type="button" className="icon-btn" onClick={() => bot.setEditTarget(null)} aria-label={t('Stop editing this image')}><X size={15} /></button></div>}
         {(picked.length > 0 || reading > 0) && (
           <ul className="bot__picked" aria-label={t('Attached files')}>
