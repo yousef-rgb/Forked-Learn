@@ -233,3 +233,26 @@
 .tool { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; } .tool > div { flex: 1; min-width: 160px; } .tool h3 { margin-bottom: 2px; } .tool p { font-size: 0.88rem; }
 @media (min-width: 760px) { .tools-row .tool:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 /* four tool cards: a clean 2x2 grid; the orphan rule above only applies if a card is ever removed */
+
+/* ───── linked paths: video lessons and quests together ───── */
+.nextstep { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 20px; background: var(--surface); }
+.nextstep__t { display: grid; gap: 4px; min-width: 0; }
+.vrow__t { display: grid; flex: 1; min-width: 0; } .vrow__t .muted { font-size: 0.82rem; }
+.vrow__t a { color: var(--text); font-weight: 600; }
+.vrow__k { flex: none; margin-inline-start: auto; }
+.chapter__lessons li.vrow a { flex: none; }
+.world__links { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.qnode__videos { font-size: 0.68rem; font-weight: 700; color: var(--muted); direction: ltr; }
+@media (max-width: 599px) {
+  .nextstep { grid-template-columns: auto minmax(0, 1fr); padding: 14px; }
+  .nextstep > .btn { grid-column: 1 / -1; justify-content: center; }
+}
+.practice { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; }
+.practice__t { display: grid; gap: 4px; min-width: 0; }
+.qvideos { display: grid; gap: 6px; } .qvideos .qd__list li > span.vrow__k { margin-inline-start: auto; }
+@media (max-width: 699px) { .practice { grid-template-columns: auto minmax(0, 1fr); } .practice > .row { grid-column: 1 / -1; } }
+/* long topic lists and world names scroll inside their own strip instead of widening the page */
+.course-main, .worldnav { min-width: 0; max-width: 100%; }
+.vmap__card { min-width: 0; } .vmap__card .row { flex-wrap: wrap; gap: 6px; }
+.roadmap { min-width: 0; max-width: 100%; }
+@media (max-width: 899px) { .course-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -2,6 +2,7 @@ import { ACHIEVEMENTS, LESSONS, QUESTS, lessonById, questById } from '../data/cu
 import type { AppNotification, Quest, QuestStatus } from '../types'
 import { computeStreaks, dayKey } from '../utils/dates'
 import { TRACKS } from '../data/masar'
+import { videosOfQuest } from '../data/masar/map'
 import type { MasarProgress } from '../services/masarProgress'
 
 /* ───────────── Constants: the entire XP economy lives here ───────────── */
@@ -121,7 +122,9 @@ export const questStatus = (s: GameState, q: Quest): QuestStatus => {
   if (!prereqsMet) return 'locked'
   if (questMastered(s, q)) return 'mastered'
   if (questFullyDone(s, q)) return 'completed'
-  if (questProgress(s, q).done > 0 || s.started.includes(q.id)) return 'in-progress'
+  // Watching one of the chapter's Masar videos counts as having begun the quest.
+  const watched = videosOfQuest(q.id).some((v) => lessonDone(s, masarLessonId(v.track, v.order)))
+  if (watched || questProgress(s, q).done > 0 || s.started.includes(q.id)) return 'in-progress'
   return 'available'
 }
 
@@ -159,17 +162,6 @@ export const levelFor = (xp: number) => {
 }
 
 export const learningMinutes = (s: GameState) => Object.values(s.activity).reduce((n, a) => n + a.minutes, 0)
-
-/* Course-level progress, used by the dashboard rings */
-export const courseProgress = (s: GameState, course: 'cs' | 'python' | 'js') => {
-  const ls = LESSONS.filter((l) => questById(l.questId)?.course === course)
-  const done = ls.filter((l) => lessonDone(s, l.id)).length
-  return { done, total: ls.length, pct: ls.length ? Math.round((done / ls.length) * 100) : 0 }
-}
-export const overallProgress = (s: GameState) => {
-  const done = LESSONS.filter((l) => lessonDone(s, l.id)).length
-  return { done, total: LESSONS.length, pct: Math.round((done / LESSONS.length) * 100) }
-}
 
 /* ───────────── Daily quest (rotates by weekday) ───────────── */
 export interface DailyDef { id: string; title: string; text: string; target: number; metric: 'lessons' | 'perfect' | 'minutes' }

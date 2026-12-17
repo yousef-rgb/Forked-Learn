@@ -104,13 +104,16 @@ const questDone = (s: ProgressSnapshot, questId: string) => {
 const ratio = (n: number, d: number) => Math.min(1, n / d)
 /** Masar Neonz lessons are stored as `masar:<track>:<order>` (see store/engine.ts). */
 const masarCleared = (s: ProgressSnapshot, track: string) => Object.keys(s.completedLessons).filter((k) => k.startsWith(`masar:${track}:`)).length
+/** Both halves of a path count: quest levels and Masar Neonz video lessons. */
+const python = (s: ProgressSnapshot) => count(s, 'py') + masarCleared(s, 'python')
+const javascript = (s: ProgressSnapshot) => count(s, 'js') + masarCleared(s, 'js')
 const masarBest = (s: ProgressSnapshot) => Math.max(0, ...TRACKS.map((t) => masarCleared(s, t.id)))
 const masarPerfect = (s: ProgressSnapshot) => Object.entries(s.completedLessons).filter(([k, v]) => k.startsWith('masar:') && v.perfect).length
 
 export const ACHIEVEMENTS: Achievement[] = [
   { id: 'first-line', title: 'First Line of Code', description: 'Complete your first lesson.', icon: 'flag', xp: 25, check: (s) => ({ progress: ratio(total(s), 1), done: total(s) >= 1, label: `${Math.min(total(s), 1)}/1 lesson` }) },
-  { id: 'python-explorer', title: 'Python Explorer', description: 'Complete 3 Python lessons.', icon: 'brain', xp: 50, check: (s) => ({ progress: ratio(count(s, 'py'), 3), done: count(s, 'py') >= 3, label: `${Math.min(count(s, 'py'), 3)}/3 lessons` }) },
-  { id: 'js-explorer', title: 'JavaScript Explorer', description: 'Complete 3 JavaScript lessons.', icon: 'code', xp: 50, check: (s) => ({ progress: ratio(count(s, 'js'), 3), done: count(s, 'js') >= 3, label: `${Math.min(count(s, 'js'), 3)}/3 lessons` }) },
+  { id: 'python-explorer', title: 'Python Explorer', description: 'Complete 3 Python lessons.', icon: 'brain', xp: 50, check: (s) => ({ progress: ratio(python(s), 3), done: python(s) >= 3, label: `${Math.min(python(s), 3)}/3 lessons` }) },
+  { id: 'js-explorer', title: 'JavaScript Explorer', description: 'Complete 3 JavaScript lessons.', icon: 'code', xp: 50, check: (s) => ({ progress: ratio(javascript(s), 3), done: javascript(s) >= 3, label: `${Math.min(javascript(s), 3)}/3 lessons` }) },
   { id: 'logic-master', title: 'Logic Master', description: 'Finish Introduction to Computer Science.', icon: 'star', xp: 60, check: (s) => ({ progress: ratio(count(s, 'cs1-'), 6), done: questDone(s, 'q-cs1'), label: `${count(s, 'cs1-')}/6 lessons` }) },
   { id: 'algorithm-master', title: 'Algorithm Master', description: 'Finish the Algorithms quest.', icon: 'trophy', xp: 100, check: (s) => ({ progress: ratio(count(s, 'cs3-'), 6), done: questDone(s, 'q-cs3'), label: `${count(s, 'cs3-')}/6 lessons` }) },
   { id: 'perfect-score', title: 'Perfect Score', description: 'Answer a knowledge check perfectly on the first try.', icon: 'crown', xp: 40, check: (s) => { const n = Object.values(s.completedLessons).filter((l) => l.perfect).length; return { progress: ratio(n, 1), done: n >= 1, label: `${Math.min(n, 1)}/1 perfect` } } },

@@ -1,24 +1,27 @@
 import { Link } from 'react-router-dom'
 import { Check, Lock } from 'lucide-react'
-import { BUILT_TOPICS, courseById, lessonById, questsOfCourse } from '../../data/curriculum'
+import { BUILT_TOPICS, courseById, lessonById, questById, questsOfCourse } from '../../data/curriculum'
 import type { CourseId } from '../../types'
 import { Card, ProgressBar, StatusChip } from '../ui'
-import { isPlayable, lessonDone, questProgress, questStatus } from '../../store/engine'
+import { isPlayable, lessonDone, questStatus } from '../../store/engine'
+import { chapterProgress } from '../../store/path'
+import { videosOfQuest } from '../../data/masar/map'
+import { VideoRows } from '../PathSteps'
 import { useGame } from '../../store/game'
 import { useI18n } from '../../i18n'
 
 /**
- * The quest side of a Masar Neonz path: chapters with their lessons, locks and boss challenges.
- * (These used to live on the separate Courses page, which is now part of Masar Neonz.)
+ * A Masar Neonz path as one journey: each Quest Map chapter lists the video lessons that teach it, then the levels that practise it.
  */
-export function PathQuests({ course }: { course: CourseId }) {
+export function PathChapters({ course, summaries }: { course: CourseId; summaries: Record<number, { summary: string; minutes: number }> }) {
   const { t } = useI18n()
   const { state } = useGame()
   const qs = questsOfCourse(course)
   return (
     <div className="curriculum">
       {qs.map((q) => {
-        const st = questStatus(state, q); const pr = questProgress(state, q)
+        const st = questStatus(state, q); const pr = chapterProgress(state, q)
+        const hasVideos = videosOfQuest(q.id).length > 0
         return (
           <Card key={q.id} pad={false} className={`chapter chapter--${st}`}>
             <div className="chapter__head">
@@ -26,8 +29,10 @@ export function PathQuests({ course }: { course: CourseId }) {
               <div className="chapter__t"><strong>{t(q.title)}</strong><span className="muted">{t(q.description)}</span></div>
               <StatusChip status={st} />
             </div>
-            {q.lessonIds.length > 0 ? (
+            {st === 'locked' && <p className="muted chapter__soon">{t('Levels unlock after')}: <Link to={`/app/quests?quest=${q.prereqs[0]}`} className="linkbtn">{t(questById(q.prereqs[0])!.title)}</Link></p>}
+            {(hasVideos || q.lessonIds.length > 0) && (
               <ul className="chapter__lessons">
+                <VideoRows questId={q.id} summaries={summaries} />
                 {q.lessonIds.map((lid) => { const l = lessonById(lid)!; const done = lessonDone(state, lid); const ok = isPlayable(st); return (
                   <li key={lid}>
                     <span className={`qd__dot ${done ? 'ok' : ''}`}>{done ? <Check size={12} strokeWidth={4} /> : ok ? null : <Lock size={11} />}</span>
@@ -36,7 +41,8 @@ export function PathQuests({ course }: { course: CourseId }) {
                   </li>
                 ) })}
               </ul>
-            ) : <p className="muted chapter__soon">{t('Lessons for this chapter are on the roadmap.')}</p>}
+            )}
+            {q.lessonIds.length === 0 && <p className="muted chapter__soon">{hasVideos ? t('Practice levels are coming. The video lessons are ready now.') : t('Lessons for this chapter are on the roadmap.')}</p>}
             {pr.total > 0 && <div style={{ padding: '0 20px 16px' }}><ProgressBar value={pr.pct} small label={t('Chapter progress')} /></div>}
           </Card>
         )

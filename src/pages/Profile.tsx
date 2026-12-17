@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Pencil } from 'lucide-react'
-import { ACHIEVEMENTS, COURSES, QUESTS, lessonById, questById } from '../data/curriculum'
+import { ACHIEVEMENTS, COURSES, QUESTS } from '../data/curriculum'
 import { Button, Card, CountUp, Modal, PixelIcon, ProgressBar } from '../components/ui'
 import { ActivityCalendar } from '../components/Charts'
 import { Character, CHARACTERS } from '../components/Character'
@@ -9,7 +9,9 @@ import { NameInput } from '../components/NameInput'
 import { PhoneInput } from '../components/PhoneInput'
 import { fromE164, toE164 } from '../utils/phone'
 import { cleanName, nameIssue } from '../utils/name'
-import { courseProgress, learningMinutes, questStatus, snapshot } from '../store/engine'
+import { learningMinutes, questStatus, snapshot } from '../store/engine'
+import { pathProgress } from '../store/path'
+import { useLessonInfo } from '../components/useLessonInfo'
 import { useAuth } from '../store/auth'
 import { useGame } from '../store/game'
 import { useCertificates } from '../store/certificates'
@@ -34,11 +36,12 @@ export default function Profile() {
   const [phone, setPhone] = useState(() => fromE164(user?.phone))
   const [err, setErr] = useState<{ name?: string; username?: string; phone?: string }>({})
   const [detail, setDetail] = useState<Achievement | null>(null)
+  const lessonInfo = useLessonInfo()
   if (!user) return null
 
   const rows = ACHIEVEMENTS.map((a) => ({ a, r: a.check(snap) }))
   const unlocked = rows.filter((x) => x.r.done).length
-  const history = Object.entries(state.completedLessons).filter(([id]) => lessonById(id)).sort((a, b) => b[1].at.localeCompare(a[1].at)).slice(0, 8)
+  const history = Object.entries(state.completedLessons).filter(([id]) => lessonInfo(id)).sort((a, b) => b[1].at.localeCompare(a[1].at)).slice(0, 8)
   const cleared = QUESTS.filter((q) => ['completed', 'mastered'].includes(questStatus(state, q)))
   const save = async () => {
     const e: typeof err = {}
@@ -88,8 +91,8 @@ export default function Profile() {
           </div>
         </Card>
         <Card><h3>{t('Skills')}</h3>
-          <div className="skills">{COURSES.map((c) => { const p = courseProgress(state, c.id); return (
-            <div key={c.id} className="skill"><div className="row" style={{ justifyContent: 'space-between' }}><span className="row"><PixelIcon name={c.icon} size={24} /><strong>{t(c.title)}</strong></span><span className="mono">{p.pct}%</span></div><ProgressBar value={p.pct} small label={t(c.title)} /></div>
+          <div className="skills">{COURSES.map((c) => { const p = pathProgress(state, c.id); return (
+            <div key={c.id} className="skill"><div className="row" style={{ justifyContent: 'space-between' }}><span className="row"><PixelIcon name={c.icon} size={24} /><strong>{t(c.title)}</strong></span><span className="mono">{p.pct}%</span></div><ProgressBar value={p.pct} small label={t(c.title)} /><span className="muted" style={{ fontSize: '0.75rem' }}>{t('Videos')} {p.videos.done}/{p.videos.total} · {t('Levels')} {p.levels.done}/{p.levels.total}</span></div>
           ) })}</div>
           <h3 style={{ marginTop: 24 }}>{t('Activity')}</h3><ActivityCalendar state={state} compact />
         </Card>
@@ -102,7 +105,7 @@ export default function Profile() {
             </li>) })}</ul>
         </Card>
         <Card><h3>{t('Learning history')}</h3>
-          {history.length === 0 ? <p className="muted">{t('Complete a lesson to start your history.')}</p> : <ul className="list">{history.map(([id, rec]) => { const l = lessonById(id)!; return <li key={id}><div className="list__main"><strong>{t(l.title)}</strong><span className="muted">{t(questById(l.questId)?.title ?? '')}</span></div>{rec.perfect && <span className="chip chip--done">{t('Perfect')}</span>}<span className="mono muted" style={{ fontSize: '0.75rem' }}>{new Date(rec.at).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}</span></li> })}</ul>}
+          {history.length === 0 ? <p className="muted">{t('Complete a lesson to start your history.')}</p> : <ul className="list">{history.map(([id, rec]) => { const l = lessonInfo(id)!; return <li key={id}><div className="list__main"><strong>{l.title}</strong><span className="muted">{l.sub}</span></div>{rec.perfect && <span className="chip chip--done">{t('Perfect')}</span>}<span className="mono muted" style={{ fontSize: '0.75rem' }}>{new Date(rec.at).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}</span></li> })}</ul>}
         </Card>
         <Card><h3>{t('Project portfolio')}</h3><div className="empty" style={{ padding: 24 }}><PixelIcon name="rocket" size={44} /><p className="muted">{t('The Project Workshop opens in a later release. Finished projects will appear here.')}</p></div></Card>
       </div>

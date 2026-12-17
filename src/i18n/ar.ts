@@ -1692,6 +1692,27 @@ const PHONE_AR: Record<string, string> = {
 }
 for (const k of Object.keys(PHONE_AR)) if (!(k in AR)) AR[k] = PHONE_AR[k]
 
+const PATHS_AR: Record<string, string> = {
+  "Video lesson": "درس فيديو",
+  "Practice level": "مستوى تطبيق",
+  "Your next step": "خطوتك الجاية",
+  "View on the Quest Map": "شوفها على خريطة المهام",
+  "Practice levels are coming. The video lessons are ready now.": "مستويات التطبيق في الطريق. دروس الفيديو جاهزة دلوقتي.",
+  "Videos": "الفيديوهات",
+  "Next": "التالي",
+  "Path complete": "خلصت المسار",
+  "Clear all {n} video lessons to unlock your certificate.": "أنهِ دروس الفيديو الـ{n} كلها لفتح شهادتك.",
+  "Your path, chapter by chapter": "مسارك فصل بفصل",
+  "Watch, then practise": "اتفرج، وبعدين طبّق",
+  "Open this path in Masar Neonz": "افتح المسار ده في مسار نيونز",
+  "Watch first": "اتفرج الأول",
+  "Video lessons for this chapter": "دروس الفيديو الخاصة بالفصل ده",
+  "Practise it in the Quest Map": "طبّقها في خريطة المهام",
+  "Practise now": "طبّق دلوقتي",
+  "Levels unlock after": "المستويات بتتفتح بعد",
+}
+for (const k of Object.keys(PATHS_AR)) if (!(k in AR)) AR[k] = PATHS_AR[k]
+
 type Tr = (s: string) => string
 
 /** Dynamic strings composed at runtime (notifications, progress labels) that cannot be looked up as a whole. */
