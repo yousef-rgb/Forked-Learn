@@ -1685,6 +1685,7 @@ const PHONE_AR: Record<string, string> = {
   "Country code": "كود الدولة",
   "Only you can see it.": "لا يظهر لأي أحد غيرك.",
   "Enter a valid mobile number for the selected country.": "أدخل رقم محمول صحيحًا للدولة المختارة.",
+  "This looks like a made-up number. Enter your real one.": "الرقم ده شكله عشوائي. اكتب رقمك الحقيقي.",
   "Add your mobile number": "أضف رقم هاتفك",
   "One last step to finish your account.": "خطوة أخيرة لاستكمال حسابك.",
   "Save and continue": "حفظ ومتابعة",

@@ -7,7 +7,7 @@ import { Character, CHARACTERS } from '../components/Character'
 import { Field } from '../components/forms'
 import { NameInput } from '../components/NameInput'
 import { PhoneInput } from '../components/PhoneInput'
-import { fromE164, toE164 } from '../utils/phone'
+import { fromE164, phoneError, toE164 } from '../utils/phone'
 import { cleanName, nameIssue } from '../utils/name'
 import { courseProgress, learningMinutes, questStatus, snapshot } from '../store/engine'
 import { useAuth } from '../store/auth'
@@ -47,7 +47,8 @@ export default function Profile() {
     else if (ni) e.name = t('At least 2 letters.')
     if (!/^[a-z0-9_]{3,16}$/i.test(username)) e.username = t('3–16 letters, numbers or underscores.')
     const e164 = toE164(phone)
-    if (!e164) e.phone = t('Enter a valid mobile number for the selected country.')
+    const badPhone = phoneError(phone)
+    if (badPhone) e.phone = t(badPhone)
     setErr(e)
     if (Object.keys(e).length || !e164) return
     try {

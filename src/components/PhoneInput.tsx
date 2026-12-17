@@ -22,7 +22,7 @@ export function PhoneInput({ value, onChange, error }: { value: PhoneValue; onCh
             </select>
           </span>
           <input {...p} className="input phone__num" type="tel" inputMode="tel" autoComplete="tel-national" dir="ltr" maxLength={20}
-            placeholder={value.country === 'EG' ? '01012345678' : undefined} value={value.number}
+            placeholder={value.country === 'EG' ? '01X XXXX XXXX' : undefined} value={value.number}
             onChange={(e) => onChange({ ...value, number: latinDigits(e.target.value).replace(/[^\d+\s()-]/g, '') })} />
         </div>
       )}
