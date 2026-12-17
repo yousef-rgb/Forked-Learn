@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Check, Clock, Lock, Play, RotateCcw, Sparkles, Swords } from 'lucide-react'
 import { LESSONS, WORLDS, lessonById, questById, questsOfWorld } from '../data/curriculum'
@@ -7,11 +7,24 @@ import { Button, Card, Modal, PixelIcon, ProgressBar, StatusChip, useMedia } fro
 import { isPlayable, lessonDone, nextLessonOf, questProgress, questStatus, type GameState } from '../store/engine'
 import { useGame } from '../store/game'
 import { useI18n } from '../i18n'
+import { TOTAL_LESSONS } from '../data/masar'
+import { videosOfQuest } from '../data/masar/map'
+import { pathProgress, resumeStep, videoDone } from '../store/path'
+import { NextStep, VideoRows } from '../components/PathSteps'
 import type { Quest, QuestStatus, World } from '../types'
 
 const posFor = (i: number, n: number) => ({ x: n === 1 ? 50 : 8 + (i * 84) / (n - 1), y: i % 2 === 0 ? 26 : 66 })
 
-function Node({ q, st, pct, onOpen, style }: { q: Quest; st: QuestStatus; pct: number; onOpen: () => void; style?: React.CSSProperties }) {
+/** "▶ 1/2": how many of the chapter's video lessons are cleared. */
+function VideoCount({ q, state }: { q: Quest; state: GameState }) {
+  const { t } = useI18n()
+  const videos = videosOfQuest(q.id)
+  if (!videos.length) return null
+  const done = videos.filter((v) => videoDone(state, v)).length
+  return <span className="qnode__videos mono" title={t('Video lessons')}>▶ {done}/{videos.length}</span>
+}
+
+function Node({ q, st, pct, onOpen, state, style }: { q: Quest; st: QuestStatus; pct: number; onOpen: () => void; state: GameState; style?: React.CSSProperties }) {
   const { t } = useI18n()
   const label = `${t('Quest')} ${q.num}: ${t(q.title)}. ${t(st.replace('-', ' '))}${pct ? `, ${pct}%` : ''}`
   return (
@@ -23,6 +36,7 @@ function Node({ q, st, pct, onOpen, style }: { q: Quest; st: QuestStatus; pct: n
       </span>
       <span className="qnode__num mono">{q.boss ? t('BOSS') : String(q.num).padStart(2, '0')}</span>
       <span className="qnode__title">{t(q.title).replace(/^(Boss|زعيم|الزعيم): /, '')}</span>
+      <VideoCount q={q} state={state} />
       {st === 'in-progress' && <span className="qnode__ring mono">{pct}%</span>}
       {st === 'soon' && <span className="chip chip--soft qnode__soon">{t('Soon')}</span>}
     </button>
@@ -34,7 +48,9 @@ function WorldMap({ world, desktop, state, onOpen }: { world: World; desktop: bo
   const quests = questsOfWorld(world.id)
   const stats = quests.map((q) => ({ q, st: questStatus(state, q), pct: questProgress(state, q).pct }))
   const playable = stats.filter((s) => !s.q.soon)
-  const donePct = playable.length ? Math.round((playable.filter((s) => ['completed', 'mastered'].includes(s.st)).length / playable.length) * 100) : 0
+  // A world with a matching Masar Neonz path shows that path's progress (videos + levels), the same number as everywhere else.
+  const path = world.course ? pathProgress(state, world.course) : null
+  const donePct = path ? path.pct : playable.length ? Math.round((playable.filter((s) => ['completed', 'mastered'].includes(s.st)).length / playable.length) * 100) : 0
   const pts = quests.map((_, i) => posFor(i, quests.length))
 
   return (
@@ -45,6 +61,7 @@ function WorldMap({ world, desktop, state, onOpen }: { world: World; desktop: bo
           <span className="eyebrow mono">{t('World')} {String(world.num).padStart(2, '0')}</span>
           <h2 id={`${world.id}-t`}>{t(world.title)}</h2>
           <p className="muted">{t(world.tagline)}</p>
+          {world.course && path && <p className="world__links"><Link to={`/app/masar/${world.course}`} className="linkbtn">{t('Open this path in Masar Neonz')}</Link><span className="muted mono" style={{ fontSize: '0.78rem' }}>{t('Videos')} {path.videos.done}/{path.videos.total} · {t('Levels')} {path.levels.done}/{path.levels.total}</span></p>}
         </div>
         <div className="world__prog"><span className="mono">{donePct}%</span><ProgressBar value={donePct} small label={t(world.title)} /></div>
       </div>
@@ -62,7 +79,7 @@ function WorldMap({ world, desktop, state, onOpen }: { world: World; desktop: bo
           </svg>
           {stats.map((s, i) => (
             <motion.div key={s.q.id} className="wmap__pos" style={{ left: `${pts[i].x}%`, top: `${pts[i].y}%` }} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.05, duration: 0.25 }}>
-              <Node q={s.q} st={s.st} pct={s.pct} onOpen={() => onOpen(s.q.id)} />
+              <Node q={s.q} st={s.st} pct={s.pct} state={state} onOpen={() => onOpen(s.q.id)} />
             </motion.div>
           ))}
         </div>
@@ -70,7 +87,7 @@ function WorldMap({ world, desktop, state, onOpen }: { world: World; desktop: bo
         <ol className="vmap">
           {stats.map((s) => (
             <li key={s.q.id} className={`vmap__item vmap__item--${s.st}`}>
-              <Node q={s.q} st={s.st} pct={s.pct} onOpen={() => onOpen(s.q.id)} />
+              <Node q={s.q} st={s.st} pct={s.pct} state={state} onOpen={() => onOpen(s.q.id)} />
               <button className="vmap__card pcard" onClick={() => onOpen(s.q.id)}>
                 <span className="row" style={{ justifyContent: 'space-between' }}><strong>{t(s.q.title)}</strong><StatusChip status={s.st} /></span>
                 <span className="muted vmap__meta">{t(s.q.difficulty)} · {s.q.minutes} {t('min')} · +{s.q.xp} XP</span>
@@ -121,6 +138,11 @@ function QuestDialog({ q, state, onClose }: { q: Quest | undefined; state: GameS
           </ul>
         )}
 
+        {videosOfQuest(q.id).length > 0 && (<>
+          <h3 className="qd__h">{t('Watch first')}</h3>
+          <ul className="qd__list"><VideoRows questId={q.id} onNavigate={onClose} /></ul>
+        </>)}
+
         {q.lessonIds.length > 0 && (<>
           <h3 className="qd__h">{t('Levels')} ({q.lessonIds.length})</h3>
           <ul className="qd__list">
@@ -135,7 +157,7 @@ function QuestDialog({ q, state, onClose }: { q: Quest | undefined; state: GameS
         </>)}
 
         <div className="row qd__actions">
-          {st === 'soon' && <p className="muted">{t('This chapter is on the roadmap but its lessons are not written yet.')}</p>}
+          {st === 'soon' && <p className="muted">{videosOfQuest(q.id).length ? t('Practice levels are coming. The video lessons are ready now.') : t('This chapter is on the roadmap but its lessons are not written yet.')}</p>}
           {st === 'locked' && <p className="muted row"><Lock size={16} /> {t('Clear the prerequisites above to unlock this quest.')}</p>}
           {(st === 'available' || st === 'in-progress') && <Button variant="primary" size="lg" icon={<Play size={18} />} onClick={() => go(nextLessonOf(state, q))}>{prog.done ? t('Continue quest') : t('Start quest')}</Button>}
           {(st === 'completed' || st === 'mastered') && <Button variant="primary" icon={<RotateCcw size={16} />} onClick={() => go(q.lessonIds[0])}>{t('Review lessons')}</Button>}
@@ -156,6 +178,9 @@ export default function QuestMap() {
   const open = (id: string) => setParams({ quest: id }, { replace: true })
   const close = () => setParams({}, { replace: true })
   useEffect(() => { if (sel && !quest) setParams({}, { replace: true }) }, [sel, quest, setParams])
+  const { hash } = useLocation()
+  useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }) }, [hash])
+  const step = resumeStep(state)
   const counts = useMemo(() => {
     const c: Record<QuestStatus, number> = { locked: 0, available: 0, 'in-progress': 0, completed: 0, mastered: 0, soon: 0 }
     for (const w of WORLDS) for (const q of questsOfWorld(w.id)) c[questStatus(state, q)]++
@@ -173,8 +198,10 @@ export default function QuestMap() {
         {([['available', 'Available'], ['in-progress', 'In progress'], ['completed', 'Completed'], ['mastered', 'Mastered'], ['locked', 'Locked'], ['soon', 'Coming soon']] as [QuestStatus, string][]).map(([k, l]) => (
           <span key={k} className="legend__item"><i className={`legend__swatch legend__swatch--${k}`} />{t(l)} <b className="mono">{counts[k]}</b></span>
         ))}
-        <span className="muted legend__note">{LESSONS.length} {t('lessons live')}</span>
+        <span className="muted legend__note">{LESSONS.length + TOTAL_LESSONS} {t('lessons live')}</span>
       </div>
+
+      {step && <NextStep step={step} progress={pathProgress(state, step.course).pct} />}
 
       <nav className="worldnav" aria-label={t('Jump to world')}>
         {WORLDS.map((w) => <a key={w.id} href={`#${w.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(w.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}><span className="mono">{String(w.num).padStart(2, '0')}</span> {t(w.title).split(' ')[0]}</a>)}

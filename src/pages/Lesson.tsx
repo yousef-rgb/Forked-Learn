@@ -9,6 +9,8 @@ import { isPlayable, lessonDone, questProgress, questStatus } from '../store/eng
 import { useGame } from '../store/game'
 import { useToast } from '../store/toast'
 import { useI18n } from '../i18n'
+import { videosOfQuest } from '../data/masar/map'
+import { VideoRows } from '../components/PathSteps'
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
@@ -126,6 +128,13 @@ export default function Lesson() {
             <h1 className="ltitle">{t(lesson.title)}</h1>
             <Card tint className="brief"><PixelIcon name="megaphone" size={40} /><div><span className="eyebrow">{t('Mission briefing')}</span><p>{t(lesson.brief)}</p></div></Card>
           </header>
+
+          {videosOfQuest(quest.id).length > 0 && (
+            <Card className="qvideos">
+              <strong>{t('Video lessons for this chapter')}</strong>
+              <ul className="qd__list"><VideoRows questId={quest.id} /></ul>
+            </Card>
+          )}
 
           {lesson.sections.map((s) => (
             <section key={s.heading} id={slug(s.heading)}><h2 className="lh">{t(s.heading)}</h2>{s.body.map((p, i) => <p key={i} className="lp">{t(p)}</p>)}</section>

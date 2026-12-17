@@ -36,6 +36,7 @@
     "build": "tsc -b && vite build && node scripts/seo-postbuild.mjs",
     "preview": "vite preview",
     "test:utils": "node scripts/test-utils.mjs",
+    "test:paths": "node --test scripts/test-paths.mjs",
     "test:play": "node --test scripts/test-play.mjs scripts/test-codeverse.mjs",
     "test:ui": "node scripts/smoke-ui.mjs",
     "media:shots": "node scripts/media/shots.mjs",

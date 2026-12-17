@@ -1,28 +1,22 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Play, Zap } from 'lucide-react'
+import { ArrowRight, Zap } from 'lucide-react'
 import { TOTAL_LESSONS, TRACKS } from '../../data/masar'
 import { Card, CountUp, PixelIcon, ProgressBar, Ring } from '../../components/ui'
 import { Character } from '../../components/Character'
-import { doneCount, nextOrder } from '../../services/masarProgress'
-import { courseProgress, dailyProgress, pathXp } from '../../store/engine'
+import { dailyProgress, pathXp } from '../../store/engine'
+import { pathProgress, resumeStep } from '../../store/path'
+import { NextStep, QuestMapLink } from '../../components/PathSteps'
 import { useGame } from '../../store/game'
-import { useMasar } from '../../store/masar'
 import { useI18n } from '../../i18n'
 import { MasarGate } from './MasarGate'
 
 function Home() {
   const { t, lang } = useI18n()
-  const { progress } = useMasar()
   const { state, xp, level } = useGame()
   const daily = dailyProgress(state)
   // One path = its video lessons + its quest lessons, so progress is the sum of both.
-  const rows = TRACKS.map((tr) => {
-    const quests = courseProgress(state, tr.id)
-    const videos = doneCount(progress, tr.id)
-    return { tr, done: videos + quests.done, total: tr.lessons + quests.total, xp: pathXp(state, tr.id) }
-  })
-  const resumeTrack = TRACKS.find((tr) => nextOrder(progress, tr.id, tr.lessons) !== null)
-  const resume = resumeTrack ? { tr: resumeTrack, order: nextOrder(progress, resumeTrack.id, resumeTrack.lessons) as number } : null
+  const rows = TRACKS.map((tr) => ({ tr, ...pathProgress(state, tr.id), xp: pathXp(state, tr.id) }))
+  const step = resumeStep(state)
   const done = rows.reduce((n, r) => n + r.done, 0)
   const total = rows.reduce((n, r) => n + r.total, 0)
   const pct = total ? Math.round((done / total) * 100) : 0
@@ -46,13 +40,7 @@ function Home() {
         <div className="mz-hero__ring"><Ring value={pct} size={92} stroke={10} /></div>
       </Card>
 
-      {resume && (
-        <Card accent={resume.tr.accent} className="tool">
-          <PixelIcon name={resume.tr.icon} size={44} />
-          <div><span className="eyebrow">{t('Pick up where you left off')}</span><h3>{resume.tr.name[lang]} · {t('Lesson')} {resume.order}</h3></div>
-          <Link to={`/app/masar/${resume.tr.id}/${resume.order}`} className="btn btn--primary btn--sm"><Play size={16} /> {done ? t('Continue learning') : t('Start learning')}</Link>
-        </Card>
-      )}
+      {step && <NextStep step={step} progress={pathProgress(state, step.course).pct} />}
 
       <div className="grid grid--2 mz-xp-row">
         <Card className="mz-xp">
@@ -78,7 +66,7 @@ function Home() {
         </Card>
       </div>
 
-      <h2 className="h-sm mz-h">{t('Choose your path')}</h2>
+      <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}><h2 className="h-sm mz-h">{t('Choose your path')}</h2><QuestMapLink /></div>
       <div className="grid grid--3 mz-paths">
         {rows.map(({ tr, done: d, total: tot, xp: pxp }) => (
           <Card key={tr.id} accent={tr.accent} hover className="path">

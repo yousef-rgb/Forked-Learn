@@ -14,6 +14,7 @@ import { useMasar } from '../../store/masar'
 import { useToast } from '../../store/toast'
 import { useGame } from '../../store/game'
 import { LESSON_XP, PERFECT_BONUS, masarLessonId } from '../../store/engine'
+import { PracticeCard } from '../../components/PracticeCard'
 import { useI18n } from '../../i18n'
 import { LessonsSkeleton, MasarGate } from './MasarGate'
 import { useTrackLessons } from './useTrack'
@@ -177,6 +178,8 @@ function LessonPage() {
                 toast({ kind: 'success', title: t('Lesson cleared'), body: next ? t('Next up: {title}', { title: next.title }) : t('You’ve finished this path. Revisit any lesson to review.') })
               }} />
           </section>
+
+          <PracticeCard track={track.id} order={lesson.order} />
 
           <nav className="lnav" aria-label={t('Lesson navigation')}>
             {prev ? <Button onClick={() => nav(`/app/masar/${track.id}/${prev.order}`)} icon={<ChevronLeft size={16} />}>{t('Previous')}</Button> : <span />}
