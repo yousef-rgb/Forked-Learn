@@ -105,7 +105,8 @@ export async function loadConversation(userId: string, id: string): Promise<{ me
 export async function saveMessage(userId: string, convId: string, m: StoredMsg): Promise<void> {
   const { error } = await supabase.from('chat_messages').upsert({
     id: m.id, conversation_id: convId, user_id: userId, role: m.role,
-    body: m.text ? fitProjectBody(m.text, MAX_BODY) : null, // a long project is cut back to its last complete file, never mid-file info: !!m.info, error: !!m.error, stopped: !!m.stopped,
+    body: m.text ? fitProjectBody(m.text, MAX_BODY) : null, // a long project is cut back to its last complete file, never mid-file
+    info: !!m.info, error: !!m.error, stopped: !!m.stopped,
     fail_note: m.failNote ? m.failNote.slice(0, 1000) : null, files: m.files && m.files.length ? m.files : null, gen: m.gen ?? null,
     created_at: new Date(m.at).toISOString(),
   }, { onConflict: 'id' })
@@ -140,6 +141,13 @@ export async function deleteFiles(userId: string, convId: string, ids: string[])
   await removeObjects(ids.map((x) => filePath(userId, convId, x)))
   const { error } = await supabase.from('chat_files').delete().in('id', ids)
   fail('Could not remove the file', error)
+}
+
+/** The bytes of a stored file, used to send an earlier picture back to the image model. */
+export async function downloadBlob(userId: string, convId: string, fileId: string): Promise<Blob> {
+  const { data, error } = await supabase.storage.from(BUCKET).download(filePath(userId, convId, fileId))
+  if (error || !data) throw new Error(error?.message ?? 'No file')
+  return data
 }
 
 /** A short-lived link; with `downloadName` the browser saves the file under that name. */

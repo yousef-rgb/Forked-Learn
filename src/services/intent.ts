@@ -33,3 +33,36 @@ export function detectIntent(text: string, ctx: { hasRefs: boolean; hasRecentIma
   if ((ctx.hasRefs || ctx.hasRecentImage) && EDIT_VERB.test(t) && t.length <= 400) return 'edit'
   return 'chat'
 }
+
+const AR_NOUN = '(?:ال)?(?:صورة|صوره|رسمة|رسمه|تصميم|لوجو|شعار|بوستر|خلفية)'
+const AR_AGAIN = '(?:تاني(?:ة|ه)?|تانى|(?:مرة|مره) (?:تانية|تانيه|تاني|أخرى|اخرى)|من جديد)'
+const REPEAT: RegExp[] = [
+  // أعد إنشاء الصورة / عيد توليدها / كرر الصورة
+  new RegExp(`(?<=^|\\s)[وتن]?(?:أعد|اعد|أعيد|اعيد|عيد|كرر|كرّر)(?:لي|ليا)?\\s+(?:(?:إنشاء|انشاء|توليد|رسم|تصميم|عمل)(?:ها)?(?:\\s+${AR_NOUN})?|${AR_NOUN}|(?:عملها|رسمها|توليدها))`),
+  new RegExp(`(?<=^|\\s)[وتن]?(?:أعد|اعد|عيد)(?:ها|هالي|يها)(?=\\s|$)`),
+  // اعملها تاني / ولد الصورة دي مرة تانية
+  new RegExp(`(?:اعمل|إعمل|أعمل|اعملي|ولد|ارسم|صمم|انشئ|أنشئ)(?:(?:ها|هالي|يها)|(?:لي)?\\s+(?=ال)${AR_NOUN}(?:\\s+دي)?)\\s+${AR_AGAIN}`),
+  /\b(?:regenerate|re-?create|redo|remake|re-?draw)\b(?:\s+(?:it|(?:(?:the|that|this|my)\s+)?(?:last\s+|previous\s+)?(?:image|picture|photo|logo|poster|design)))?/i,
+  /\b(?:generate|create|make|draw|do)\s+(?:it|that|(?:the|that|this|my)\s+(?:image|picture|photo|logo|poster|design))\s+again\b/i,
+]
+const FILLER = /(?<=^|\s)(?:من فضلك|لو سمحت|ممكن|بقى|كده|كدا|دي|ديه|تاني|تانى|تانية|مرة|مره|أخرى|اخرى|من جديد|اللي|التي|عملتها|عملتهالي|عملناها|قبل|السابقة|اللي فاتت|please|again|can you|the one|i made|you made|before|earlier)(?=\s|$)/gi
+
+/**
+ * "Make that picture again". `change` is what else the user asked for ('' = repeat as it was).
+ * `namesImage` is false for a bare "regenerate", which only counts right after an image.
+ */
+export function parseRepeat(text: string): { change: string; namesImage: boolean } | null {
+  const t = text.trim().replace(/[.!?؟،,]+/g, ' ').replace(/\s+/g, ' ').trim()
+  if (!t || t.length > 300 || (CODE_CTX.test(t) && !IMG_NOUN.test(t))) return null
+  for (const re of REPEAT) {
+    const m = re.exec(t)
+    if (!m) continue
+    const change = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim().replace(FILLER, ' ').replace(/\s+/g, ' ').trim()
+    return { change: change === 'و' ? '' : change, namesImage: IMG_NOUN.test(m[0]) || /(?:ها|it|that)$/i.test(m[0]) }
+  }
+  return null
+}
+
+/** "…the photo I sent" with nothing attached: the user means an earlier upload. */
+export const mentionsUpload = (text: string): boolean =>
+  /(?:الصورة|الصوره|صورتي)\s*(?:اللي|التي)?\s*(?:بعت|رفعت|أرسلت|ارسلت)|\b(?:image|picture|photo)\s+(?:that\s+)?i\s+(?:sent|uploaded|attached)\b/i.test(text)

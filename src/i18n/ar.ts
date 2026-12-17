@@ -1077,6 +1077,7 @@ export const AR: Record<string, string> = {
  "Sign in again to keep your images. You can still download it now.": "سجّل الدخول مرة أخرى للاحتفاظ بصورك. ما زال بإمكانك تحميلها الآن.",
  "You can still download it now.": "ما زال بإمكانك تحميلها الآن.",
  "This image is no longer available.": "هذه الصورة لم تعد متاحة.",
+ "The original image is no longer available. Please attach it again.": "الصورة الأصلية لم تعد متاحة. أرفقها مرة أخرى.",
  "Captured": "البيانات الملتقطة",
  "Cell": "الخلية",
  "Collapse project": "طيّ المشروع",

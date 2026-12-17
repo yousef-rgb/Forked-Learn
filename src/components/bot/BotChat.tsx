@@ -123,7 +123,7 @@ export function BotChat({ height = '100%' }: { height?: number | string }) {
   const [reading, setReading] = useState(0)
   const [mode, setMode] = useState<Mode>('auto')
   const [showSettings, setShowSettings] = useState(false)
-  const [shape, setShape] = useState<Shape>('square')
+  const [shape, setShape] = useState<Shape | 'auto'>('auto')
   const [custom, setCustom] = useState({ w: 1024, h: 1024 })
   const [enhance, setEnhance] = useState(false)
   const [quality, setQuality] = useState<Quality>('balanced')
@@ -141,7 +141,7 @@ export function BotChat({ height = '100%' }: { height?: number | string }) {
   const dragDepth = useRef(0)
   useEffect(() => { pickedRef.current = picked }, [picked])
 
-  const dims = shape === 'custom' ? custom : PRESETS[shape]
+  const dims = shape === 'custom' ? custom : PRESETS[shape === 'auto' ? 'square' : shape]
   const dimsW = dims.w, dimsH = dims.h
   const dimError = shape === 'custom' ? validateDimensions(custom.w, custom.h) : null
   const target = bot.editTarget ? bot.msgs.find((m) => m.id === bot.editTarget) : undefined
@@ -185,7 +185,7 @@ export function BotChat({ height = '100%' }: { height?: number | string }) {
 
   const submit = async () => {
     if ((bot.chatBusy && !bot.building) || reading > 0) return // while a project builds, a new message is allowed: it stops the build
-    const opts: SendOpts = { mode, width: dimsW, height: dimsH, enhance, quality }
+    const opts: SendOpts = { mode, width: dimsW, height: dimsH, enhance, quality, autoSize: shape === 'auto' }
     const ok = await bot.send(text, picked, opts)
     if (ok) {
       pickedRef.current.forEach((p) => p.previewUrl && URL.revokeObjectURL(p.previewUrl))
@@ -312,7 +312,7 @@ export function BotChat({ height = '100%' }: { height?: number | string }) {
           <div className="bot__settings">
             <div className="field"><label>{t('Size')}</label>
               <div className="seg" role="radiogroup" aria-label={t('Image shape')}>
-                {(['square', 'portrait', 'landscape', 'custom'] as Shape[]).map((s) => <button key={s} type="button" role="radio" aria-checked={shape === s} className={shape === s ? 'is-on' : ''} onClick={() => setShape(s)}>{s === 'custom' ? t('Custom') : t(PRESETS[s].label)}</button>)}
+                {(['auto', 'square', 'portrait', 'landscape', 'custom'] as const).map((s) => <button key={s} type="button" role="radio" aria-checked={shape === s} className={shape === s ? 'is-on' : ''} onClick={() => setShape(s)}>{s === 'custom' ? t('Custom') : s === 'auto' ? t('Auto') : t(PRESETS[s].label)}</button>)}
               </div>
             </div>
             {shape === 'custom' ? (
