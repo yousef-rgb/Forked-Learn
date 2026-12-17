@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { BotError, MAX_CHAT_FILES, chatLimiter, clearChat, enhanceImagePrompt, streamChat, type FileRef } from '../services/botApi'
+import { BotError, MAX_CHAT_FILES, chatLimiter, askOnce, clearChat, enhanceImagePrompt, streamChat, type FileRef } from '../services/botApi'
 import { buildMessage, planUploads, type PreparedFile } from '../services/fileReader'
-import { LIMITS, fileToDataUrl, generateImage, urlToDataUrl, validateDimensions, validateImageFile, type Quality } from '../services/imageGen'
+import { LIMITS, fileToDataUrl, generateImage, snapDimension, urlToDataUrl, validateDimensions, validateImageFile, type Quality } from '../services/imageGen'
 import { isImageConfigured } from '../lib/env'
-import { detectIntent, type Intent } from '../services/intent'
+import { detectIntent, mentionsUpload, parseRepeat, type Intent } from '../services/intent'
+import { RECREATE, directPrompt, withKeepClause } from '../services/promptDirector'
+import { newOverlay, readOverlay, splitArabicText, styleDirective, type Overlay, type StyleId } from '../services/studio'
+import { finalBlob } from '../services/composeImage'
 import { FRIENDLY, friendlyError, isLeakedProviderDump } from '../services/friendly'
 import {
-  deleteConversation, deleteFiles, deleteMessages, ensureConversation, filePath, importLocalHistory, listConversations, loadConversation, newId, saveFile, saveMessage, signedUrl, touchConversation,
+  deleteConversation, deleteFiles, deleteMessages, downloadBlob, ensureConversation, filePath, importLocalHistory, listConversations, loadConversation, newId, saveFile, saveMessage, shareLink, signedUrl, touchConversation,
   type ChatFile, type Conv, type StoredMsg,
 } from '../services/chatStore'
 import { extractFences, guessFileName, lineCount } from '../utils/codeFiles'
@@ -22,8 +25,15 @@ export interface Gen {
   prompt: string; enhanced?: string
   width: number; height: number; quality: Quality
   url?: string; temporary?: boolean; mime?: string; error?: string
-  /** In-memory reference images (data URLs) so Regenerate can repeat an edit. Never persisted. */
+  /** Reference images (data URLs), kept in memory only. After a reload they are read again from `sources`. */
   refs: string[]
+  /** Storage ids of the reference images, saved with the message so an edit can be repeated any time. */
+  sources?: string[]
+  /** Words the site draws over the picture (Arabic comes out right that way). */
+  overlay?: Overlay
+  style?: StyleId
+  /** The engineered prompt actually sent to the model. Saved, never shown. */
+  final?: string; finalEnhance?: 'off' | 'auto' | 'on'
   /** The image is kept in Supabase Storage under this file id (so it survives reloads and other devices). */
   fileId?: string
   /** Copying the image into storage failed. */
@@ -49,10 +59,39 @@ export interface Msg {
   /** A project build is paused between two rounds: what is on screen is a clean, closed project and may be saved (never persisted itself). */
   checkpoint?: boolean
 }
-export interface SendOpts { mode: Mode; width: number; height: number; enhance: boolean; quality: Quality }
+export interface SendOpts { mode: Mode; width: number; height: number; enhance: boolean; quality: Quality; /** take the aspect ratio of the reference image */ autoSize?: boolean; style?: StyleId }
 export interface Pending { original: string; enhanced: string; intent: 'generate' | 'edit'; files: File[]; opts: SendOpts }
 
 const uid = newId
+/** About one megapixel in the shape of the reference, so an edited photo is never squeezed into a square. */
+async function sizeLike(ref: string): Promise<{ width: number; height: number } | null> {
+  try {
+    const bmp = await createImageBitmap(await (await fetch(ref)).blob())
+    const ratio = Math.min(2, Math.max(0.5, bmp.width / bmp.height))
+    bmp.close()
+    return { width: snapDimension(Math.sqrt(1_048_576 * ratio)), height: snapDimension(Math.sqrt(1_048_576 / ratio)) }
+  } catch { return null }
+}
+
+/** Messages saved before `sources` existed: an edit used the photos sent with it, else the picture before it. */
+function inferSources(list: Msg[]): Msg[] {
+  let uploads: string[] = [], lastImage: string | undefined
+  return list.map((m) => {
+    if (m.role === 'user') { uploads = m.attachments?.map((a) => a.id) ?? []; return m }
+    const g = m.gen
+    if (!g) return m
+    const sources = g.sources ?? (g.kind === 'edit' ? (uploads.length ? uploads : lastImage ? [lastImage] : undefined) : undefined)
+    if (g.fileId) lastImage = g.fileId
+    return { ...m, gen: { ...g, sources } }
+  })
+}
+
+/** What to run when a picture is made again: the same prompt with the same source images, or the picture itself as the source. */
+function repeatOf(g: Gen): Gen {
+  const base: Gen = { ...g, status: 'loading', url: undefined, fileId: undefined, temporary: undefined, error: undefined, saveFailed: undefined }
+  if (g.sources?.length || g.refs.length || !g.fileId) return base
+  return { ...base, kind: 'edit', sources: [g.fileId], refs: [], final: `${RECREATE}\n\n${g.final ?? g.enhanced ?? g.prompt}`, finalEnhance: 'auto' }
+}
 
 const titleOf = (text: string, files: { name: string }[]) => text.trim().replace(/\s+/g, ' ').slice(0, 60) || files[0]?.name.slice(0, 60) || 'New chat'
 const mimeExt = (mime: string) => (mime === 'image/jpeg' ? 'jpg' : mime === 'image/webp' ? 'webp' : mime === 'image/gif' ? 'gif' : 'png')
@@ -75,7 +114,7 @@ function toStored(m: Msg): StoredMsg {
   return {
     id: m.id, role: m.role, at: m.at, text: m.text, info: m.info, error: m.error, stopped: m.stopped, failNote: m.failNote,
     files: m.files ?? null,
-    gen: g ? { status: 'done', kind: g.kind, prompt: g.prompt, enhanced: g.enhanced, width: g.width, height: g.height, quality: g.quality, mime: g.mime, fileId: g.fileId, url: !g.temporary && g.url ? g.url : undefined } : null,
+    gen: g ? { status: 'done', overlay: g.overlay, style: g.style, sources: g.sources, final: g.final, finalEnhance: g.finalEnhance, kind: g.kind, prompt: g.prompt, enhanced: g.enhanced, width: g.width, height: g.height, quality: g.quality, mime: g.mime, fileId: g.fileId, url: !g.temporary && g.url ? g.url : undefined } : null,
   }
 }
 
@@ -92,6 +131,10 @@ function fromStored(s: StoredMsg, files: Map<string, ChatFile>): Msg {
       kind: g.kind === 'edit' ? 'edit' : 'generate', prompt: typeof g.prompt === 'string' ? g.prompt : '', enhanced: typeof g.enhanced === 'string' ? g.enhanced : undefined,
       width: num(g.width, 1024), height: num(g.height, 1024), quality: g.quality === 'fast' || g.quality === 'max' ? g.quality : 'balanced',
       mime: typeof g.mime === 'string' ? g.mime : undefined, fileId, refs: [],
+      overlay: readOverlay(g.overlay), style: styleDirective(g.style as string) ? (g.style as StyleId) : undefined,
+      sources: Array.isArray(g.sources) ? g.sources.filter((x): x is string => typeof x === 'string') : undefined,
+      final: typeof g.final === 'string' ? g.final : undefined,
+      finalEnhance: g.finalEnhance === 'off' || g.finalEnhance === 'on' || g.finalEnhance === 'auto' ? g.finalEnhance : undefined,
     }
     const gen: Gen = url ? { ...base, status: 'done', url, temporary: false } : { ...base, status: 'error', error: 'This image is no longer available.' }
     return { id: s.id, role: 'ai', at: s.at, gen }
@@ -161,7 +204,7 @@ export function useBot(userId: string | null, email: string, notify: (title: str
   const genCtrls = useRef(new Map<string, AbortController>())
   const chatCtrl = useRef<AbortController | null>(null)
   const lastSend = useRef(0)
-  const pendingTarget = useRef<string | undefined>(undefined)
+  const pendingJob = useRef<{ gen: Gen; files: File[]; target?: Msg; autoSize?: boolean } | null>(null)
   const lastPayload = useRef<{ display: string; send: string; imgs: File[]; refs: FileRef[] | Promise<FileRef[]> } | null>(null)
   /** Lets Stop work while the network part is finished but the answer is still being revealed. */
   const stage = useRef<{ netDone: boolean; stop: () => void } | null>(null)
@@ -257,20 +300,20 @@ export function useBot(userId: string | null, email: string, notify: (title: str
 
   /* ───────────── history: list, open, new, delete ───────────── */
   const openToken = useRef(0)
-  const load = useCallback(async (id: string): Promise<boolean> => {
+  const load = useCallback(async (id: string): Promise<Msg[] | false> => {
     if (!userId) return false
     const token = ++openToken.current
     const data = await loadConversation(userId, id)
     if (token !== openToken.current) return false
     const byId = new Map(data.files.map((f) => [f.id, f]))
-    const list = data.messages.map((m) => fromStored(m, byId))
+    const list = inferSources(data.messages.map((m) => fromStored(m, byId)))
     releaseBlobs(msgsRef.current)
     saved.current = new Map(list.map((m) => [m.id, sigOf(m)]))
     codeSaved.current = new Set(data.files.filter((f) => f.origin === 'generated' && f.kind === 'code' && f.messageId).map((f) => f.messageId as string))
     convReady.current.add(id)
     activeRef.current = id
     setActiveId(id); setMsgs(list); setFiles(data.files); setPending(null); setEditTarget(null); setBuilds({})
-    return true
+    return list
   }, [userId])
 
   useEffect(() => {
@@ -367,7 +410,7 @@ export function useBot(userId: string | null, email: string, notify: (title: str
   }, [])
 
   /** Copies a finished image into storage so it is still there after a reload, on another device, or when the link expires. */
-  const keepImage = useCallback(async (id: string, convId: string, url: string, mime: string | undefined, temporary: boolean) => {
+  const keepImage = useCallback(async (id: string, convId: string, url: string, mime: string | undefined, temporary: boolean, replaces?: string) => {
     if (!userId) { if (temporary) notify('Could not save this image to your history', 'Sign in again to keep your images. You can still download it now.'); return }
     try {
       const blob = await (await fetch(url)).blob()
@@ -376,43 +419,83 @@ export function useBot(userId: string | null, email: string, notify: (title: str
       await storeFile(convId, rec, blob)
       patchGen(id, { fileId: rec.id })
       if (activeRef.current === convId) setFiles((l) => [...l, { ...rec, conversationId: convId, url }])
+      // The replaced picture is removed only now, and never while some image was made from it.
+      if (replaces && !msgsRef.current.some((m) => m.gen?.sources?.includes(replaces))) {
+        setFiles((l) => l.filter((f) => f.id !== replaces))
+        void enqueue(() => deleteFiles(userId, convId, [replaces])).catch(() => undefined)
+      }
     } catch (e) {
       console.warn('[Forked] could not store the generated image:', e)
       patchGen(id, { saveFailed: true })
       if (temporary) notify('Could not save this image to your history', 'You can still download it now.')
     }
-  }, [notify, patchGen, storeFile, userId])
+  }, [enqueue, notify, patchGen, storeFile, userId])
 
-  const runGen = useCallback(async (id: string, g: Gen, convId: string) => {
+  /** Reads stored pictures back as data URLs. Throws if any is missing: an edit is never run without its image. */
+  const loadSources = useCallback(async (convId: string, ids: string[]) => {
+    if (!userId) throw new BotError('invalid', 'The original image is no longer available. Please attach it again.')
+    try {
+      return await Promise.all(ids.map(async (fileId) => fileToDataUrl(await downloadBlob(userId, convId, fileId))))
+    } catch { throw new BotError('invalid', 'The original image is no longer available. Please attach it again.') }
+  }, [userId])
+
+  /** `previous` is the picture being regenerated: it comes back if the new attempt fails. */
+  const runGen = useCallback(async (id: string, g: Gen, convId: string, previous?: Gen) => {
     const ctrl = genCtrls.current.get(id) ?? new AbortController(); genCtrls.current.set(id, ctrl)
     try {
-      const r = await generateImage({ prompt: g.enhanced ?? g.prompt, width: g.width, height: g.height, references: g.refs, sessionId: convId, signal: ctrl.signal, quality: g.quality })
+      const { width, height } = g
+      let { refs, final, finalEnhance } = g
+      if (!refs.length && g.sources?.length) refs = await loadSources(convId, g.sources)
+      if (!refs.length && g.kind === 'edit') throw new BotError('invalid', 'The original image is no longer available. Please attach it again.')
+      if (!final) {
+        // The director is shown the pictures themselves, so it can say what must stay as it is.
+        const seen = await Promise.all(refs.map(async (r, i) => { const b = await (await fetch(r)).blob(); return new File([b], `reference-${i}.${mimeExt(b.type)}`, { type: b.type }) })).catch(() => [] as File[])
+        const request = splitArabicText(g.enhanced ?? g.prompt)
+        const directed = await directPrompt(
+          { text: request.overlay ? request.prompt : g.enhanced ?? g.prompt, hasRefs: refs.length > 0, canSee: seen.length > 0, style: styleDirective(g.style) },
+          (q, withImages) => askOnce(q, ctrl.signal, withImages ? 35_000 : 20_000, withImages ? seen : []),
+        )
+        final = directed.prompt; finalEnhance = directed.enhance
+      }
+      if (ctrl.signal.aborted) throw new BotError('aborted', 'Cancelled.')
+      patchGen(id, { refs, final, finalEnhance })
+      const r = await generateImage({ prompt: final, enhance: finalEnhance ?? 'auto', width, height, references: refs, sessionId: convId, signal: ctrl.signal, quality: g.quality })
       patchGen(id, { status: 'done', url: r.url, temporary: r.temporary, mime: r.mime, error: undefined, fileId: undefined, saveFailed: undefined })
-      void keepImage(id, convId, r.url, r.mime, r.temporary)
+      void keepImage(id, convId, r.url, r.mime, r.temporary, previous?.fileId)
     } catch (e) {
       const err = e instanceof BotError ? e : new BotError('server', FRIENDLY.image)
-      patchGen(id, err.code === 'aborted' ? { status: 'cancelled' } : { status: 'error', error: err.message })
+      if (previous?.url) {
+        patchGen(id, previous)
+        if (err.code !== 'aborted') notify('Could not create the image', err.message)
+      } else patchGen(id, err.code === 'aborted' ? { status: 'cancelled' } : { status: 'error', error: err.message })
     } finally { genCtrls.current.delete(id) }
-  }, [keepImage, patchGen])
+  }, [keepImage, loadSources, notify, patchGen])
 
-  const startGen = useCallback(async (kind: Gen['kind'], prompt: string, enhanced: string | undefined, opts: SendOpts, filesIn: File[], targetUrl?: string) => {
+  /** Adds the card, collects the reference images (the edited picture first), then generates. */
+  const startGen = useCallback(async (job: { gen: Gen; files?: File[]; target?: Msg; autoSize?: boolean }) => {
     const id = uid()
     const convId = activeRef.current
-    const g: Gen = { status: 'loading', kind, prompt, enhanced, width: opts.width, height: opts.height, quality: opts.quality, refs: [] }
+    const words = splitArabicText(job.gen.enhanced ?? job.gen.prompt).overlay
+    // New words win; otherwise an edit keeps the words of the picture it starts from.
+    const g: Gen = { ...job.gen, overlay: words ? newOverlay(words) : job.gen.overlay ?? job.target?.gen?.overlay }
     const ctrl = new AbortController(); genCtrls.current.set(id, ctrl)
     push({ id, role: 'ai', at: Date.now(), gen: g })
     try {
-      const refs: string[] = []
-      if (targetUrl) refs.push(await urlToDataUrl(targetUrl))
-      for (const f of filesIn) refs.push(await fileToDataUrl(f))
+      let refs: string[] = []
+      const target = job.target?.gen
+      if (target) refs.push(target.fileId ? (await loadSources(convId, [target.fileId]).catch(async () => [await urlToDataUrl(target.url as string)]))[0] : await urlToDataUrl(target.url as string))
+      for (const f of job.files ?? []) refs.push(await fileToDataUrl(f))
+      if (!refs.length && g.sources?.length) refs = await loadSources(convId, g.sources)
+      const size = job.autoSize && refs.length ? await sizeLike(refs[0]) : null
       if (ctrl.signal.aborted) { patchGen(id, { status: 'cancelled' }); genCtrls.current.delete(id); return }
-      g.refs = refs; patchGen(id, { refs })
-      await runGen(id, g, convId)
+      const ready: Gen = { ...g, ...size, refs }
+      patchGen(id, { ...size, refs })
+      await runGen(id, ready, convId)
     } catch (e) {
       genCtrls.current.delete(id)
       patchGen(id, { status: 'error', error: e instanceof BotError ? friendlyError(e.message, FRIENDLY.image) : 'We couldn’t prepare the image. Please try again.' })
     }
-  }, [patchGen, push, runGen])
+  }, [loadSources, patchGen, push, runGen])
 
   /** Smooth, adaptive reveal: bursts of tokens are released a few characters per frame, so the answer "types" live. */
   const drain = useRef<ReturnType<typeof createDrain> | null>(null)
@@ -543,8 +626,24 @@ export function useBot(userId: string | null, email: string, notify: (title: str
     let target = editTarget ? msgsRef.current.find((m) => m.id === editTarget && m.gen?.url) : undefined
     const lastImage = [...msgsRef.current.slice(-6)].reverse().find((m) => m.gen?.status === 'done' && m.gen.url)
     if (opts.mode === 'image' && codeFiles.length) { notify('Code files are not used for images', 'Switch to Chat or Auto mode to ask about code files and documents.'); return false }
+    // "أعد إنشاء الصورة" / "regenerate it": works on the last picture of this chat, even after closing the site.
+    let again: Msg | undefined
+    let change = ''
+    const ask = !target && opts.mode !== 'chat' && prepared.length === 0 && isImageConfigured ? parseRepeat(text) : null
+    if (ask) {
+      const lastAi = [...msgsRef.current].reverse().find((m) => m.role === 'ai')
+      const found = [...msgsRef.current].reverse().find((m) => m.gen?.status === 'done' && m.gen.url)
+      if (found && (ask.namesImage || lastAi === found)) {
+        if (ask.change) { target = found; change = ask.change } else again = found
+      }
+    }
+    // "the photo I sent": use the earlier upload itself.
+    const earlier = !target && !again && opts.mode !== 'chat' && prepared.length === 0 && mentionsUpload(text)
+      ? [...msgsRef.current].reverse().find((m) => m.role === 'user' && m.attachments?.length)?.attachments?.map((a) => a.id).slice(0, LIMITS.maxRefs)
+      : undefined
     let intent: Intent
-    if (opts.mode === 'chat') intent = 'chat'
+    if (again || change || earlier) intent = 'edit'
+    else if (opts.mode === 'chat') intent = 'chat'
     else if (opts.mode === 'image') intent = imgFiles.length || target ? 'edit' : 'generate'
     else if (codeFiles.length) intent = 'chat'
     else intent = target ? 'edit' : detectIntent(text, { hasRefs: imgFiles.length > 0, hasRecentImage: !!lastImage })
@@ -618,29 +717,54 @@ export function useBot(userId: string | null, email: string, notify: (title: str
 
     const sendText = buildMessage(text, prepared)
     if (intent === 'chat') { void runChat(text, sendText, [...imgFiles, ...frameFiles, ...docFiles], refs); return true }
-    if (intent === 'both') { void runChat(text, sendText, [...imgFiles, ...frameFiles, ...docFiles], refs); void startGen('edit', text, undefined, opts, imgFiles); return true }
+    if (intent === 'both') { void runChat(text, sendText, [...imgFiles, ...frameFiles, ...docFiles], refs); void startGen({ gen: { status: 'loading', kind: 'edit', prompt: text, width: opts.width, height: opts.height, quality: opts.quality, refs: [], sources: userId ? chips.filter((c) => c.kind === 'image').map((c) => c.id) : undefined }, files: imgFiles, autoSize: opts.autoSize }); return true }
 
-    const kind: Gen['kind'] = target || imgFiles.length ? 'edit' : 'generate'
+    if (again?.gen) { void startGen({ gen: repeatOf(again.gen) }); return true }
+
+    const kind: Gen['kind'] = target || imgFiles.length || earlier ? 'edit' : 'generate'
+    const prompt = change || text
+    // "اكتب عليها «…»" on a picture that exists: nothing to generate, the site just writes it.
+    const writing = splitArabicText(prompt)
+    const base = target ?? (writing.overlay && !writing.rest && !imgFiles.length ? lastImage : undefined)
+    if (writing.overlay && !writing.rest && base?.gen) {
+      patchGen(base.id, { overlay: { ...(base.gen.overlay ?? newOverlay()), text: writing.overlay } })
+      notify('Text added to the image', 'Press “Write on image” to change its place, size or color.')
+      setEditTarget(null)
+      return true
+    }
+    const uploadIds = chips.filter((c) => c.kind === 'image').map((c) => c.id)
+    const sources = [...(target?.gen?.fileId ? [target.gen.fileId] : []), ...(userId ? uploadIds : []), ...(earlier ?? [])]
+    const job = {
+      gen: { status: 'loading' as const, kind, prompt, style: opts.style, width: opts.width, height: opts.height, quality: opts.quality, refs: [], sources: sources.length ? sources : undefined },
+      files: imgFiles, target, autoSize: opts.autoSize,
+    }
     if (opts.enhance) {
       setEnhancing(true)
       try {
-        const enhanced = await enhanceImagePrompt(text)
-        setPending({ original: text, enhanced, intent: kind, files: imgFiles, opts })
-        pendingTarget.current = target?.gen?.url
+        const enhanced = await enhanceImagePrompt(prompt)
+        setPending({ original: prompt, enhanced, intent: kind === 'edit' ? 'edit' : 'generate', files: imgFiles, opts })
+        pendingJob.current = job
       } catch {
         notify('Could not enhance the prompt', 'Using your original prompt instead.')
-        void startGen(kind, text, undefined, opts, imgFiles, target?.gen?.url)
+        void startGen(job)
       } finally { setEnhancing(false) }
       return true
     }
-    void startGen(kind, text, undefined, opts, imgFiles, target?.gen?.url)
+    void startGen(job)
     return true
-  }, [building, chatBusy, editTarget, enhancing, generating, loading, notify, opening, pending, push, runChat, startGen, stopLoop, storeFile, userId, warnSave])
+  }, [building, chatBusy, editTarget, enhancing, generating, loading, notify, opening, patchGen, pending, push, runChat, startGen, stopLoop, storeFile, userId, warnSave])
 
   const confirmPending = useCallback((chosen: 'original' | 'enhanced', editedEnhanced: string) => {
     if (!pending) return
     const enhanced = chosen === 'enhanced' && editedEnhanced.trim() ? editedEnhanced.trim() : undefined
-    void startGen(pending.intent, pending.original, enhanced, pending.opts, pending.files, pendingTarget.current)
+    const job = pendingJob.current
+    // A reviewed prompt the user chose is sent as written (plus the "keep the rest" rule for edits).
+    if (job && enhanced) {
+      const words = splitArabicText(enhanced)
+      const style = styleDirective(job.gen.style)
+      const written = `${words.prompt}${style ? `\nStyle: ${style}.` : ''}`
+      void startGen({ ...job, gen: { ...job.gen, enhanced, final: job.gen.kind === 'edit' ? withKeepClause(written) : written, finalEnhance: 'auto' } })
+    } else if (job) void startGen(job)
     setPending(null)
   }, [pending, startGen])
   const cancelPending = useCallback(() => setPending(null), [])
@@ -665,15 +789,9 @@ export function useBot(userId: string | null, email: string, notify: (title: str
   }, [chatBusy, enhancing, generating, loading, opening, pending, startLoop])
   const regenerate = useCallback((id: string) => {
     const m = msgsRef.current.find((x) => x.id === id); if (!m?.gen || m.gen.status === 'loading' || generating) return
-    if (m.gen.url?.startsWith('blob:')) URL.revokeObjectURL(m.gen.url)
-    const convId = activeRef.current
-    const old = m.gen.fileId
-    if (old && userId) { // the previous picture is replaced, not kept as an orphan
-      setFiles((l) => l.filter((f) => f.id !== old))
-      void enqueue(() => deleteFiles(userId, convId, [old])).catch(() => undefined)
-    }
-    patchGen(id, { status: 'loading', error: undefined, url: undefined, fileId: undefined, saveFailed: undefined }); void runGen(id, { ...m.gen, status: 'loading' }, convId)
-  }, [enqueue, generating, patchGen, runGen, userId])
+    const next = repeatOf(m.gen)
+    patchGen(id, next); void runGen(id, next, activeRef.current, m.gen)
+  }, [generating, patchGen, runGen])
   const removeMessage = useCallback((id: string) => {
     const m = msgsRef.current.find((x) => x.id === id)
     if (m?.gen?.url?.startsWith('blob:')) URL.revokeObjectURL(m.gen.url)
@@ -700,9 +818,47 @@ export function useBot(userId: string | null, email: string, notify: (title: str
     await removeConversation(activeRef.current, true)
   }, [removeConversation])
 
+  /** Makes a gallery picture again, as a new card in its own conversation (the old one stays). */
+  const recreate = useCallback(async (convId: string, msgId: string) => {
+    if (busyBesidesLoop || opening) { busyNote(); return false }
+    if (!isImageConfigured) { notify('Could not create the image', FRIENDLY.imageUnavailable); return false }
+    let list = msgsRef.current
+    if (convId !== activeRef.current) {
+      await stopLoop()
+      setOpening(true)
+      try { const loaded = await load(convId); if (!loaded) return false; list = loaded }
+      catch (e) { console.warn('[Forked] open conversation failed:', e); notify('Could not open this conversation', 'Please try again.'); return false }
+      finally { setOpening(false) }
+    }
+    const found = list.find((m) => m.id === msgId)
+    if (!found?.gen) return false
+    void startGen({ gen: repeatOf(found.gen) })
+    return true
+  }, [busyBesidesLoop, busyNote, load, notify, opening, startGen, stopLoop])
+
+  const setOverlay = useCallback((id: string, overlay: Overlay | undefined) => patchGen(id, { overlay }), [patchGen])
+
+  /** The picture an edit started from, for "before and after". */
+  const sourceUrl = useCallback(async (g: Gen): Promise<string | null> => {
+    if (g.refs[0]) return g.refs[0]
+    if (!userId || !g.sources?.[0]) return null
+    try { return await signedUrl(userId, activeRef.current, g.sources[0]) } catch { return null }
+  }, [userId])
+
+  /** A seven-day link to the picture as it looks, words included. */
+  const linkFor = useCallback(async (convId: string, msgId: string, g: { fileId?: string; overlay?: Overlay }, url: string): Promise<string> => {
+    if (!userId || !g.fileId) throw new Error('Not saved yet')
+    if (!g.overlay?.text.trim()) return shareLink(userId, convId, g.fileId)
+    // The words are only in the browser, so a flat copy is stored for the link. It goes away with its message.
+    const blob = await finalBlob(url, g.overlay)
+    const rec = { id: uid(), messageId: msgId, origin: 'generated' as const, kind: 'image' as const, name: `shared-${Date.now()}.png`, mime: blob.type, size: blob.size, createdAt: Date.now() }
+    await storeFile(convId, rec, blob)
+    return shareLink(userId, convId, rec.id)
+  }, [storeFile, userId])
+
   return {
     msgs, chatBusy, enhancing, generating, pending, editTarget, setEditTarget, send, confirmPending, cancelPending, cancel, cancelChat, retryLast, regenerate, removeMessage, clear,
-    builds, building, resumeBuild,
+    builds, building, resumeBuild, recreate, setOverlay, sourceUrl, linkFor,
     convs, activeId, files, loading, opening, busy, openConversation, newChat, removeConversation, downloadFile,
   }
 }

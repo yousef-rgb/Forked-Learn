@@ -1077,6 +1077,7 @@ export const AR: Record<string, string> = {
  "Sign in again to keep your images. You can still download it now.": "سجّل الدخول مرة أخرى للاحتفاظ بصورك. ما زال بإمكانك تحميلها الآن.",
  "You can still download it now.": "ما زال بإمكانك تحميلها الآن.",
  "This image is no longer available.": "هذه الصورة لم تعد متاحة.",
+ "The original image is no longer available. Please attach it again.": "الصورة الأصلية لم تعد متاحة. أرفقها مرة أخرى.",
  "Captured": "البيانات الملتقطة",
  "Cell": "الخلية",
  "Collapse project": "طيّ المشروع",
@@ -1712,6 +1713,41 @@ const PATHS_AR: Record<string, string> = {
   "Levels unlock after": "المستويات بتتفتح بعد",
 }
 for (const k of Object.keys(PATHS_AR)) if (!(k in AR)) AR[k] = PATHS_AR[k]
+
+const STUDIO_AR: Record<string, string> = {
+  "Realistic": "واقعي", "Anime": "أنمي", "Logo": "لوجو", "Poster": "بوستر",
+  "Image style": "ستايل الصورة",
+  "Restyle it as: {style}": "غيّر الستايل إلى: {style}",
+  "My images": "صوري",
+  "Loading…": "جارٍ التحميل…",
+  "No images yet. Ask Forked AI to create one.": "لسه مفيش صور. اطلب من Forked AI يعملك واحدة.",
+  "Could not load your images": "مقدرناش نحمّل صورك",
+  "Show more": "عرض المزيد",
+  "Open conversation": "افتح المحادثة",
+  "Share": "مشاركة",
+  "Copy link": "نسخ الرابط",
+  "Link copied": "اتنسخ الرابط",
+  "Anyone with this link can see the picture for 7 days.": "أي حد معاه الرابط يقدر يشوف الصورة لمدة 7 أيام.",
+  "Could not create the link": "مقدرناش نعمل الرابط",
+  "Write on image": "اكتب على الصورة",
+  "Preview": "معاينة",
+  "Text": "النص",
+  "Position": "المكان",
+  "Text size": "حجم الخط",
+  "Color": "اللون",
+  "Font": "الخط",
+  "Title font": "خط العناوين",
+  "Body font": "خط النصوص",
+  "Band behind the text": "شريط ورا النص",
+  "Save": "حفظ",
+  "Remove text": "شيل النص",
+  "Before and after": "قبل وبعد",
+  "Before": "قبل",
+  "After": "بعد",
+  "Text added to the image": "النص اتكتب على الصورة",
+  "Press “Write on image” to change its place, size or color.": "دوس «اكتب على الصورة» لو عاوز تغيّر مكانه أو حجمه أو لونه.",
+}
+for (const k of Object.keys(STUDIO_AR)) if (!(k in AR)) AR[k] = STUDIO_AR[k]
 
 type Tr = (s: string) => string
 

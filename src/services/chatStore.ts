@@ -105,7 +105,8 @@ export async function loadConversation(userId: string, id: string): Promise<{ me
 export async function saveMessage(userId: string, convId: string, m: StoredMsg): Promise<void> {
   const { error } = await supabase.from('chat_messages').upsert({
     id: m.id, conversation_id: convId, user_id: userId, role: m.role,
-    body: m.text ? fitProjectBody(m.text, MAX_BODY) : null, // a long project is cut back to its last complete file, never mid-file info: !!m.info, error: !!m.error, stopped: !!m.stopped,
+    body: m.text ? fitProjectBody(m.text, MAX_BODY) : null, // a long project is cut back to its last complete file, never mid-file
+    info: !!m.info, error: !!m.error, stopped: !!m.stopped,
     fail_note: m.failNote ? m.failNote.slice(0, 1000) : null, files: m.files && m.files.length ? m.files : null, gen: m.gen ?? null,
     created_at: new Date(m.at).toISOString(),
   }, { onConflict: 'id' })
@@ -142,9 +143,46 @@ export async function deleteFiles(userId: string, convId: string, ids: string[])
   fail('Could not remove the file', error)
 }
 
+/** The bytes of a stored file, used to send an earlier picture back to the image model. */
+export async function downloadBlob(userId: string, convId: string, fileId: string): Promise<Blob> {
+  const { data, error } = await supabase.storage.from(BUCKET).download(filePath(userId, convId, fileId))
+  if (error || !data) throw new Error(error?.message ?? 'No file')
+  return data
+}
+
 /** A short-lived link; with `downloadName` the browser saves the file under that name. */
 export async function signedUrl(userId: string, convId: string, fileId: string, downloadName?: string): Promise<string> {
   const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(filePath(userId, convId, fileId), 300, downloadName ? { download: downloadName } : undefined)
+  if (error || !data?.signedUrl) throw new Error(error?.message ?? 'No link')
+  return data.signedUrl
+}
+
+/* ───────────── gallery: every picture of every conversation ───────────── */
+export interface GalleryItem { id: string; conversationId: string; at: number; gen: Record<string, unknown>; url: string }
+export const GALLERY_PAGE = 24
+
+export async function listGallery(userId: string, offset = 0): Promise<{ items: GalleryItem[]; more: boolean }> {
+  const { data, error } = await supabase.from('chat_messages').select('id, conversation_id, gen, created_at')
+    .not('gen', 'is', null).order('created_at', { ascending: false }).range(offset, offset + GALLERY_PAGE - 1)
+  fail('Could not load your images', error)
+  const rows = data as { id: string; conversation_id: string; gen: Record<string, unknown>; created_at: string }[]
+  const paths = rows.flatMap((r) => (typeof r.gen.fileId === 'string' ? [filePath(userId, r.conversation_id, r.gen.fileId)] : []))
+  const signed = new Map<string, string>()
+  if (paths.length) {
+    const res = await supabase.storage.from(BUCKET).createSignedUrls(paths, SIGN_TTL)
+    fail('Could not load your images', res.error)
+    for (const s of res.data ?? []) if (s.path && s.signedUrl) signed.set(s.path, s.signedUrl)
+  }
+  const items = rows.flatMap((r): GalleryItem[] => {
+    const url = typeof r.gen.fileId === 'string' ? signed.get(filePath(userId, r.conversation_id, r.gen.fileId)) : typeof r.gen.url === 'string' ? r.gen.url : undefined
+    return url ? [{ id: r.id, conversationId: r.conversation_id, at: ms(r.created_at), gen: r.gen, url }] : []
+  })
+  return { items, more: rows.length === GALLERY_PAGE }
+}
+
+/** A link anyone can open for seven days. */
+export async function shareLink(userId: string, convId: string, fileId: string): Promise<string> {
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(filePath(userId, convId, fileId), 60 * 60 * 24 * 7)
   if (error || !data?.signedUrl) throw new Error(error?.message ?? 'No link')
   return data.signedUrl
 }
