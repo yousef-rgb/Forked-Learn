@@ -1,6 +1,6 @@
 
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { CheckCircle2, Code2, Mail } from 'lucide-react'
 
 import { Button, PixelIcon } from '../components/ui'
@@ -14,11 +14,13 @@ import {
 } from '../components/forms'
 import { AuthError, TRACKS, type OAuthProvider } from '../services/auth'
 import { emailIssueMessage, verifyEmail } from '../services/emailCheck'
-import { AuthPending } from '../layouts/AuthLayout'
+import { AuthPending, safePath } from '../layouts/AuthLayout'
 import { useAuth } from '../store/auth'
 import { useToast } from '../store/toast'
 import type { CourseId } from '../types'
 import { NameInput } from '../components/NameInput'
+import { PhoneInput } from '../components/PhoneInput'
+import { EMPTY_PHONE, toE164 } from '../utils/phone'
 import { cleanName, nameIssue } from '../utils/name'
 import { translate, useI18n, type Lang } from '../i18n'
 
@@ -182,6 +184,7 @@ export function Signup() {
   const { toast } = useToast()
 
   const [f, setF] = useState({ name: '', email: '', password: '', terms: false })
+  const [phone, setPhone] = useState(EMPTY_PHONE)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const [confirmationSent, setConfirmationSent] = useState(false)
@@ -195,11 +198,13 @@ export function Signup() {
     if (ni === 'chars') er.name = t('Use letters only: no numbers or symbols.')
     else if (ni) er.name = t('Tell us what to call you (2+ letters).')
     if (!EMAIL_RE.test(f.email.trim())) er.email = t('Enter a valid email address.')
+    const e164 = toE164(phone)
+    if (!e164) er.phone = t('Enter a valid mobile number for the selected country.')
     if (f.password.length < 8) er.password = t('Use at least 8 characters.')
     else if (passwordScore(f.password) < 2) er.password = t('Add upper and lower case letters or a number.')
     if (!f.terms) er.terms = t('Please accept the terms to continue.')
     setErrors(er)
-    if (Object.keys(er).length) return
+    if (Object.keys(er).length || !e164) return
 
     setBusy(true)
     // Real-email gate: strict syntax, no disposable domains, no provider typos, and the domain must be able to receive mail.
@@ -211,7 +216,7 @@ export function Signup() {
       return
     }
     try {
-      const { needsConfirmation } = await signup(cleanName(f.name), f.email, f.password)
+      const { needsConfirmation } = await signup(cleanName(f.name), f.email, f.password, e164)
       if (needsConfirmation) {
         setConfirmationSent(true)
         setBusy(false)
@@ -243,6 +248,7 @@ export function Signup() {
           <CheckCircle2 size={18} />
           {t('Confirm your email address to activate your account.')}
         </div>
+        <p className="muted">{t('No email? If you already have an account, log in or reset your password.')}</p>
         <p className="muted">{t('After confirming you will be signed in automatically. If you opened the link on another device, just log in here.')}</p>
         <Button variant="primary" size="lg" onClick={() => nav('/login', { replace: true })}>{t('Go to login')}</Button>
         <button type="button" className="btn" onClick={resend}>{t('Resend email')}</button>
@@ -265,6 +271,8 @@ export function Signup() {
         <Field label={t('Email')} error={errors.email}>
           {(p) => <input {...p} className="input" type="email" autoComplete="email" dir="ltr" value={f.email} onChange={(e) => set('email', e.target.value)} />}
         </Field>
+
+        <PhoneInput value={phone} onChange={setPhone} error={errors.phone} />
 
         <Field label={t('Password')} error={errors.password}>
           {(p) => <PasswordInput {...p} autoComplete="new-password" value={f.password} onChange={(e) => set('password', e.target.value)} />}
@@ -440,7 +448,7 @@ export function AuthCallback() {
   const { status, user } = useAuth()
 
   if (status === 'loading') return <AuthPending />
-  if (status === 'authenticated' && user) return <Navigate to={user.track ? '/app' : '/onboarding'} replace />
+  if (status === 'authenticated' && user) return <Navigate to={user.phone === null ? '/onboarding/phone' : user.track ? '/app' : '/onboarding'} replace />
 
   return (
     <>
@@ -451,6 +459,48 @@ export function AuthCallback() {
       />
       <p className="muted">{t('If you just confirmed your email, your account is ready: log in to continue.')}</p>
       <Link className="btn btn--primary" to="/login">{t('Go to log in')}</Link>
+    </>
+  )
+}
+
+/* ───── Add phone (accounts created with Google / GitHub, or before phone numbers) ───── */
+
+export function AddPhone() {
+  const { t } = useI18n()
+  const { user, updateProfile, logout } = useAuth()
+  const loc = useLocation()
+  const [phone, setPhone] = useState(EMPTY_PHONE)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  if (!user) return null
+  // Already on file (including right after saving): continue to where the visitor was going.
+  if (user.phone !== null) return <Navigate to={user.track ? safePath((loc.state as { from?: string } | null)?.from) : '/onboarding'} replace />
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    const e164 = toE164(phone)
+    if (!e164) return setError(t('Enter a valid mobile number for the selected country.'))
+    setError('')
+    setBusy(true)
+    try {
+      await updateProfile({ phone: e164 })
+    } catch (err) {
+      setError(messageOf(err, 'Please try again.'))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <Title icon="flag" title={t('Add your mobile number')} text={t('One last step to finish your account.')} />
+      <form onSubmit={submit} noValidate className="grid" style={{ gap: 16 }}>
+        <PhoneInput value={phone} onChange={setPhone} error={error} />
+        <Button type="submit" variant="primary" size="lg" disabled={busy}>
+          {busy ? (<><Spinner />{t('Saving…')}</>) : t('Save and continue')}
+        </Button>
+      </form>
+      <button type="button" className="linkbtn" onClick={() => void logout()}>{t('Log out')}</button>
     </>
   )
 }
@@ -495,6 +545,7 @@ export function Onboarding() {
   const [busy, setBusy] = useState(false)
 
   if (!user) return null // RequireAuth guarantees a user; this only narrows the type.
+  if (user.phone === null) return <Navigate to="/onboarding/phone" replace />
 
   const finish = async () => {
     if (busy) return

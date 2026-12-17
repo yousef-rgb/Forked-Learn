@@ -1680,6 +1680,18 @@ const PWA_AR: Record<string, string> = {
 for (const k of Object.keys(PWA_AR)) if (!(k in AR)) AR[k] = PWA_AR[k]
 
 
+const PHONE_AR: Record<string, string> = {
+  "Mobile number": "رقم الهاتف المحمول",
+  "Country code": "كود الدولة",
+  "Only you can see it.": "لا يظهر لأي أحد غيرك.",
+  "Enter a valid mobile number for the selected country.": "أدخل رقم محمول صحيحًا للدولة المختارة.",
+  "Add your mobile number": "أضف رقم هاتفك",
+  "One last step to finish your account.": "خطوة أخيرة لاستكمال حسابك.",
+  "Save and continue": "حفظ ومتابعة",
+  "No email? If you already have an account, log in or reset your password.": "لم تصلك رسالة؟ لو لديك حساب بالفعل، سجّل الدخول أو أعد تعيين كلمة المرور.",
+}
+for (const k of Object.keys(PHONE_AR)) if (!(k in AR)) AR[k] = PHONE_AR[k]
+
 type Tr = (s: string) => string
 
 /** Dynamic strings composed at runtime (notifications, progress labels) that cannot be looked up as a whole. */

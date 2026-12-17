@@ -83,6 +83,7 @@ interface ProfileRow {
   level: string | null
   track: string | null
   daily_minutes: number | null
+  phone: string | null
 }
 
 const isCourse = (v: unknown): v is CourseId => v === 'cs' || v === 'python' || v === 'js'
@@ -95,9 +96,10 @@ const rowToProfile = (row: ProfileRow, base: UserProfile): UserProfile => ({
   level: row.level ?? undefined,
   track: isCourse(row.track) ? row.track : undefined,
   dailyMinutes: typeof row.daily_minutes === 'number' ? row.daily_minutes : undefined,
+  phone: row.phone,
 })
 
-const COLUMNS = 'name, username, goal, level, track, daily_minutes'
+const COLUMNS = 'name, username, goal, level, track, daily_minutes, phone'
 
 /**
  * Loads the signed-in user's profile row. A database trigger normally creates it at signup
@@ -132,7 +134,7 @@ export const authService = {
     }
   },
 
-  async signup(name: string, email: string, password: string): Promise<{ needsConfirmation: boolean }> {
+  async signup(name: string, email: string, password: string, phone: string): Promise<{ needsConfirmation: boolean }> {
     const cleanEmail = normalizeEmail(email)
     const { data, error } = await supabase.auth.signUp({
       email: cleanEmail,
@@ -140,18 +142,14 @@ export const authService = {
       options: {
         // Stored on the auth user, so the name survives the email-confirmation round trip.
         // The database trigger copies it into `profiles` when the account is created.
-        data: { name: name.trim(), username: usernameFrom(cleanEmail) },
+        data: { name: name.trim(), username: usernameFrom(cleanEmail), phone },
         emailRedirectTo: callbackUrl(),
       },
     })
     if (error) throw toAuthError(error, error.code === 'weak_password' ? 'password' : 'email')
     if (!data.user) throw new AuthError('Unable to create your account. Please try again.')
 
-    // With email confirmation on, Supabase answers an already-registered address with an
-    // obfuscated user that has no identities (it must not leak whether the email exists by erroring).
-    if (data.user.identities && data.user.identities.length === 0) {
-      throw new AuthError('An account with this email already exists. Try logging in instead.', 'email', 'email_exists')
-    }
+    // An already-registered address gets the same answer as a new one, so the form cannot be used to find accounts.
     return { needsConfirmation: !data.session }
   },
 
@@ -197,6 +195,7 @@ export const authService = {
       ...(patch.level !== undefined && { level: patch.level }),
       ...(patch.track !== undefined && { track: patch.track }),
       ...(patch.dailyMinutes !== undefined && { daily_minutes: patch.dailyMinutes }),
+      ...(patch.phone !== undefined && { phone: patch.phone }),
       updated_at: new Date().toISOString(),
     }
     const { data, error } = await supabase.from('profiles').update(changes).eq('id', userId).select('id')

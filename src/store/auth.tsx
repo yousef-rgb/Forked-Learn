@@ -28,7 +28,7 @@ interface Ctx {
   /** Supabase auth user id; the key for all per-user data. */
   userId: string | null
   login: (email: string, password: string) => Promise<void>
-  signup: (name: string, email: string, password: string) => Promise<{ needsConfirmation: boolean }>
+  signup: (name: string, email: string, password: string, phone: string) => Promise<{ needsConfirmation: boolean }>
   loginWithProvider: (provider: OAuthProvider) => Promise<void>
   resendConfirmation: (email: string) => Promise<void>
   requestReset: (email: string) => Promise<void>
@@ -101,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   /* eslint-enable react-hooks/exhaustive-deps */
 
   const login = useCallback((email: string, password: string) => authService.login(email, password), [])
-  const signup = useCallback((name: string, email: string, password: string) => authService.signup(name, email, password), [])
+  const signup = useCallback((name: string, email: string, password: string, phone: string) => authService.signup(name, email, password, phone), [])
   const loginWithProvider = useCallback((p: OAuthProvider) => authService.loginWithProvider(p), [])
   const resendConfirmation = useCallback((email: string) => authService.resendConfirmation(email), [])
   const requestReset = useCallback((email: string) => authService.requestReset(email), [])

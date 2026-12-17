@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabaseClient'
 export interface Entry { userId: string; name: string; xp: number }
 export interface Board { top: Entry[]; me: { xp: number; hidden: boolean; rank: number | null } | null }
 
-/** The server stores the number the app reports, capped at 1,000,000. Failures are silent: the board is a bonus. */
+/** The server caps the reported number at what the curriculum can pay (leaderboard_submit). Failures are silent: the board is a bonus. */
 export async function submitXp(xp: number): Promise<void> {
   const { error } = await supabase.rpc('leaderboard_submit', { p_xp: Math.max(0, Math.floor(xp)) })
   if (error) console.error('Leaderboard update failed:', error.message)

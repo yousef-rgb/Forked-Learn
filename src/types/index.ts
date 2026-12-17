@@ -91,6 +91,8 @@ export interface UserProfile {
   level?: string
   track?: CourseId
   dailyMinutes?: number
+  /** E.164. `null` = not added yet (ask for it); `undefined` = unknown (profile could not be loaded). */
+  phone?: string | null
 }
 
 export interface AppNotification {

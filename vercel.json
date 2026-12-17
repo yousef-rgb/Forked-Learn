@@ -19,6 +19,14 @@
           "value": "nosniff"
         },
         {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        },
+        {
           "key": "X-Frame-Options",
           "value": "DENY"
         },
@@ -32,7 +40,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://www.clarity.ms https://scripts.clarity.ms; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://pypi.org https://files.pythonhosted.org blob: https://cloudflare-dns.com https://*.clarity.ms https://c.bing.com https://cdn.jsdelivr.net https://*.supabase.co wss://*.supabase.co https://*.vercel.app https://*.workers.dev; worker-src 'self' blob:; media-src 'self' blob:; frame-src https://www.youtube-nocookie.com blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://www.clarity.ms https://scripts.clarity.ms; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://pypi.org https://files.pythonhosted.org blob: https://cloudflare-dns.com https://*.clarity.ms https://c.bing.com https://cdn.jsdelivr.net https://*.supabase.co wss://*.supabase.co https://*.vercel.app https://*.workers.dev; worker-src 'self' blob:; media-src 'self' blob:; frame-src https://www.youtube-nocookie.com blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
         }
       ]
     },
