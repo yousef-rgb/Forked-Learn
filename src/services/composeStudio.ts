@@ -1,5 +1,6 @@
 import { drawOverlay, loadOverlayFont } from './composeImage'
 import type { Doc, Layer, StickerLayer } from './studioDoc'
+import { drawWatermark } from './watermark'
 
 /** Where a layer ended up on the canvas, in canvas pixels. Used to tell which layer a finger or the mouse is on. */
 export interface Placed { id: string; cx: number; cy: number; w: number; h: number; rotate: number }
@@ -110,12 +111,14 @@ export function hitTest(placed: Placed[], x: number, y: number, reach = 0): stri
 export const loadDocFonts = (layers: Layer[]) =>
   Promise.all(layers.filter((l) => l.kind === 'text').map((l) => loadOverlayFont(l as never)))
 
-export async function exportDoc(doc: Doc): Promise<Blob> {
+/** The finished picture as a PNG. `watermark` stamps the Forked logo in the corner (downloads and shares); previews are made without it. */
+export async function exportDoc(doc: Doc, opts: { watermark?: boolean } = {}): Promise<Blob> {
   const canvas = document.createElement('canvas')
   canvas.width = doc.w; canvas.height = doc.h
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('No canvas')
   await loadDocFonts(doc.layers)
   renderDoc(ctx, doc)
+  if (opts.watermark) drawWatermark(ctx, doc.w, doc.h)
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Image encoding failed.'))), 'image/png'))
 }

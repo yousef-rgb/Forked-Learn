@@ -183,7 +183,7 @@ export default function ImageStudio() {
   const output = async (share: boolean) => {
     setBusy('export')
     try {
-      const blob = await exportDoc(doc)
+      const blob = await exportDoc(doc, { watermark: true })
       const name = `forked-design-${Date.now()}.png`
       if (!share || !(await shareImage(blob, name))) saveBlob(blob, name)
     } catch { fail('Could not export the image') } finally { setBusy(null) }
