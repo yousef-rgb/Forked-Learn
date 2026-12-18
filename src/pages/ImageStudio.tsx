@@ -23,6 +23,7 @@ type Tab = 'add' | 'layers' | 'edit' | 'background'
 const SHAPE_ICON: Record<ShapeKind, typeof Square> = { rect: Square, circle: Circle, star: Star, heart: Heart, arrow: ArrowRight, burst: Sparkles, bubble: MessageSquare }
 const SHAPE_NAME: Record<ShapeKind, string> = { rect: 'Label', circle: 'Circle', star: 'Star', heart: 'Heart', arrow: 'Arrow', burst: 'Burst', bubble: 'Bubble' }
 
+const MARK_KEY = 'forked:studio:watermark'
 const bitmapOf = async (src: string | Blob) => createImageBitmap(typeof src === 'string' ? await (await fetch(src)).blob() : src)
 
 /** "My images": the person's saved designs, and their generated pictures to use as a background. */
@@ -125,6 +126,9 @@ export default function ImageStudio() {
   const [aiPrompt, setAiPrompt] = useState('')
   const [style, setStyle] = useState<StyleId | ''>('')
   const [room, setRoom] = useState(true)
+  // Whether Download and Share stamp the Forked logo. On unless the person turned it off (remembered in this browser).
+  const [mark, setMark] = useState(() => { try { return localStorage.getItem(MARK_KEY) !== '0' } catch { return true } })
+  const toggleMark = (on: boolean) => { setMark(on); try { localStorage.setItem(MARK_KEY, on ? '1' : '0') } catch { /* private mode: the choice lasts until the page closes */ } }
   const abort = useRef<AbortController | null>(null)
   const file = useRef<HTMLInputElement>(null)
 
@@ -183,7 +187,7 @@ export default function ImageStudio() {
   const output = async (share: boolean) => {
     setBusy('export')
     try {
-      const blob = await exportDoc(doc)
+      const blob = await exportDoc(doc, { watermark: mark })
       const name = `forked-design-${Date.now()}.png`
       if (!share || !(await shareImage(blob, name))) saveBlob(blob, name)
     } catch { fail('Could not export the image') } finally { setBusy(null) }
@@ -305,6 +309,7 @@ export default function ImageStudio() {
                   {SIZES.map((s) => <option key={s.id} value={s.id}>{t(s.label)} · {s.w}×{s.h}</option>)}
                 </select>
               </label>
+              <label className="studio__check"><input type="checkbox" checked={mark} onChange={(e) => toggleMark(e.target.checked)} /> {t('Add the Forked logo to downloads')}</label>
             </div>
           )}
 
