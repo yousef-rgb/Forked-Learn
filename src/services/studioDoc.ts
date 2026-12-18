@@ -1,0 +1,156 @@
+import { newOverlay, type Overlay } from './studio'
+
+/**
+ * The document behind the Image Studio page: a canvas size, a background (colour, gradient or a picture)
+ * and a stack of layers, bottom first. Positions and sizes are shares of the canvas so changing the canvas
+ * size never breaks a layout. Nothing here touches the DOM, so it can be tested on its own.
+ */
+
+export type ShapeKind = 'rect' | 'circle' | 'star' | 'heart' | 'arrow' | 'burst' | 'bubble'
+
+export interface TextLayer extends Overlay { kind: 'text'; id: string; opacity: number }
+export interface StickerLayer {
+  kind: 'sticker'; id: string
+  /** 'emoji' draws `glyph`; anything else is a shape filled with `color`. */
+  shape: 'emoji' | ShapeKind
+  glyph: string
+  color: string
+  x: number; y: number
+  /** Share of the canvas width (the longest side of the sticker). */
+  size: number
+  rotate: number
+  opacity: number
+  outline: number
+  outlineColor: string
+  shadow: boolean
+}
+export type Layer = TextLayer | StickerLayer
+
+export interface Background { color: string; color2?: string; direction: 'vertical' | 'horizontal' | 'diagonal' }
+export interface Doc {
+  w: number; h: number
+  bg: Background
+  /** A picture behind the layers, cropped to fill the canvas. */
+  base?: ImageBitmap
+  layers: Layer[]
+}
+
+export const SIZES: { id: string; label: string; w: number; h: number }[] = [
+  { id: 'square', label: 'Square post', w: 1080, h: 1080 },
+  { id: 'portrait', label: 'Portrait post', w: 1080, h: 1350 },
+  { id: 'story', label: 'Story or Reel', w: 1080, h: 1920 },
+  { id: 'youtube', label: 'YouTube thumbnail', w: 1280, h: 720 },
+  { id: 'banner', label: 'Wide banner', w: 1500, h: 500 },
+  { id: 'a4', label: 'A4 poster', w: 1240, h: 1754 },
+]
+export const MAX_SIDE = 1920
+export const MAX_LAYERS = 40
+
+export const SHAPES: ShapeKind[] = ['rect', 'circle', 'star', 'heart', 'arrow', 'burst', 'bubble']
+export const EMOJI = ['⭐', '🔥', '❤️', '👍', '🎉', '✨', '💡', '🚀', '🏆', '📌', '✅', '❌', '⚡', '🎯', '💬', '😍', '😂', '🙌', '🎓', '📚', '💻', '🌟', '🎁', '👑']
+
+let counter = 0
+export const layerId = () => `l${(++counter).toString(36)}${Date.now().toString(36)}`
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+export const clamp01 = (v: number) => clamp(v, 0, 1)
+
+export const newDoc = (w = 1080, h = 1080): Doc => ({ w, h, bg: { color: '#2563ff', color2: '#ffd23f', direction: 'diagonal' }, layers: [] })
+
+/** Fits a picture into the largest canvas that keeps its shape and stays within MAX_SIDE. */
+export function sizeFor(w: number, h: number): { w: number; h: number } {
+  const k = Math.min(1, MAX_SIDE / Math.max(w, h))
+  return { w: Math.max(64, Math.round(w * k)), h: Math.max(64, Math.round(h * k)) }
+}
+
+export const newText = (text: string, patch: Partial<TextLayer> = {}): TextLayer => ({ ...newOverlay(text), kind: 'text', id: layerId(), opacity: 1, ...patch })
+const SHAPE_COLOR: Record<ShapeKind, string> = { rect: '#ffffff', circle: '#2563ff', star: '#ffd23f', heart: '#e5484d', arrow: '#1fa971', burst: '#e5484d', bubble: '#ffffff' }
+export const newSticker = (shape: StickerLayer['shape'], patch: Partial<StickerLayer> = {}): StickerLayer => ({
+  kind: 'sticker', id: layerId(), shape, glyph: '⭐', color: shape === 'emoji' ? '#ffd23f' : SHAPE_COLOR[shape], x: 0.5, y: 0.5, size: shape === 'emoji' ? 0.16 : 0.22, rotate: 0, opacity: 1,
+  outline: 0, outlineColor: '#0b1020', shadow: false, ...patch,
+})
+
+/** Words from the chat editor, becoming a layer. */
+export const layerFromOverlay = (o: Overlay): TextLayer => ({ ...o, kind: 'text', id: layerId(), opacity: 1 })
+
+export function addLayer(d: Doc, l: Layer): Doc {
+  if (d.layers.length >= MAX_LAYERS) return d
+  return { ...d, layers: [...d.layers, l] }
+}
+export function updateLayer(d: Doc, id: string, patch: Partial<Layer>): Doc {
+  return { ...d, layers: d.layers.map((l) => (l.id === id ? ({ ...l, ...patch } as Layer) : l)) }
+}
+export const removeLayer = (d: Doc, id: string): Doc => ({ ...d, layers: d.layers.filter((l) => l.id !== id) })
+
+export function duplicateLayer(d: Doc, id: string): { doc: Doc; id?: string } {
+  const i = d.layers.findIndex((l) => l.id === id)
+  if (i < 0 || d.layers.length >= MAX_LAYERS) return { doc: d }
+  const src = d.layers[i]
+  const copy = { ...src, id: layerId(), x: clamp01(src.x + 0.04), y: clamp01(src.y + 0.04) } as Layer
+  const layers = [...d.layers]; layers.splice(i + 1, 0, copy)
+  return { doc: { ...d, layers }, id: copy.id }
+}
+
+/** Moves a layer one step (or to either end) in the stack; later layers are drawn on top. */
+export function moveLayer(d: Doc, id: string, to: 'up' | 'down' | 'top' | 'bottom'): Doc {
+  const i = d.layers.findIndex((l) => l.id === id)
+  if (i < 0) return d
+  const j = to === 'up' ? i + 1 : to === 'down' ? i - 1 : to === 'top' ? d.layers.length - 1 : 0
+  if (j < 0 || j >= d.layers.length || j === i) return d
+  const layers = [...d.layers]; const [l] = layers.splice(i, 1); layers.splice(j, 0, l)
+  return { ...d, layers }
+}
+
+/** Snaps to the middle of the canvas when close, so things line up without effort. */
+export function snap(v: number, tolerance = 0.015): { v: number; hit: boolean } {
+  return Math.abs(v - 0.5) <= tolerance ? { v: 0.5, hit: true } : { v, hit: false }
+}
+
+/* ───────────── Ready-made layouts: where words sit, never what they say ───────────── */
+export interface LayoutText { title: string; subtitle: string }
+export const LAYOUTS: { id: string; label: string; make: (s: LayoutText) => Layer[] }[] = [
+  { id: 'title', label: 'Big title', make: (s) => [
+    newText(s.title, { y: 0.42, size: 0.11, width: 0.86, bg: 'none', outline: 0.12, shadow: true }),
+    newText(s.subtitle, { y: 0.62, size: 0.05, width: 0.8, font: 'body', bg: 'none', outline: 0.1, shadow: true }),
+  ] },
+  { id: 'banner', label: 'Bottom banner', make: (s) => [
+    newText(s.title, { y: 0.86, size: 0.075, width: 0.9, bg: 'band', bgOpacity: 0.7 }),
+    newText(s.subtitle, { y: 0.1, size: 0.045, width: 0.8, font: 'body', bg: 'box', bgOpacity: 0.6 }),
+  ] },
+  { id: 'sale', label: 'Offer', make: (s) => [
+    newSticker('burst', { x: 0.78, y: 0.2, size: 0.3, color: '#e5484d', outline: 0.03, outlineColor: '#ffffff', shadow: true, rotate: 12 }),
+    newText(s.subtitle, { x: 0.78, y: 0.2, size: 0.05, width: 0.26, font: 'heading', bg: 'none', rotate: 12 }),
+    newText(s.title, { y: 0.7, size: 0.1, width: 0.86, color: '#fff3b0', color2: '#e8a100', bg: 'none', outline: 0.12, outlineColor: '#3b2500', shadow: true }),
+  ] },
+  { id: 'quote', label: 'Quote', make: (s) => [
+    newText(s.title, { y: 0.45, size: 0.07, width: 0.8, bg: 'box', bgOpacity: 0.65, shadow: true }),
+    newText(s.subtitle, { y: 0.7, size: 0.04, width: 0.7, font: 'body', bg: 'none', outline: 0.1, shadow: true }),
+  ] },
+]
+
+/* ───────────── Undo and redo ───────────── */
+export interface History<T> { past: T[]; present: T; future: T[]; key?: string; at: number }
+export const HISTORY_LIMIT = 60
+const MERGE_MS = 1500
+
+export const startHistory = <T>(present: T): History<T> => ({ past: [], present, future: [], at: 0 })
+
+/**
+ * Records a change. Changes with the same `key` made in quick succession (one drag, one slider movement)
+ * are one step, so Undo takes back the whole gesture and not a single pixel of it.
+ */
+export function record<T>(h: History<T>, next: T, key?: string, now = Date.now()): History<T> {
+  if (next === h.present) return h
+  if (key && key === h.key && now - h.at < MERGE_MS) return { ...h, present: next, at: now }
+  return { past: [...h.past, h.present].slice(-HISTORY_LIMIT), present: next, future: [], key, at: now }
+}
+export const canUndo = <T>(h: History<T>) => h.past.length > 0
+export const canRedo = <T>(h: History<T>) => h.future.length > 0
+export function undo<T>(h: History<T>): History<T> {
+  if (!h.past.length) return h
+  return { past: h.past.slice(0, -1), present: h.past[h.past.length - 1], future: [h.present, ...h.future], at: 0 }
+}
+export function redo<T>(h: History<T>): History<T> {
+  if (!h.future.length) return h
+  return { past: [...h.past, h.present], present: h.future[0], future: h.future.slice(1), at: 0 }
+}
