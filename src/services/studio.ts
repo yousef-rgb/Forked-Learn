@@ -11,36 +11,75 @@ export const STYLES: { id: StyleId; label: string; directive: string }[] = [
 
 export const styleDirective = (id?: string) => STYLES.find((s) => s.id === id)?.directive
 
-/* ───────────── Arabic words are written by the site, not by the image model ───────────── */
 export interface Overlay {
   text: string
   font: 'heading' | 'body'
   color: string
-  /** Vertical centre of the text block, 0 (top) to 1 (bottom). */
+  /** Second colour: when set, the letters fade from `color` to it. */
+  color2?: string
+  direction: 'vertical' | 'horizontal' | 'diagonal'
+  /** Centre of the text block, 0 to 1 across (x) and down (y). */
+  x: number
   y: number
-  /** Font size as a share of the image width. */
+  /** Font size, and the widest a line may be, as shares of the image width. */
   size: number
-  /** Dark or light band behind the words. */
-  band: boolean
+  width: number
+  /** Behind the words: nothing, a full-width band, or a box around them. */
+  bg: 'none' | 'band' | 'box'
+  bgColor: string
+  bgOpacity: number
+  /** Outline thickness as a share of the font size (0 = none). */
+  outline: number
+  outlineColor: string
+  shadow: boolean
+  /** Degrees. */
+  rotate: number
 }
 
 export const MAX_OVERLAY_TEXT = 200
-export const newOverlay = (text = ''): Overlay => ({ text: text.slice(0, MAX_OVERLAY_TEXT), font: 'heading', color: '#ffffff', y: 0.84, size: 0.08, band: true })
+export const newOverlay = (text = ''): Overlay => ({
+  text: text.slice(0, MAX_OVERLAY_TEXT), font: 'heading', color: '#ffffff', direction: 'vertical', x: 0.5, y: 0.84, size: 0.08, width: 0.9,
+  bg: 'band', bgColor: '#0a1020', bgOpacity: 0.55, outline: 0, outlineColor: '#0a1020', shadow: false, rotate: 0,
+})
+
+/** Ready-made looks. They change the style only, never the words or where they sit. */
+export const TEXT_DESIGNS: { id: string; label: string; style: Partial<Overlay> }[] = [
+  { id: 'classic', label: 'Classic', style: { color: '#ffffff', color2: undefined, bg: 'band', bgColor: '#0a1020', bgOpacity: 0.55, outline: 0, shadow: false } },
+  { id: 'gold', label: 'Gold', style: { color: '#fff3b0', color2: '#e8a100', direction: 'vertical', bg: 'none', outline: 0.1, outlineColor: '#3b2500', shadow: true } },
+  { id: 'neon', label: 'Neon', style: { color: '#7df9ff', color2: '#ff5fd2', direction: 'horizontal', bg: 'box', bgColor: '#0a0a1a', bgOpacity: 0.75, outline: 0, shadow: true } },
+  { id: 'sticker', label: 'Sticker', style: { color: '#0b1020', color2: undefined, bg: 'box', bgColor: '#ffffff', bgOpacity: 1, outline: 0, shadow: true } },
+  { id: 'outline', label: 'Outlined', style: { color: '#ffffff', color2: undefined, bg: 'none', outline: 0.16, outlineColor: '#0b1020', shadow: false } },
+]
 
 /** Reads a saved overlay back, ignoring anything malformed. */
 export function readOverlay(v: unknown): Overlay | undefined {
   if (!v || typeof v !== 'object') return undefined
-  const o = v as Partial<Record<keyof Overlay, unknown>>
+  const o = v as Record<string, unknown>
   if (typeof o.text !== 'string' || !o.text.trim()) return undefined
-  const num = (x: unknown, lo: number, hi: number, d: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d)
   const d = newOverlay()
+  const num = (x: unknown, lo: number, hi: number, def: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : def)
+  const hex = (x: unknown) => (typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x) ? x : undefined)
+  const pick = <T extends string>(x: unknown, all: readonly T[], def: T) => (all.includes(x as T) ? (x as T) : def)
+  const color = hex(o.color) ?? d.color
+  // The first version only had `band: boolean`, light behind dark letters.
+  const legacy = typeof o.band === 'boolean'
+  const darkText = luminance(color) <= 0.5
   return {
-    text: o.text.slice(0, MAX_OVERLAY_TEXT), font: o.font === 'body' ? 'body' : 'heading',
-    color: typeof o.color === 'string' && /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : d.color,
-    y: num(o.y, 0.05, 0.95, d.y), size: num(o.size, 0.03, 0.2, d.size), band: o.band !== false,
+    text: o.text.slice(0, MAX_OVERLAY_TEXT), font: o.font === 'body' ? 'body' : 'heading', color, color2: hex(o.color2),
+    direction: pick(o.direction, ['vertical', 'horizontal', 'diagonal'] as const, d.direction),
+    x: num(o.x, 0, 1, d.x), y: num(o.y, 0, 1, d.y), size: num(o.size, 0.03, 0.25, d.size), width: num(o.width, 0.3, 1, d.width),
+    bg: legacy ? (o.band ? 'band' : 'none') : pick(o.bg, ['none', 'band', 'box'] as const, d.bg),
+    bgColor: hex(o.bgColor) ?? (legacy && darkText ? '#ffffff' : d.bgColor),
+    bgOpacity: num(o.bgOpacity, 0, 1, legacy && darkText ? 0.72 : d.bgOpacity),
+    outline: num(o.outline, 0, 0.3, legacy && !o.band ? 0.08 : d.outline),
+    outlineColor: hex(o.outlineColor) ?? (legacy && darkText ? '#ffffff' : d.outlineColor),
+    shadow: o.shadow === true, rotate: num(o.rotate, -45, 45, 0),
   }
 }
 
+export const luminance = (hex: string) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 }
+
+/* ───────────── Arabic words are written by the site, not by the image model ───────────── */
 const ARABIC = /[\u0600-\u06FF]/
 const WRITE = '(?:و\\s*)?(?:اكتب|إكتب|أكتب|اكتبلي|مكتوب|مكتوبة|بعنوان|عنوانها|write|add(?:ing)? the text|with the text|saying|titled)'
 const WHERE = '(?:\\s*(?:لي|ليا))?(?:\\s*(?:عليها|عليه|فيها|فيه|على الصورة|في الصورة|عليها كلمة|كلمة|جملة|on it))?\\s*:?\\s*'

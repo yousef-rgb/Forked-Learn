@@ -15,7 +15,69 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): string[
   return lines
 }
 
-const luminance = (hex: string) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 }
+const rgba = (hex: string, a: number) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})` }
+
+/** Where the words ended up, in image pixels (used to tell a drag of the text from a tap elsewhere). */
+export interface TextBox { cx: number; cy: number; w: number; h: number }
+
+const fontOf = (o: Overlay, px: number) => {
+  const family = getComputedStyle(document.documentElement).getPropertyValue(o.font === 'heading' ? '--font-ar-heading' : '--font-ar-body').trim() || 'sans-serif'
+  return `700 ${px}px ${family}`
+}
+
+export const loadOverlayFont = (o: Overlay) => document.fonts.load(fontOf(o, 40), o.text || 'أ').catch(() => undefined)
+
+/** Draws the words onto a canvas that already holds the picture. The editor and the downloaded file both use this. */
+export function drawOverlay(ctx: CanvasRenderingContext2D, W: number, H: number, o: Overlay): TextBox | null {
+  const text = o.text.trim()
+  if (!text) return null
+  const px = Math.max(8, Math.round(W * o.size))
+  ctx.save()
+  ctx.font = fontOf(o, px)
+  ctx.direction = /[\u0600-\u06FF]/.test(text) ? 'rtl' : 'ltr'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.lineJoin = 'round'
+
+  const lines = wrap(ctx, text, W * o.width)
+  const lh = px * 1.5
+  const w = Math.min(W, Math.max(...lines.map((l) => ctx.measureText(l).width)) + px * 0.8)
+  const h = lines.length * lh + px * 0.4
+  // The block stays inside the picture wherever it is dragged.
+  const inside = (v: number, half: number, max: number) => (half * 2 >= max ? max / 2 : Math.min(max - half, Math.max(half, v)))
+  const cx = inside(o.x * W, w / 2, W)
+  const cy = inside(o.y * H, h / 2, H)
+  ctx.translate(cx, cy)
+  ctx.rotate((o.rotate * Math.PI) / 180)
+
+  if (o.bg !== 'none' && o.bgOpacity > 0) {
+    ctx.fillStyle = rgba(o.bgColor, o.bgOpacity)
+    if (o.bg === 'band') ctx.fillRect(-W - cx, -h / 2, W * 3, h)
+    else { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-w / 2, -h / 2, w, h, px * 0.35); else ctx.rect(-w / 2, -h / 2, w, h); ctx.fill() }
+  }
+
+  let fill: string | CanvasGradient = o.color
+  if (o.color2) {
+    const [x0, y0, x1, y1] = o.direction === 'horizontal' ? [w / 2, 0, -w / 2, 0] : o.direction === 'diagonal' ? [-w / 2, -h / 2, w / 2, h / 2] : [0, -h / 2, 0, h / 2]
+    const g = ctx.createLinearGradient(x0, y0, x1, y1)
+    g.addColorStop(0.1, o.color); g.addColorStop(0.9, o.color2)
+    fill = g
+  }
+  const shade = () => { if (o.shadow) { ctx.shadowColor = o.color2 && o.bg === 'box' ? rgba(o.color2, 0.9) : 'rgba(0,0,0,0.6)'; ctx.shadowBlur = px * 0.25; ctx.shadowOffsetY = px * 0.07 } }
+  lines.forEach((line, i) => {
+    const y = -(lines.length * lh) / 2 + lh * (i + 0.5)
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0
+    if (o.outline > 0) {
+      ctx.strokeStyle = o.outlineColor; ctx.lineWidth = Math.max(2, px * o.outline * 2)
+      shade(); ctx.strokeText(line, 0, y)
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0
+    } else shade()
+    ctx.fillStyle = fill
+    ctx.fillText(line, 0, y)
+  })
+  ctx.restore()
+  return { cx, cy, w, h }
+}
 
 export async function composeImage(source: Blob, o: Overlay): Promise<Blob> {
   const bmp = await createImageBitmap(source)
@@ -25,35 +87,8 @@ export async function composeImage(source: Blob, o: Overlay): Promise<Blob> {
   if (!ctx) throw new Error('No canvas')
   ctx.drawImage(bmp, 0, 0)
   bmp.close()
-
-  const rtl = /[\u0600-\u06FF]/.test(o.text)
-  const family = getComputedStyle(document.documentElement).getPropertyValue(o.font === 'heading' ? '--font-ar-heading' : '--font-ar-body').trim() || 'sans-serif'
-  const px = Math.round(canvas.width * o.size)
-  const font = `700 ${px}px ${family}`
-  await document.fonts.load(font, o.text).catch(() => undefined)
-  ctx.font = font
-  ctx.direction = rtl ? 'rtl' : 'ltr'
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-
-  const lines = wrap(ctx, o.text.trim(), canvas.width * 0.9)
-  const lh = px * 1.5
-  const height = lines.length * lh
-  const top = Math.min(canvas.height - height, Math.max(0, canvas.height * o.y - height / 2))
-  const dark = luminance(o.color) > 0.5
-  if (o.band) {
-    ctx.fillStyle = dark ? 'rgba(10,16,32,0.55)' : 'rgba(255,255,255,0.72)'
-    ctx.fillRect(0, top - px * 0.2, canvas.width, height + px * 0.4)
-  }
-  ctx.fillStyle = o.color
-  ctx.strokeStyle = dark ? 'rgba(10,16,32,0.85)' : 'rgba(255,255,255,0.85)'
-  ctx.lineWidth = Math.max(2, px * 0.08)
-  ctx.lineJoin = 'round'
-  lines.forEach((line, i) => {
-    const y = top + lh * (i + 0.5)
-    if (!o.band) ctx.strokeText(line, canvas.width / 2, y)
-    ctx.fillText(line, canvas.width / 2, y)
-  })
+  await loadOverlayFont(o)
+  drawOverlay(ctx, canvas.width, canvas.height, o)
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Image encoding failed.'))), 'image/png'))
 }
 
