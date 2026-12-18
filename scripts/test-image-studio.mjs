@@ -26,7 +26,7 @@ test('writing only, English text and ordinary requests are handled', () => {
 test('a saved overlay is read back safely', () => {
   assert.equal(studio.readOverlay({ text: '' }), undefined)
   const o = studio.readOverlay({ text: 'أ', color: 'red', size: 9, y: -1 })
-  assert.equal(o.color, '#ffffff'); assert.equal(o.size, 0.2); assert.equal(o.y, 0.05)
+  assert.equal(o.color, '#ffffff'); assert.equal(o.size, 0.25); assert.equal(o.y, 0); assert.equal(o.x, 0.5)
 })
 
 test('the director looks at the picture, and falls back when the model cannot', async () => {
@@ -43,4 +43,18 @@ test('a chosen style reaches the prompt, also in the fallback', async () => {
   assert.match(seen[0], /anime art/)
   const fb = await director.directPrompt({ text: 'a cat', hasRefs: false, style: 'anime art' }, async () => { throw new Error('down') })
   assert.match(fb.prompt, /anime art/)
+})
+
+test('words saved by the first version keep their look', () => {
+  const band = studio.readOverlay({ text: 'أ', color: '#0b1020', band: true, y: 0.5, size: 0.08 })
+  assert.equal(band.bg, 'band'); assert.equal(band.bgColor, '#ffffff')
+  const bare = studio.readOverlay({ text: 'أ', color: '#ffffff', band: false })
+  assert.equal(bare.bg, 'none'); assert.ok(bare.outline > 0)
+})
+
+test('every ready design survives saving and reading back', () => {
+  for (const d of studio.TEXT_DESIGNS) {
+    const o = { ...studio.newOverlay('أهلا'), ...d.style }
+    assert.deepEqual(studio.readOverlay(JSON.parse(JSON.stringify(o))), o.color2 ? o : { ...o, color2: undefined }, d.id)
+  }
 })

@@ -1746,6 +1746,16 @@ const STUDIO_AR: Record<string, string> = {
   "After": "بعد",
   "Text added to the image": "النص اتكتب على الصورة",
   "Press “Write on image” to change its place, size or color.": "دوس «اكتب على الصورة» لو عاوز تغيّر مكانه أو حجمه أو لونه.",
+  "Drag the text, or use the arrow keys": "اسحب النص، أو استخدم أسهم الكيبورد",
+  "Drag the text, or tap a place in the picture. Pinch with two fingers to resize.": "اسحب النص، أو دوس على أي مكان في الصورة. قرّب وبعّد صباعين لتغيير الحجم.",
+  "Design": "التصميم", "Classic": "كلاسيك", "Gold": "دهبي", "Neon": "نيون", "Sticker": "استيكر", "Outlined": "بإطار",
+  "Horizontal position": "المكان الأفقي", "Vertical position": "المكان الرأسي",
+  "Line width": "عرض السطر", "Rotation": "الميل",
+  "Text color": "لون النص", "Gradient": "تدرج لوني", "Second color": "اللون التاني",
+  "Gradient direction": "اتجاه التدرج", "Vertical": "رأسي", "Horizontal": "أفقي", "Diagonal": "مائل",
+  "Background": "الخلفية", "None": "من غير", "Band": "شريط", "Box": "صندوق",
+  "Background color": "لون الخلفية", "Background opacity": "شفافية الخلفية",
+  "Outline": "الإطار", "Outline color": "لون الإطار", "Shadow": "ظل",
 }
 for (const k of Object.keys(STUDIO_AR)) if (!(k in AR)) AR[k] = STUDIO_AR[k]
 
