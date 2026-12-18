@@ -1777,6 +1777,13 @@ const STUDIO_AR: Record<string, string> = {
   "A picture covers the color. Remove it to see the color.": "الصورة بتغطي اللون. شيلها عشان تشوف اللون.",
   "Could not open this image": "مقدرناش نفتح الصورة دي", "Try a PNG or JPEG picture.": "جرّب صورة PNG أو JPEG.",
   "Could not export the image": "تعذّر تصدير الصورة", "Open in studio": "افتح في الاستوديو",
+  "Saving…": "جاري الحفظ…", "Saved to My images": "اتحفظ في صوري",
+  "Could not save the design": "تعذّر حفظ التصميم", "This design is too large to save.": "التصميم ده كبير أوي ومينفعش يتحفظ.",
+  "Show": "عرض", "Designs": "التصاميم", "Pictures": "الصور", "Untitled design": "تصميم من غير عنوان",
+  "No saved designs yet. Press Save to keep one here.": "مفيش تصاميم محفوظة لسه. دوس حفظ عشان تحتفظ بتصميم هنا.",
+  "Could not load your designs": "مقدرناش نحمّل تصاميمك", "Could not open this design": "مقدرناش نفتح التصميم ده",
+  "Delete this design?": "تمسح التصميم ده؟", "Could not delete the design": "تعذّر مسح التصميم",
+  "Open this design? Unsaved changes will be lost.": "تفتح التصميم ده؟ التعديلات اللي ما اتحفظتش هتضيع.", "Open design": "افتح التصميم",
 }
 for (const k of Object.keys(STUDIO_AR)) if (!(k in AR)) AR[k] = STUDIO_AR[k]
 

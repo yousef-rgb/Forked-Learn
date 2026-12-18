@@ -1,4 +1,4 @@
-import { newOverlay, type Overlay } from './studio'
+import { MAX_OVERLAY_TEXT, newOverlay, readOverlay, type Overlay } from './studio'
 
 /**
  * The document behind the Image Studio page: a canvas size, a background (colour, gradient or a picture)
@@ -127,6 +127,46 @@ export const LAYOUTS: { id: string; label: string; make: (s: LayoutText) => Laye
     newText(s.subtitle, { y: 0.7, size: 0.04, width: 0.7, font: 'body', bg: 'none', outline: 0.1, shadow: true }),
   ] },
 ]
+
+/* ───────────── Saving: the document as plain JSON, and reading it back safely ───────────── */
+/** What is stored in the database. The background picture is a separate file in Storage, so `base` is not part of it. */
+export interface SavedDoc { v: 1; w: number; h: number; bg: Background; layers: Layer[] }
+export const docToJson = (d: Doc): SavedDoc => ({ v: 1, w: d.w, h: d.h, bg: d.bg, layers: d.layers })
+
+/** Reads a saved document back, ignoring anything malformed (the row is the person's own, but never trust the shape). */
+export function docFromJson(v: unknown): Doc | undefined {
+  if (!v || typeof v !== 'object') return undefined
+  const o = v as Record<string, unknown>
+  const num = (x: unknown, lo: number, hi: number, def: number) => (typeof x === 'number' && Number.isFinite(x) ? clamp(x, lo, hi) : def)
+  const hex = (x: unknown) => (typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x) ? x : undefined)
+  const dirs = ['vertical', 'horizontal', 'diagonal'] as const
+  const b = (o.bg && typeof o.bg === 'object' ? o.bg : {}) as Record<string, unknown>
+  const base = newDoc()
+  const bg: Background = { color: hex(b.color) ?? base.bg.color, color2: hex(b.color2), direction: dirs.includes(b.direction as never) ? (b.direction as Background['direction']) : 'diagonal' }
+  const seen = new Set<string>()
+  const idOf = (x: unknown) => { const id = typeof x === 'string' && /^[\w-]{1,40}$/.test(x) && !seen.has(x) ? x : layerId(); seen.add(id); return id }
+  const layers: Layer[] = []
+  for (const raw of Array.isArray(o.layers) ? o.layers.slice(0, MAX_LAYERS) : []) {
+    if (!raw || typeof raw !== 'object') continue
+    const r = raw as Record<string, unknown>
+    if (r.kind === 'text') {
+      const words = typeof r.text === 'string' ? r.text.slice(0, MAX_OVERLAY_TEXT) : ''
+      // An empty text layer (a layout waiting for its words) is a valid layer; readOverlay only accepts words, so it is read with a stand-in.
+      const ov = readOverlay({ ...r, text: words.trim() ? words : '\u200b' })
+      if (ov) layers.push({ ...ov, text: words, kind: 'text', id: idOf(r.id), opacity: num(r.opacity, 0.1, 1, 1) })
+    } else if (r.kind === 'sticker') {
+      const shape = r.shape === 'emoji' || SHAPES.includes(r.shape as ShapeKind) ? (r.shape as StickerLayer['shape']) : undefined
+      if (!shape) continue
+      const d = newSticker(shape)
+      layers.push({
+        kind: 'sticker', id: idOf(r.id), shape, glyph: typeof r.glyph === 'string' && r.glyph ? r.glyph.slice(0, 8) : d.glyph, color: hex(r.color) ?? d.color,
+        x: num(r.x, 0, 1, d.x), y: num(r.y, 0, 1, d.y), size: num(r.size, 0.02, 1, d.size), rotate: num(r.rotate, -180, 180, 0), opacity: num(r.opacity, 0.1, 1, 1),
+        outline: num(r.outline, 0, 0.3, 0), outlineColor: hex(r.outlineColor) ?? d.outlineColor, shadow: r.shadow === true,
+      })
+    }
+  }
+  return { w: Math.round(num(o.w, 64, MAX_SIDE, base.w)), h: Math.round(num(o.h, 64, MAX_SIDE, base.h)), bg, layers }
+}
 
 /* ───────────── Undo and redo ───────────── */
 export interface History<T> { past: T[]; present: T; future: T[]; key?: string; at: number }

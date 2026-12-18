@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { ArrowDown, ArrowRight, ArrowUp, Circle, Copy, Download, FilePlus2, Heart, ImagePlus, MessageSquare, Redo2, Share2, Sparkles, Square, Star, Trash2, Type, Undo2, Upload, Wand2, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUp, Circle, Copy, Download, FilePlus2, FolderOpen, Heart, ImagePlus, MessageSquare, Redo2, Save, Share2, Sparkles, Square, Star, Trash2, Type, Undo2, Upload, Wand2, X } from 'lucide-react'
 import { StudioCanvas } from '../components/studio/StudioCanvas'
 import { Seg, Slider, Swatches, TextControls } from '../components/studio/controls'
 import { Button, Modal } from '../components/ui'
 import { useAuth } from '../store/auth'
 import { useToast } from '../store/toast'
 import { useI18n } from '../i18n'
-import { listGallery, type GalleryItem } from '../services/chatStore'
+import { listGallery, newId, type GalleryItem } from '../services/chatStore'
 import { exportDoc } from '../services/composeStudio'
 import { BotError } from '../services/botApi'
 import { generateImage, snapDimension, validateImageFile } from '../services/imageGen'
 import { canShareFiles, saveBlob, shareImage } from '../services/share'
 import { STYLES, styleDirective, readOverlay, type Overlay, type StyleId } from '../services/studio'
+import { baseBlob, deleteDesign, listDesigns, loadDesign, saveDesign, thumbBlob, type DesignItem, type SavedMeta } from '../services/studioStore'
 import {
   EMOJI, LAYOUTS, SHAPES, SIZES, addLayer, canRedo, canUndo, duplicateLayer, layerFromOverlay, moveLayer, newDoc, newSticker, newText, record, redo, removeLayer,
   sizeFor, startHistory, undo, updateLayer, type Doc, type Layer, type ShapeKind, type StickerLayer, type TextLayer,
@@ -24,12 +25,21 @@ const SHAPE_NAME: Record<ShapeKind, string> = { rect: 'Label', circle: 'Circle',
 
 const bitmapOf = async (src: string | Blob) => createImageBitmap(typeof src === 'string' ? await (await fetch(src)).blob() : src)
 
-/** A small picker over the person's own generated pictures. */
-function PickImage({ userId, onPick, onClose }: { userId: string; onPick: (url: string) => void; onClose: () => void }) {
-  const { t } = useI18n()
+/** "My images": the person's saved designs, and their generated pictures to use as a background. */
+function MyImages({ userId, start, activeId, onPick, onOpenDesign, onDeleted, onClose }: {
+  userId: string; start: 'designs' | 'pictures'; activeId?: string
+  onPick: (url: string) => void; onOpenDesign: (id: string) => void; onDeleted: (id: string) => void; onClose: () => void
+}) {
+  const { t, locale } = useI18n()
+  const { toast } = useToast()
+  const [tab, setTab] = useState(start)
   const [items, setItems] = useState<GalleryItem[]>([])
   const [more, setMore] = useState(false)
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const [designs, setDesigns] = useState<DesignItem[]>([])
+  const [dMore, setDMore] = useState(false)
+  const [dState, setDState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const started = useRef({ designs: false, pictures: false })
   const load = useCallback(async (from: number) => {
     setState('loading')
     try {
@@ -38,18 +48,56 @@ function PickImage({ userId, onPick, onClose }: { userId: string; onPick: (url: 
       setMore(page.more); setState('ready')
     } catch { setState('failed') }
   }, [userId])
-  useEffect(() => { void load(0) }, [load])
+  const loadDesigns = useCallback(async (from: number) => {
+    setDState('loading')
+    try {
+      const page = await listDesigns(from)
+      setDesigns((l) => (from ? [...l, ...page.items.filter((i) => !l.some((x) => x.id === i.id))] : page.items))
+      setDMore(page.more); setDState('ready')
+    } catch { setDState('failed') }
+  }, [])
+  // Each list is fetched the first time its tab is shown.
+  useEffect(() => {
+    if (started.current[tab]) return
+    started.current[tab] = true
+    void (tab === 'designs' ? loadDesigns(0) : load(0))
+  }, [tab, load, loadDesigns])
+  const remove = async (d: DesignItem) => {
+    if (!window.confirm(t('Delete this design?'))) return
+    try { await deleteDesign(d.id); setDesigns((l) => l.filter((x) => x.id !== d.id)); onDeleted(d.id) } catch { toast({ kind: 'error', title: t('Could not delete the design') }) }
+  }
   return (
     <Modal open onClose={onClose} title={t('My images')} wide>
-      {state === 'ready' && !items.length && <p className="muted">{t('No images yet. Ask Forked AI to create one.')}</p>}
-      <ul className="sx__pick">
-        {items.map((i) => (
-          <li key={i.id}><button type="button" onClick={() => onPick(i.url)} aria-label={String(i.gen.enhanced ?? i.gen.prompt ?? t('Image'))}><img src={i.url} alt="" loading="lazy" decoding="async" /></button></li>
-        ))}
-      </ul>
-      {state === 'loading' && <div role="status" className="row"><span className="spinner" aria-hidden="true" /> <span className="muted">{t('Loading…')}</span></div>}
-      {state === 'failed' && <div className="row"><span className="muted">{t('Could not load your images')}</span><Button size="sm" onClick={() => void load(items.length)}>{t('Try again')}</Button></div>}
-      {state === 'ready' && more && <Button onClick={() => void load(items.length)}>{t('Show more')}</Button>}
+      <Seg label={t('Show')} current={tab} options={[['designs', 'Designs'], ['pictures', 'Pictures']]} pick={setTab} />
+      {tab === 'designs' && <>
+        {dState === 'ready' && !designs.length && <p className="muted">{t('No saved designs yet. Press Save to keep one here.')}</p>}
+        <ul className="sx__pick">
+          {designs.map((d) => (
+            <li key={d.id} className={`sx__design ${d.id === activeId ? 'is-on' : ''}`}>
+              <button type="button" onClick={() => onOpenDesign(d.id)} aria-label={`${t('Open design')}: ${d.title || t('Untitled design')}`}>
+                {d.thumbUrl ? <img src={d.thumbUrl} alt="" loading="lazy" decoding="async" /> : <span className="sx__design-empty" aria-hidden="true"><ImagePlus size={22} /></span>}
+              </button>
+              <span className="sx__design-name" dir="auto" title={d.title}>{d.title || t('Untitled design')}</span>
+              <time className="mono muted">{new Date(d.updatedAt).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}</time>
+              <button type="button" className="icon-btn sx__design-del" onClick={() => void remove(d)} aria-label={t('Delete')} title={t('Delete')}><Trash2 size={15} /></button>
+            </li>
+          ))}
+        </ul>
+        {dState === 'loading' && <div role="status" className="row"><span className="spinner" aria-hidden="true" /> <span className="muted">{t('Loading…')}</span></div>}
+        {dState === 'failed' && <div className="row"><span className="muted">{t('Could not load your designs')}</span><Button size="sm" onClick={() => void loadDesigns(designs.length)}>{t('Try again')}</Button></div>}
+        {dState === 'ready' && dMore && <Button onClick={() => void loadDesigns(designs.length)}>{t('Show more')}</Button>}
+      </>}
+      {tab === 'pictures' && <>
+        {state === 'ready' && !items.length && <p className="muted">{t('No images yet. Ask Forked AI to create one.')}</p>}
+        <ul className="sx__pick">
+          {items.map((i) => (
+            <li key={i.id}><button type="button" onClick={() => onPick(i.url)} aria-label={String(i.gen.enhanced ?? i.gen.prompt ?? t('Image'))}><img src={i.url} alt="" loading="lazy" decoding="async" /></button></li>
+          ))}
+        </ul>
+        {state === 'loading' && <div role="status" className="row"><span className="spinner" aria-hidden="true" /> <span className="muted">{t('Loading…')}</span></div>}
+        {state === 'failed' && <div className="row"><span className="muted">{t('Could not load your images')}</span><Button size="sm" onClick={() => void load(items.length)}>{t('Try again')}</Button></div>}
+        {state === 'ready' && more && <Button onClick={() => void load(items.length)}>{t('Show more')}</Button>}
+      </>}
     </Modal>
   )
 }
@@ -68,8 +116,12 @@ export default function ImageStudio() {
   const doc = h.present
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('add')
-  const [picking, setPicking] = useState(false)
-  const [busy, setBusy] = useState<'generate' | 'export' | null>(null)
+  const [picking, setPicking] = useState<'designs' | 'pictures' | null>(null)
+  const [busy, setBusy] = useState<'generate' | 'export' | 'save' | 'open' | null>(null)
+  // The saved copy this page is editing (null until the first Save), and what was last saved: the layers, and which background picture.
+  const [meta, setMeta] = useState<SavedMeta | null>(null)
+  const [savedDoc, setSavedDoc] = useState<Doc | null>(null)
+  const savedBase = useRef<ImageBitmap | undefined>(undefined)
   const [aiPrompt, setAiPrompt] = useState('')
   const [style, setStyle] = useState<StyleId | ''>('')
   const [room, setRoom] = useState(true)
@@ -91,7 +143,7 @@ export default function ImageStudio() {
   const fail = useCallback((title: string, body?: string) => toast({ kind: 'error', title: t(title), body: body ? t(body) : undefined }), [toast, t])
 
   const openUrl = useCallback(async (url: string) => {
-    try { setBase(await bitmapOf(url), true); setPicking(false) } catch { fail('Could not open this image') }
+    try { setBase(await bitmapOf(url), true); setPicking(null) } catch { fail('Could not open this image') }
   }, [setBase, fail])
 
   // Arriving from a chat picture: it becomes the background, and its words become a layer.
@@ -137,10 +189,47 @@ export default function ImageStudio() {
     } catch { fail('Could not export the image') } finally { setBusy(null) }
   }
 
+  const dirty = !!userId && (h.past.length > 0 || h.future.length > 0) && doc !== savedDoc
+  // Closing the tab with unsaved work asks first.
+  useEffect(() => {
+    if (!dirty) return
+    const on = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = '' }
+    window.addEventListener('beforeunload', on)
+    return () => window.removeEventListener('beforeunload', on)
+  }, [dirty])
+
+  const save = async () => {
+    if (!userId || busy) return
+    setBusy('save')
+    try {
+      const rendered = await exportDoc(doc)
+      const thumb = await thumbBlob(rendered)
+      // undefined: the picture is the one already stored; null: it was removed; a Blob: a new one.
+      const base = doc.base === savedBase.current ? undefined : doc.base ? await baseBlob(doc.base) : null
+      const title = doc.layers.find((l): l is TextLayer => l.kind === 'text' && !!l.text.trim())?.text.trim().replace(/\s+/g, ' ').slice(0, 80) || t('Untitled design')
+      const next = await saveDesign(userId, { id: meta?.id ?? newId(), title, doc, prev: meta, base, thumb })
+      setMeta(next); setSavedDoc(doc); savedBase.current = doc.base
+      toast({ kind: 'success', title: t('Saved to My images') })
+    } catch (e) {
+      fail('Could not save the design', e instanceof Error && e.message.startsWith('This design is too large') ? 'This design is too large to save.' : undefined)
+    } finally { setBusy(null) }
+  }
+
+  const openDesign = async (id: string) => {
+    if (busy) return
+    if (dirty && id !== meta?.id && !window.confirm(t('Open this design? Unsaved changes will be lost.'))) return
+    setBusy('open')
+    try {
+      const r = await loadDesign(id)
+      setH(startHistory(r.doc)); setMeta(r.meta); setSavedDoc(r.doc); savedBase.current = r.doc.base
+      setSelectedId(null); setTab('add'); setPicking(null)
+    } catch { fail('Could not open this design') } finally { setBusy(null) }
+  }
+
   const add = (l: Layer) => { change((d) => addLayer(d, l)); select(l.id) }
   const duplicate = (id: string) => { const r = duplicateLayer(doc, id); if (r.id) { change(() => r.doc); select(r.id, tab !== 'layers') } }
   const remove = (id: string) => { change((d) => removeLayer(d, id)); if (selectedId === id) setSelectedId(null) }
-  const fresh = (layers: Layer[]) => { change((d) => ({ ...d, base: undefined, layers })); setSelectedId(null) }
+  const fresh = (layers: Layer[]) => { change((d) => ({ ...d, base: undefined, layers })); setSelectedId(null); setMeta(null) }
 
   // Keyboard: arrows nudge, Delete removes, Escape deselects, Ctrl+Z / Ctrl+Y undo and redo.
   useEffect(() => {
@@ -177,7 +266,9 @@ export default function ImageStudio() {
         <div className="sx__actions">
           <button type="button" className="icon-btn" onClick={() => setH(undo)} disabled={!canUndo(h)} aria-label={t('Undo')} title={t('Undo')}><Undo2 size={18} /></button>
           <button type="button" className="icon-btn" onClick={() => setH(redo)} disabled={!canRedo(h)} aria-label={t('Redo')} title={t('Redo')}><Redo2 size={18} /></button>
+          {userId && <button type="button" className="icon-btn" onClick={() => setPicking('designs')} aria-label={t('My images')} title={t('My images')}><FolderOpen size={18} /></button>}
           <Button size="sm" icon={<FilePlus2 size={16} />} onClick={() => fresh(LAYOUTS[0].make(words))}>{t('New design')}</Button>
+          {userId && <Button size="sm" icon={<Save size={16} />} disabled={busy === 'save' || busy === 'open'} onClick={() => void save()}>{busy === 'save' ? t('Saving…') : dirty || !meta ? t('Save') : t('Saved')}</Button>}
           {canShareFiles() && <Button size="sm" icon={<Share2 size={16} />} disabled={busy === 'export'} onClick={() => void output(true)}>{t('Share')}</Button>}
           <Button size="sm" variant="primary" icon={<Download size={16} />} disabled={busy === 'export'} onClick={() => void output(false)}>{t('Download')}</Button>
         </div>
@@ -269,7 +360,7 @@ export default function ImageStudio() {
             <div className="studio__form">
               <div className="field"><span>{t('Picture')}</span>
                 <div className="studio__designs">
-                  {userId && <Button size="sm" icon={<ImagePlus size={15} />} onClick={() => setPicking(true)}>{t('My images')}</Button>}
+                  {userId && <Button size="sm" icon={<ImagePlus size={15} />} onClick={() => setPicking('pictures')}>{t('My images')}</Button>}
                   <Button size="sm" icon={<Upload size={15} />} onClick={() => file.current?.click()}>{t('Upload')}</Button>
                   {doc.base && <Button size="sm" icon={<X size={15} />} onClick={() => change((d) => ({ ...d, base: undefined }))}>{t('Remove picture')}</Button>}
                 </div>
@@ -299,7 +390,10 @@ export default function ImageStudio() {
           )}
         </aside>
       </div>
-      {picking && userId && <PickImage userId={userId} onPick={(u) => void openUrl(u)} onClose={() => setPicking(false)} />}
+      {picking && userId && (
+        <MyImages userId={userId} start={picking} activeId={meta?.id} onPick={(u) => void openUrl(u)} onOpenDesign={(id) => void openDesign(id)}
+          onDeleted={(id) => { if (meta?.id === id) { setMeta(null); setSavedDoc(null); savedBase.current = undefined } }} onClose={() => setPicking(null)} />
+      )}
     </div>
   )
 }
