@@ -113,3 +113,27 @@ test('ready layouts make valid layers in range', () => {
     for (const x of layers) assert.ok(x.x >= 0 && x.x <= 1 && x.y >= 0 && x.y <= 1 && x.size > 0, l.id)
   }
 })
+
+test('a saved design round-trips through JSON, keeping empty text layers and dropping junk', () => {
+  const d = doc.newDoc(1080, 1350)
+  d.layers = [doc.newText('', { y: 0.4 }), doc.newText('أهلا', { color2: '#e8a100' }), doc.newSticker('heart', { x: 0.3, rotate: 30 }), doc.newSticker('emoji', { glyph: '🔥' })]
+  const back = doc.docFromJson(JSON.parse(JSON.stringify(doc.docToJson(d))))
+  assert.equal(back.w, 1080); assert.equal(back.h, 1350)
+  assert.equal(back.layers.length, 4)
+  assert.deepEqual(back.layers.map((l) => l.id), d.layers.map((l) => l.id))
+  assert.equal(back.layers[0].text, ''); assert.equal(back.layers[1].text, 'أهلا'); assert.equal(back.layers[1].color2, '#e8a100')
+  assert.equal(back.layers[2].shape, 'heart'); assert.equal(back.layers[2].rotate, 30); assert.equal(back.layers[3].glyph, '🔥')
+  assert.equal(back.base, undefined)
+})
+
+test('reading a saved design never trusts its shape', () => {
+  assert.equal(doc.docFromJson(null), undefined)
+  assert.equal(doc.docFromJson('x'), undefined)
+  const r = doc.docFromJson({ w: 99999, h: 'a', bg: { color: 'red', direction: 'sideways' }, layers: [null, 5, { kind: 'sticker', shape: 'nope' }, { kind: 'sticker', shape: 'star', x: 9, id: 'a b' }, { kind: 'text', text: 'hi', size: 5 }, { kind: 'text', id: 'dup' }, { kind: 'text', id: 'dup', text: 'x' }] })
+  assert.equal(r.w, doc.MAX_SIDE); assert.equal(r.h, 1080)
+  assert.equal(r.bg.color, '#2563ff'); assert.equal(r.bg.direction, 'diagonal')
+  assert.deepEqual(r.layers.map((l) => l.kind), ['sticker', 'text', 'text', 'text'])
+  assert.equal(r.layers[0].x, 1); assert.equal(r.layers[1].size, 0.25)
+  assert.equal(new Set(r.layers.map((l) => l.id)).size, 4)
+  assert.equal(doc.docFromJson({ layers: Array.from({ length: 80 }, () => ({ kind: 'sticker', shape: 'star' })) }).layers.length, doc.MAX_LAYERS)
+})
