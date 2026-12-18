@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
-import { ArrowDown, ArrowRight, ArrowUp, Circle, Copy, Download, FilePlus2, Heart, ImagePlus, MessageSquare, Redo2, Share2, Sparkles, Square, Star, Trash2, Type, Undo2, Upload, Wand2, X } from 'lucide-react'
+import { useLocation, useSearchParams } from 'react-router-dom'
+import { ArrowDown, ArrowRight, ArrowUp, Circle, Copy, Download, FilePlus2, FolderOpen, Heart, ImagePlus, MessageSquare, Redo2, Save, Share2, Sparkles, Square, Star, Trash2, Type, Undo2, Upload, Wand2, X } from 'lucide-react'
 import { StudioCanvas } from '../components/studio/StudioCanvas'
 import { Seg, Slider, Swatches, TextControls } from '../components/studio/controls'
 import { Button, Modal } from '../components/ui'
@@ -8,7 +8,8 @@ import { useAuth } from '../store/auth'
 import { useToast } from '../store/toast'
 import { useI18n } from '../i18n'
 import { listGallery, type GalleryItem } from '../services/chatStore'
-import { exportDoc } from '../services/composeStudio'
+import { exportDoc, pictureBlob } from '../services/composeStudio'
+import { deleteDesign, listDesigns, loadDesign, saveDesign, type DesignItem, type Saved } from '../services/studioStore'
 import { BotError } from '../services/botApi'
 import { generateImage, snapDimension, validateImageFile } from '../services/imageGen'
 import { canShareFiles, saveBlob, shareImage } from '../services/share'
@@ -54,6 +55,50 @@ function PickImage({ userId, onPick, onClose }: { userId: string; onPick: (url: 
   )
 }
 
+/** "My designs": everything saved, newest first. */
+function Designs({ userId, current, onOpen, onClose, onDeleted }: { userId: string; current: string | null; onOpen: (id: string) => void; onClose: () => void; onDeleted: (id: string) => void }) {
+  const { t, locale } = useI18n()
+  const [items, setItems] = useState<DesignItem[]>([])
+  const [more, setMore] = useState(false)
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const [asking, setAsking] = useState<string | null>(null)
+  const load = useCallback(async (from: number) => {
+    setState('loading')
+    try {
+      const page = await listDesigns(userId, from)
+      setItems((l) => (from ? [...l, ...page.items.filter((i) => !l.some((x) => x.id === i.id))] : page.items))
+      setMore(page.more); setState('ready')
+    } catch { setState('failed') }
+  }, [userId])
+  useEffect(() => { void load(0) }, [load])
+  const del = async (id: string) => {
+    try { await deleteDesign(userId, id); setItems((l) => l.filter((x) => x.id !== id)); onDeleted(id) } catch { setState('failed') }
+    setAsking(null)
+  }
+  return (
+    <Modal open onClose={onClose} title={t('My designs')} wide>
+      {state === 'ready' && !items.length && <p className="muted">{t('No saved designs yet. Press Save to keep one.')}</p>}
+      <ul className="sx__designs">
+        {items.map((i) => (
+          <li key={i.id} className={i.id === current ? 'is-on' : ''}>
+            <button type="button" className="sx__design" onClick={() => onOpen(i.id)}>
+              {i.thumbUrl ? <img src={i.thumbUrl} alt="" loading="lazy" decoding="async" /> : <span className="sx__design-empty" aria-hidden="true"><Wand2 size={22} /></span>}
+              <span className="sx__design-name" dir="auto">{i.title || t('Untitled design')}</span>
+              <time className="mono muted">{new Date(i.updatedAt).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}</time>
+            </button>
+            {asking === i.id
+              ? <div className="row"><Button size="sm" variant="primary" onClick={() => void del(i.id)}>{t('Delete')}</Button><Button size="sm" onClick={() => setAsking(null)}>{t('Cancel')}</Button></div>
+              : <button type="button" className="icon-btn" onClick={() => setAsking(i.id)} aria-label={t('Delete')} title={t('Delete')}><Trash2 size={15} /></button>}
+          </li>
+        ))}
+      </ul>
+      {state === 'loading' && <div role="status" className="row"><span className="spinner" aria-hidden="true" /> <span className="muted">{t('Loading…')}</span></div>}
+      {state === 'failed' && <div className="row"><span className="muted">{t('Could not load your designs')}</span><Button size="sm" onClick={() => void load(0)}>{t('Try again')}</Button></div>}
+      {state === 'ready' && more && <Button onClick={() => void load(items.length)}>{t('Show more')}</Button>}
+    </Modal>
+  )
+}
+
 function layerLabel(l: Layer, t: (s: string) => string) {
   if (l.kind === 'text') return l.text.trim().slice(0, 28) || t('Text')
   return l.shape === 'emoji' ? t('Sticker') : t(SHAPE_NAME[l.shape])
@@ -69,7 +114,14 @@ export default function ImageStudio() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('add')
   const [picking, setPicking] = useState(false)
-  const [busy, setBusy] = useState<'generate' | 'export' | null>(null)
+  const [busy, setBusy] = useState<'generate' | 'export' | 'save' | null>(null)
+  const [title, setTitle] = useState('')
+  const [designs, setDesigns] = useState(false)
+  const [saved, setSaved] = useState<Saved | undefined>(undefined)
+  const [clean, setClean] = useState<{ doc: Doc; title: string } | undefined>(undefined)
+  const [params, setParams] = useSearchParams()
+  const pictureOf = useRef<ImageBitmap | undefined>(undefined)
+  const dirty = saved && clean ? doc !== clean.doc || title !== clean.title : h.past.length > 0 || title.trim() !== ''
   const [aiPrompt, setAiPrompt] = useState('')
   const [style, setStyle] = useState<StyleId | ''>('')
   const [room, setRoom] = useState(true)
@@ -83,7 +135,7 @@ export default function ImageStudio() {
 
   // The words of the layouts, in the page's language.
   const words = useMemo(() => ({ title: t('Your title'), subtitle: t('Subtitle') }), [t])
-  useEffect(() => { setH((x) => (x.past.length || x.future.length ? x : startHistory({ ...x.present, layers: LAYOUTS[0].make(words) }))) }, [words])
+  useEffect(() => { setH((x) => (x.past.length || x.future.length ? x : startHistory({ ...x.present, layers: LAYOUTS[0].make(words) }))) }, [words]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const setBase = useCallback((bmp: ImageBitmap, fitSize: boolean) => {
     change((d) => ({ ...d, base: bmp, ...(fitSize ? sizeFor(bmp.width, bmp.height) : {}) }))
@@ -140,7 +192,53 @@ export default function ImageStudio() {
   const add = (l: Layer) => { change((d) => addLayer(d, l)); select(l.id) }
   const duplicate = (id: string) => { const r = duplicateLayer(doc, id); if (r.id) { change(() => r.doc); select(r.id, tab !== 'layers') } }
   const remove = (id: string) => { change((d) => removeLayer(d, id)); if (selectedId === id) setSelectedId(null) }
-  const fresh = (layers: Layer[]) => { change((d) => ({ ...d, base: undefined, layers })); setSelectedId(null) }
+  /** Starts over from a document: no history, no saved design attached. */
+  const reset = useCallback((next: Doc, nextTitle: string, s?: Saved, base?: ImageBitmap) => {
+    setH(startHistory(next)); setTitle(nextTitle); setSelectedId(null); setSaved(s); setClean(s ? { doc: next, title: nextTitle } : undefined); pictureOf.current = base
+  }, [])
+  const discardOk = () => !dirty || window.confirm(t('Discard unsaved changes?'))
+  const fresh = () => {
+    if (!discardOk()) return
+    reset({ ...newDoc(doc.w, doc.h), layers: LAYOUTS[0].make(words) }, '')
+    setParams({}, { replace: true })
+  }
+
+  const openDesign = useCallback(async (id: string) => {
+    if (!userId) return
+    try {
+      const r = await loadDesign(userId, id)
+      if (!r) return fail('Could not open the design')
+      const base = r.baseUrl ? await bitmapOf(r.baseUrl) : undefined
+      reset({ ...r.doc, base }, r.title, r.saved, base)
+      setParams({ d: id }, { replace: true }); setDesigns(false)
+    } catch { fail('Could not open the design') }
+  }, [userId, reset, fail, setParams])
+  const asked = useRef(false)
+  useEffect(() => {
+    const id = params.get('d')
+    if (id && userId && !asked.current) { asked.current = true; void openDesign(id) }
+  }, [params, userId, openDesign])
+
+  const save = async () => {
+    if (!userId || busy) return
+    setBusy('save')
+    try {
+      // The picture is uploaded again only when it changed since the last save.
+      const picture = doc.base === pictureOf.current ? undefined : doc.base ? await pictureBlob(doc.base) : null
+      const thumb = await exportDoc(doc, { maxSide: 480, type: 'image/jpeg', quality: 0.8 })
+      const s = await saveDesign(userId, { previous: saved, title, doc, thumb, picture })
+      pictureOf.current = doc.base; setSaved(s); setClean({ doc, title }); setParams({ d: s.id }, { replace: true })
+      toast({ kind: 'success', title: t('Saved') })
+    } catch (e) { fail('Could not save the design', e instanceof Error ? e.message : undefined) } finally { setBusy(null) }
+  }
+
+  // Closing the tab with unsaved work asks first.
+  useEffect(() => {
+    if (!dirty) return
+    const on = (e: BeforeUnloadEvent) => { e.preventDefault() }
+    window.addEventListener('beforeunload', on)
+    return () => window.removeEventListener('beforeunload', on)
+  }, [dirty])
 
   // Keyboard: arrows nudge, Delete removes, Escape deselects, Ctrl+Z / Ctrl+Y undo and redo.
   useEffect(() => {
@@ -174,10 +272,14 @@ export default function ImageStudio() {
     <div className="sx">
       <header className="sx__head">
         <h1 className="sx__title"><Wand2 size={20} aria-hidden="true" /> {t('Image Studio')}</h1>
+        <input className="input sx__name" dir="auto" value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder={t('Untitled design')} aria-label={t('Design name')} />
+        <span className={`chip ${dirty ? 'chip--soft' : 'chip--green'}`} role="status">{dirty ? t('Unsaved changes') : saved ? t('Saved') : t('New design')}</span>
         <div className="sx__actions">
           <button type="button" className="icon-btn" onClick={() => setH(undo)} disabled={!canUndo(h)} aria-label={t('Undo')} title={t('Undo')}><Undo2 size={18} /></button>
           <button type="button" className="icon-btn" onClick={() => setH(redo)} disabled={!canRedo(h)} aria-label={t('Redo')} title={t('Redo')}><Redo2 size={18} /></button>
-          <Button size="sm" icon={<FilePlus2 size={16} />} onClick={() => fresh(LAYOUTS[0].make(words))}>{t('New design')}</Button>
+          {userId && <Button size="sm" icon={<FolderOpen size={16} />} onClick={() => setDesigns(true)}>{t('My designs')}</Button>}
+          {userId && <Button size="sm" icon={<Save size={16} />} disabled={busy === 'save'} onClick={() => void save()}>{busy === 'save' ? t('Saving…') : t('Save')}</Button>}
+          <Button size="sm" icon={<FilePlus2 size={16} />} onClick={fresh}>{t('New design')}</Button>
           {canShareFiles() && <Button size="sm" icon={<Share2 size={16} />} disabled={busy === 'export'} onClick={() => void output(true)}>{t('Share')}</Button>}
           <Button size="sm" variant="primary" icon={<Download size={16} />} disabled={busy === 'export'} onClick={() => void output(false)}>{t('Download')}</Button>
         </div>
@@ -299,6 +401,7 @@ export default function ImageStudio() {
           )}
         </aside>
       </div>
+      {designs && userId && <Designs userId={userId} current={saved?.id ?? null} onOpen={(id) => { if (discardOk()) void openDesign(id) }} onClose={() => setDesigns(false)} onDeleted={(id) => { if (saved?.id === id) { setSaved(undefined); setClean(undefined); pictureOf.current = undefined; setParams({}, { replace: true }) } }} />}
       {picking && userId && <PickImage userId={userId} onPick={(u) => void openUrl(u)} onClose={() => setPicking(false)} />}
     </div>
   )

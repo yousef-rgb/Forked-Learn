@@ -1,4 +1,4 @@
-import { newOverlay, type Overlay } from './studio'
+import { newOverlay, readOverlay, type Overlay } from './studio'
 
 /**
  * The document behind the Image Studio page: a canvas size, a background (colour, gradient or a picture)
@@ -153,4 +153,47 @@ export function undo<T>(h: History<T>): History<T> {
 export function redo<T>(h: History<T>): History<T> {
   if (!h.future.length) return h
   return { past: [...h.past, h.present], present: h.future[0], future: h.future.slice(1), at: 0 }
+}
+
+/* ───────────── Saving: what goes to the database, and reading it back safely ───────────── */
+/** Everything except the background picture, which is stored as a file. */
+export const serializeDoc = (d: Doc) => ({ w: d.w, h: d.h, bg: d.bg, layers: d.layers })
+
+const num = (x: unknown, lo: number, hi: number, def: number) => (typeof x === 'number' && Number.isFinite(x) ? clamp(x, lo, hi) : def)
+const hex = (x: unknown) => (typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x) ? x : undefined)
+const SHAPE_SET = new Set<string>(['emoji', ...SHAPES])
+
+function readLayer(v: unknown): Layer | undefined {
+  if (!v || typeof v !== 'object') return undefined
+  const o = v as Record<string, unknown>
+  if (o.kind === 'text') {
+    const text = typeof o.text === 'string' ? o.text.slice(0, 200) : ''
+    const base = readOverlay({ ...o, text: text || ' ' })
+    if (!base) return undefined
+    return { ...base, text, rotate: num(o.rotate, -180, 180, 0), kind: 'text', id: layerId(), opacity: num(o.opacity, 0.1, 1, 1) }
+  }
+  if (o.kind === 'sticker' && typeof o.shape === 'string' && SHAPE_SET.has(o.shape)) {
+    const shape = o.shape as StickerLayer['shape']
+    const d = newSticker(shape)
+    return {
+      ...d, glyph: typeof o.glyph === 'string' && o.glyph ? o.glyph.slice(0, 8) : d.glyph, color: hex(o.color) ?? d.color,
+      x: num(o.x, 0, 1, 0.5), y: num(o.y, 0, 1, 0.5), size: num(o.size, 0.04, 1, d.size), rotate: num(o.rotate, -180, 180, 0), opacity: num(o.opacity, 0.1, 1, 1),
+      outline: num(o.outline, 0, 0.2, 0), outlineColor: hex(o.outlineColor) ?? d.outlineColor, shadow: o.shadow === true,
+    }
+  }
+  return undefined
+}
+
+/** A saved document back into a Doc (without its picture). Anything malformed is dropped or clamped. */
+export function readDoc(v: unknown): Doc | undefined {
+  if (!v || typeof v !== 'object') return undefined
+  const o = v as Record<string, unknown>
+  const b = (o.bg && typeof o.bg === 'object' ? o.bg : {}) as Record<string, unknown>
+  const d = newDoc()
+  const dir = b.direction === 'vertical' || b.direction === 'horizontal' || b.direction === 'diagonal' ? b.direction : d.bg.direction
+  return {
+    w: Math.round(num(o.w, 64, MAX_SIDE, d.w)), h: Math.round(num(o.h, 64, MAX_SIDE, d.h)),
+    bg: { color: hex(b.color) ?? d.bg.color, color2: hex(b.color2), direction: dir },
+    layers: (Array.isArray(o.layers) ? o.layers : []).slice(0, MAX_LAYERS).flatMap((l) => { const r = readLayer(l); return r ? [r] : [] }),
+  }
 }

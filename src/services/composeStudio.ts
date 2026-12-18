@@ -110,12 +110,31 @@ export function hitTest(placed: Placed[], x: number, y: number, reach = 0): stri
 export const loadDocFonts = (layers: Layer[]) =>
   Promise.all(layers.filter((l) => l.kind === 'text').map((l) => loadOverlayFont(l as never)))
 
-export async function exportDoc(doc: Doc): Promise<Blob> {
+const encode = (c: HTMLCanvasElement, type: string, quality?: number) =>
+  new Promise<Blob>((resolve, reject) => c.toBlob((b) => (b ? resolve(b) : reject(new Error('Image encoding failed.'))), type, quality))
+
+/** The finished picture. `maxSide` scales it down (for thumbnails); JPEG is used when asked, PNG otherwise. */
+export async function exportDoc(doc: Doc, opts: { maxSide?: number; type?: 'image/png' | 'image/jpeg'; quality?: number } = {}): Promise<Blob> {
   const canvas = document.createElement('canvas')
   canvas.width = doc.w; canvas.height = doc.h
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('No canvas')
   await loadDocFonts(doc.layers)
   renderDoc(ctx, doc)
-  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Image encoding failed.'))), 'image/png'))
+  const type = opts.type ?? 'image/png'
+  if (!opts.maxSide || Math.max(doc.w, doc.h) <= opts.maxSide) return encode(canvas, type, opts.quality)
+  const k = opts.maxSide / Math.max(doc.w, doc.h)
+  const small = document.createElement('canvas')
+  small.width = Math.round(doc.w * k); small.height = Math.round(doc.h * k)
+  small.getContext('2d')!.drawImage(canvas, 0, 0, small.width, small.height)
+  return encode(small, type, opts.quality)
+}
+
+/** A picture to keep as a design's background file (JPEG, at most 2048 on the long side). */
+export async function pictureBlob(bmp: ImageBitmap): Promise<Blob> {
+  const k = Math.min(1, 2048 / Math.max(bmp.width, bmp.height))
+  const c = document.createElement('canvas')
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k)
+  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height)
+  return encode(c, 'image/jpeg', 0.92)
 }

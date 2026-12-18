@@ -294,6 +294,7 @@
 .sx { display: grid; gap: var(--space-3); min-width: 0; }
 .sx__head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 .sx__title { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 1.25rem; }
+.sx__name { flex: 1 1 160px; min-width: 0; max-width: 280px; }
 .sx__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .sx__actions .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .sx__main { display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); min-width: 0; }
@@ -320,3 +321,10 @@
   .sx__stage { top: 76px; padding: 14px; }
   .sx__canvas { max-height: calc(100vh - 210px); }
 }
+
+.sx__designs { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.sx__designs li { display: grid; gap: 6px; border: 2px solid var(--border-soft); padding: 6px; align-content: start; }
+.sx__designs li.is-on { border-color: var(--primary); }
+.sx__design { display: grid; gap: 4px; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; text-align: start; }
+.sx__design img, .sx__design-empty { width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--surface-2, var(--surface)); display: grid; place-items: center; }
+.sx__design-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
