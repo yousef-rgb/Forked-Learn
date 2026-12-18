@@ -1757,6 +1757,7 @@ const STUDIO_AR: Record<string, string> = {
   "Background color": "لون الخلفية", "Background opacity": "شفافية الخلفية",
   "Outline": "الإطار", "Outline color": "لون الإطار", "Shadow": "ظل",
   "Image Studio": "استوديو الصور", "Undo": "تراجع", "Redo": "إعادة", "New design": "تصميم جديد", "Tools": "الأدوات",
+  "Add the Forked logo to downloads": "حط لوجو فوركد على الصور اللي بتنزّلها أو بتشاركها",
   "Design canvas. Drag layers, or use the arrow keys.": "لوحة التصميم. اسحب الطبقات أو استخدم أسهم الكيبورد.",
   "Drag a layer, or tap a place to send the selected one there. Pinch with two fingers to resize and turn.": "اسحب أي طبقة، أو دوس على مكان عشان الطبقة المحددة تروحله. بصباعين تكبّر وتلف.",
   "Add": "إضافة", "Layers": "الطبقات", "Edit": "تعديل", "Add text": "إضافة نص", "Stickers": "ستيكرات", "Shapes": "أشكال",

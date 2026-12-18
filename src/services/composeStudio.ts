@@ -111,7 +111,7 @@ export function hitTest(placed: Placed[], x: number, y: number, reach = 0): stri
 export const loadDocFonts = (layers: Layer[]) =>
   Promise.all(layers.filter((l) => l.kind === 'text').map((l) => loadOverlayFont(l as never)))
 
-/** The finished picture as a PNG. `watermark` stamps the Forked logo in the corner (downloads and shares); previews are made without it. */
+/** The finished picture as a PNG. `watermark` stamps the Forked logo in the corner (downloads and shares, unless the person switched it off); previews are made without it. */
 export async function exportDoc(doc: Doc, opts: { watermark?: boolean } = {}): Promise<Blob> {
   const canvas = document.createElement('canvas')
   canvas.width = doc.w; canvas.height = doc.h
