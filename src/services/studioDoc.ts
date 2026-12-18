@@ -168,6 +168,14 @@ export function docFromJson(v: unknown): Doc | undefined {
   return { w: Math.round(num(o.w, 64, MAX_SIDE, base.w)), h: Math.round(num(o.h, 64, MAX_SIDE, base.h)), bg, layers }
 }
 
+/** A name for a design that has none: its first words. */
+export function autoTitle(layers: Layer[], fallback: string): string {
+  for (const l of layers) if (l.kind === 'text') { const t = l.text.trim().replace(/\s+/g, ' '); if (t) return t.slice(0, 80) }
+  return fallback
+}
+/** Whether there is anything worth saving: a picture, a sticker or some words. An untouched layout is not. */
+export const hasContent = (d: Doc): boolean => !!d.base || d.layers.some((l) => l.kind === 'sticker' || !!l.text.trim())
+
 /* ───────────── Undo and redo ───────────── */
 export interface History<T> { past: T[]; present: T; future: T[]; key?: string; at: number }
 export const HISTORY_LIMIT = 60

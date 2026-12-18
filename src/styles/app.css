@@ -295,6 +295,9 @@
 .sx__head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 .sx__title { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 1.25rem; }
 .sx__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sx__name { display: flex; gap: 8px; align-items: center; }
+.sx__name span { flex: none; font-size: 0.85rem; }
+.sx__name input { flex: 1; min-width: 0; max-width: 420px; }
 .sx__actions .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .sx__main { display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .sx__stage { position: sticky; top: 58px; z-index: 3; display: grid; gap: 4px; justify-items: center; padding: 8px; background: var(--surface-2, var(--surface)); border: 2px solid var(--border-soft); min-width: 0; }

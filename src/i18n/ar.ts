@@ -1784,7 +1784,7 @@ const STUDIO_AR: Record<string, string> = {
   "No saved designs yet. Press Save to keep one here.": "مفيش تصاميم محفوظة لسه. دوس حفظ عشان تحتفظ بتصميم هنا.",
   "Could not load your designs": "مقدرناش نحمّل تصاميمك", "Could not open this design": "مقدرناش نفتح التصميم ده",
   "Delete this design?": "تمسح التصميم ده؟", "Could not delete the design": "تعذّر مسح التصميم",
-  "Open this design? Unsaved changes will be lost.": "تفتح التصميم ده؟ التعديلات اللي ما اتحفظتش هتضيع.", "Open design": "افتح التصميم",
+  "Open this design? Unsaved changes will be lost.": "تفتح التصميم ده؟ التعديلات اللي ما اتحفظتش هتضيع.", "Open design": "افتح التصميم", "Design name": "اسم التصميم",
 }
 for (const k of Object.keys(STUDIO_AR)) if (!(k in AR)) AR[k] = STUDIO_AR[k]
 

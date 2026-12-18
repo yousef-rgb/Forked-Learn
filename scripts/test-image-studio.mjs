@@ -137,3 +137,15 @@ test('reading a saved design never trusts its shape', () => {
   assert.equal(new Set(r.layers.map((l) => l.id)).size, 4)
   assert.equal(doc.docFromJson({ layers: Array.from({ length: 80 }, () => ({ kind: 'sticker', shape: 'star' })) }).layers.length, doc.MAX_LAYERS)
 })
+
+test('a design is named after its first words, and an untouched layout is not worth saving', () => {
+  const d = doc.newDoc()
+  d.layers = [doc.newText(''), doc.newText('  أهلا   بيكم  '), doc.newText('second')]
+  assert.equal(doc.autoTitle(d.layers, 'Untitled'), 'أهلا بيكم')
+  assert.equal(doc.autoTitle([doc.newText('')], 'Untitled'), 'Untitled')
+  assert.equal(doc.autoTitle([doc.newText('x'.repeat(200))], 'Untitled').length, 80)
+  assert.equal(doc.hasContent({ ...d, layers: [doc.newText(''), doc.newText('   ')] }), false)
+  assert.equal(doc.hasContent({ ...d, layers: [doc.newSticker('star')] }), true)
+  assert.equal(doc.hasContent({ ...d, layers: [doc.newText('hi')] }), true)
+  assert.equal(doc.hasContent({ ...d, layers: [], base: {} }), true)
+})
