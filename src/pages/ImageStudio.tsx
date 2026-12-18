@@ -1,0 +1,305 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { ArrowDown, ArrowRight, ArrowUp, Circle, Copy, Download, FilePlus2, Heart, ImagePlus, MessageSquare, Redo2, Share2, Sparkles, Square, Star, Trash2, Type, Undo2, Upload, Wand2, X } from 'lucide-react'
+import { StudioCanvas } from '../components/studio/StudioCanvas'
+import { Seg, Slider, Swatches, TextControls } from '../components/studio/controls'
+import { Button, Modal } from '../components/ui'
+import { useAuth } from '../store/auth'
+import { useToast } from '../store/toast'
+import { useI18n } from '../i18n'
+import { listGallery, type GalleryItem } from '../services/chatStore'
+import { exportDoc } from '../services/composeStudio'
+import { BotError } from '../services/botApi'
+import { generateImage, snapDimension, validateImageFile } from '../services/imageGen'
+import { canShareFiles, saveBlob, shareImage } from '../services/share'
+import { STYLES, styleDirective, readOverlay, type Overlay, type StyleId } from '../services/studio'
+import {
+  EMOJI, LAYOUTS, SHAPES, SIZES, addLayer, canRedo, canUndo, duplicateLayer, layerFromOverlay, moveLayer, newDoc, newSticker, newText, record, redo, removeLayer,
+  sizeFor, startHistory, undo, updateLayer, type Doc, type Layer, type ShapeKind, type StickerLayer, type TextLayer,
+} from '../services/studioDoc'
+
+type Tab = 'add' | 'layers' | 'edit' | 'background'
+const SHAPE_ICON: Record<ShapeKind, typeof Square> = { rect: Square, circle: Circle, star: Star, heart: Heart, arrow: ArrowRight, burst: Sparkles, bubble: MessageSquare }
+const SHAPE_NAME: Record<ShapeKind, string> = { rect: 'Label', circle: 'Circle', star: 'Star', heart: 'Heart', arrow: 'Arrow', burst: 'Burst', bubble: 'Bubble' }
+
+const bitmapOf = async (src: string | Blob) => createImageBitmap(typeof src === 'string' ? await (await fetch(src)).blob() : src)
+
+/** A small picker over the person's own generated pictures. */
+function PickImage({ userId, onPick, onClose }: { userId: string; onPick: (url: string) => void; onClose: () => void }) {
+  const { t } = useI18n()
+  const [items, setItems] = useState<GalleryItem[]>([])
+  const [more, setMore] = useState(false)
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const load = useCallback(async (from: number) => {
+    setState('loading')
+    try {
+      const page = await listGallery(userId, from)
+      setItems((l) => (from ? [...l, ...page.items.filter((i) => !l.some((x) => x.id === i.id))] : page.items))
+      setMore(page.more); setState('ready')
+    } catch { setState('failed') }
+  }, [userId])
+  useEffect(() => { void load(0) }, [load])
+  return (
+    <Modal open onClose={onClose} title={t('My images')} wide>
+      {state === 'ready' && !items.length && <p className="muted">{t('No images yet. Ask Forked AI to create one.')}</p>}
+      <ul className="sx__pick">
+        {items.map((i) => (
+          <li key={i.id}><button type="button" onClick={() => onPick(i.url)} aria-label={String(i.gen.enhanced ?? i.gen.prompt ?? t('Image'))}><img src={i.url} alt="" loading="lazy" decoding="async" /></button></li>
+        ))}
+      </ul>
+      {state === 'loading' && <div role="status" className="row"><span className="spinner" aria-hidden="true" /> <span className="muted">{t('Loading…')}</span></div>}
+      {state === 'failed' && <div className="row"><span className="muted">{t('Could not load your images')}</span><Button size="sm" onClick={() => void load(items.length)}>{t('Try again')}</Button></div>}
+      {state === 'ready' && more && <Button onClick={() => void load(items.length)}>{t('Show more')}</Button>}
+    </Modal>
+  )
+}
+
+function layerLabel(l: Layer, t: (s: string) => string) {
+  if (l.kind === 'text') return l.text.trim().slice(0, 28) || t('Text')
+  return l.shape === 'emoji' ? t('Sticker') : t(SHAPE_NAME[l.shape])
+}
+
+export default function ImageStudio() {
+  const { t } = useI18n()
+  const { toast } = useToast()
+  const { userId } = useAuth()
+  const loc = useLocation()
+  const [h, setH] = useState(() => startHistory<Doc>({ ...newDoc(), layers: LAYOUTS[0].make({ title: '', subtitle: '' }) }))
+  const doc = h.present
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [tab, setTab] = useState<Tab>('add')
+  const [picking, setPicking] = useState(false)
+  const [busy, setBusy] = useState<'generate' | 'export' | null>(null)
+  const [aiPrompt, setAiPrompt] = useState('')
+  const [style, setStyle] = useState<StyleId | ''>('')
+  const [room, setRoom] = useState(true)
+  const abort = useRef<AbortController | null>(null)
+  const file = useRef<HTMLInputElement>(null)
+
+  const change = useCallback((fn: (d: Doc) => Doc, key?: string) => setH((x) => record(x, fn(x.present), key)), [])
+  const selected = useMemo(() => doc.layers.find((l) => l.id === selectedId), [doc.layers, selectedId])
+  const patchSelected = useCallback((p: Partial<Layer>, key?: string) => { if (selectedId) change((d) => updateLayer(d, selectedId, p), key ? `${selectedId}:${key}` : undefined) }, [change, selectedId])
+  const select = (id: string | null, edit = true) => { setSelectedId(id); if (id && edit) setTab('edit') }
+
+  // The words of the layouts, in the page's language.
+  const words = useMemo(() => ({ title: t('Your title'), subtitle: t('Subtitle') }), [t])
+  useEffect(() => { setH((x) => (x.past.length || x.future.length ? x : startHistory({ ...x.present, layers: LAYOUTS[0].make(words) }))) }, [words])
+
+  const setBase = useCallback((bmp: ImageBitmap, fitSize: boolean) => {
+    change((d) => ({ ...d, base: bmp, ...(fitSize ? sizeFor(bmp.width, bmp.height) : {}) }))
+  }, [change])
+  const fail = useCallback((title: string, body?: string) => toast({ kind: 'error', title: t(title), body: body ? t(body) : undefined }), [toast, t])
+
+  const openUrl = useCallback(async (url: string) => {
+    try { setBase(await bitmapOf(url), true); setPicking(false) } catch { fail('Could not open this image') }
+  }, [setBase, fail])
+
+  // Arriving from a chat picture: it becomes the background, and its words become a layer.
+  const handoff = useRef(false)
+  useEffect(() => {
+    const s = loc.state as { src?: string; overlay?: unknown } | null
+    if (!s?.src || handoff.current) return
+    handoff.current = true
+    void (async () => {
+      try {
+        const bmp = await bitmapOf(s.src!)
+        const o = readOverlay(s.overlay)
+        change((d) => ({ ...d, base: bmp, ...sizeFor(bmp.width, bmp.height), layers: o ? [layerFromOverlay(o)] : [] }))
+      } catch { fail('Could not open this image') }
+    })()
+  }, [loc.state, change, fail])
+
+  const upload = async (f?: File) => {
+    if (!f) return
+    const bad = validateImageFile(f)
+    if (bad) return fail(bad)
+    try { setBase(await bitmapOf(f), true) } catch { fail('Could not open this image', 'Try a PNG or JPEG picture.') }
+  }
+
+  const generate = async () => {
+    if (!aiPrompt.trim() || busy) return
+    const ctrl = new AbortController(); abort.current = ctrl; setBusy('generate')
+    try {
+      const prompt = [aiPrompt.trim(), styleDirective(style || undefined), room ? 'clean uncluttered area for a title; no text, letters or logos in the image' : 'no text, letters or logos in the image'].filter(Boolean).join('. ')
+      const r = await generateImage({ prompt, enhance: 'auto', width: snapDimension(doc.w), height: snapDimension(doc.h), sessionId: crypto.randomUUID(), signal: ctrl.signal })
+      setBase(await bitmapOf(r.url), false)
+    } catch (e) {
+      if (!(e instanceof BotError && e.code === 'aborted')) fail('Could not create the image', e instanceof Error ? e.message : undefined)
+    } finally { abort.current = null; setBusy(null) }
+  }
+
+  const output = async (share: boolean) => {
+    setBusy('export')
+    try {
+      const blob = await exportDoc(doc)
+      const name = `forked-design-${Date.now()}.png`
+      if (!share || !(await shareImage(blob, name))) saveBlob(blob, name)
+    } catch { fail('Could not export the image') } finally { setBusy(null) }
+  }
+
+  const add = (l: Layer) => { change((d) => addLayer(d, l)); select(l.id) }
+  const duplicate = (id: string) => { const r = duplicateLayer(doc, id); if (r.id) { change(() => r.doc); select(r.id, tab !== 'layers') } }
+  const remove = (id: string) => { change((d) => removeLayer(d, id)); if (selectedId === id) setSelectedId(null) }
+  const fresh = (layers: Layer[]) => { change((d) => ({ ...d, base: undefined, layers })); setSelectedId(null) }
+
+  // Keyboard: arrows nudge, Delete removes, Escape deselects, Ctrl+Z / Ctrl+Y undo and redo.
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement
+      if (el.closest('input, textarea, select, [contenteditable], [role="dialog"]')) return
+      const mod = e.ctrlKey || e.metaKey
+      if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); setH((x) => (e.shiftKey ? redo(x) : undo(x))); return }
+      if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); setH(redo); return }
+      if (!selectedId) return
+      if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicate(selectedId); return }
+      if (e.key === 'Escape') { setSelectedId(null); return }
+      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(selectedId); return }
+      const step = e.shiftKey ? 0.05 : 0.01
+      const d: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }
+      const m = d[e.key]
+      if (!m) return
+      e.preventDefault()
+      const l = doc.layers.find((x) => x.id === selectedId)
+      if (l) change((x) => updateLayer(x, l.id, { x: Math.min(1, Math.max(0, l.x + m[0])), y: Math.min(1, Math.max(0, l.y + m[1])) }), `${l.id}:key`)
+    }
+    window.addEventListener('keydown', on)
+    return () => window.removeEventListener('keydown', on)
+  })
+
+  const text = selected?.kind === 'text' ? (selected as TextLayer) : undefined
+  const sticker = selected?.kind === 'sticker' ? (selected as StickerLayer) : undefined
+  const sizeId = SIZES.find((s) => s.w === doc.w && s.h === doc.h)?.id ?? 'custom'
+
+  return (
+    <div className="sx">
+      <header className="sx__head">
+        <h1 className="sx__title"><Wand2 size={20} aria-hidden="true" /> {t('Image Studio')}</h1>
+        <div className="sx__actions">
+          <button type="button" className="icon-btn" onClick={() => setH(undo)} disabled={!canUndo(h)} aria-label={t('Undo')} title={t('Undo')}><Undo2 size={18} /></button>
+          <button type="button" className="icon-btn" onClick={() => setH(redo)} disabled={!canRedo(h)} aria-label={t('Redo')} title={t('Redo')}><Redo2 size={18} /></button>
+          <Button size="sm" icon={<FilePlus2 size={16} />} onClick={() => fresh(LAYOUTS[0].make(words))}>{t('New design')}</Button>
+          {canShareFiles() && <Button size="sm" icon={<Share2 size={16} />} disabled={busy === 'export'} onClick={() => void output(true)}>{t('Share')}</Button>}
+          <Button size="sm" variant="primary" icon={<Download size={16} />} disabled={busy === 'export'} onClick={() => void output(false)}>{t('Download')}</Button>
+        </div>
+      </header>
+
+      <div className="sx__main">
+        <div className="sx__stage">
+          <StudioCanvas doc={doc} selectedId={selectedId} onSelect={select} onChange={change} />
+        </div>
+
+        <aside className="sx__panel" aria-label={t('Tools')}>
+          <div className="seg sx__tabs" role="tablist">
+            {([['add', 'Add'], ['layers', 'Layers'], ['edit', 'Edit'], ['background', 'Background']] as [Tab, string][]).map(([id, name]) => (
+              <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : ''} onClick={() => setTab(id)}>{t(name)}{id === 'layers' && doc.layers.length ? ` (${doc.layers.length})` : ''}</button>
+            ))}
+          </div>
+
+          {tab === 'add' && (
+            <div className="studio__form">
+              <p className="muted sx__hint">{t('Drag a layer, or tap a place to send the selected one there. Pinch with two fingers to resize and turn.')}</p>
+              <Button icon={<Type size={16} />} onClick={() => add(newText(t('Your text'), { y: 0.5 }))}>{t('Add text')}</Button>
+              <div className="field"><span>{t('Stickers')}</span>
+                <div className="sx__grid">{EMOJI.map((g) => <button key={g} type="button" className="sx__emoji" aria-label={g} onClick={() => add(newSticker('emoji', { glyph: g }))}>{g}</button>)}</div>
+              </div>
+              <div className="field"><span>{t('Shapes')}</span>
+                <div className="sx__grid">{SHAPES.map((s) => { const I = SHAPE_ICON[s]; return <button key={s} type="button" className="sx__shape" aria-label={t(SHAPE_NAME[s])} title={t(SHAPE_NAME[s])} onClick={() => add(newSticker(s))}><I size={20} /></button> })}</div>
+              </div>
+              <div className="field"><span>{t('Ready layouts')}</span>
+                <div className="studio__designs">{LAYOUTS.map((l) => <button key={l.id} type="button" className="chip" onClick={() => { change((d) => ({ ...d, layers: l.make(words) })); setSelectedId(null) }}>{t(l.label)}</button>)}</div>
+              </div>
+              <label className="field"><span>{t('Canvas size')}</span>
+                <select className="input" value={sizeId} onChange={(e) => { const s = SIZES.find((x) => x.id === e.target.value); if (s) change((d) => ({ ...d, w: s.w, h: s.h })) }}>
+                  {sizeId === 'custom' && <option value="custom">{doc.w}×{doc.h}</option>}
+                  {SIZES.map((s) => <option key={s.id} value={s.id}>{t(s.label)} · {s.w}×{s.h}</option>)}
+                </select>
+              </label>
+            </div>
+          )}
+
+          {tab === 'layers' && (
+            <div className="studio__form">
+              {!doc.layers.length && <p className="muted">{t('No layers yet. Add text or a sticker.')}</p>}
+              <ul className="sx__layers">
+                {[...doc.layers].reverse().map((l) => (
+                  <li key={l.id} className={l.id === selectedId ? 'is-on' : ''}>
+                    <button type="button" className="sx__layer" onClick={() => select(l.id)} dir="auto">
+                      <span className="sx__layer-icon" aria-hidden="true">{l.kind === 'text' ? <Type size={16} /> : l.shape === 'emoji' ? l.glyph : (() => { const I = SHAPE_ICON[l.shape]; return <I size={16} /> })()}</span>
+                      <span className="sx__layer-name">{layerLabel(l, t)}</span>
+                    </button>
+                    <button type="button" className="icon-btn" onClick={() => change((d) => moveLayer(d, l.id, 'up'))} aria-label={t('Bring forward')} title={t('Bring forward')}><ArrowUp size={15} /></button>
+                    <button type="button" className="icon-btn" onClick={() => change((d) => moveLayer(d, l.id, 'down'))} aria-label={t('Send backward')} title={t('Send backward')}><ArrowDown size={15} /></button>
+                    <button type="button" className="icon-btn" onClick={() => duplicate(l.id)} aria-label={t('Duplicate')} title={t('Duplicate')}><Copy size={15} /></button>
+                    <button type="button" className="icon-btn" onClick={() => remove(l.id)} aria-label={t('Delete')} title={t('Delete')}><Trash2 size={15} /></button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {tab === 'edit' && (
+            <div className="studio__form">
+              {!selected && <p className="muted">{t('Tap a layer on the picture, or pick one from Layers.')}</p>}
+              {text && <>
+                <TextControls o={text} patch={(p: Partial<Overlay>) => patchSelected(p as Partial<Layer>, Object.keys(p)[0])} />
+                <Slider label={t('Opacity')} value={text.opacity * 100} min={10} max={100} onChange={(v) => patchSelected({ opacity: v / 100 }, 'opacity')} />
+              </>}
+              {sticker && <>
+                {sticker.shape !== 'emoji' && <Swatches label={t('Color')} value={sticker.color} onChange={(color) => patchSelected({ color }, 'color')} />}
+                <Slider label={t('Horizontal position')} value={sticker.x * 100} min={0} max={100} onChange={(v) => patchSelected({ x: v / 100 }, 'x')} />
+                <Slider label={t('Vertical position')} value={sticker.y * 100} min={0} max={100} onChange={(v) => patchSelected({ y: v / 100 }, 'y')} />
+                <Slider label={t('Size')} value={sticker.size * 100} min={4} max={100} onChange={(v) => patchSelected({ size: v / 100 }, 'size')} />
+                <Slider label={t('Rotation')} value={sticker.rotate} min={-180} max={180} onChange={(v) => patchSelected({ rotate: v }, 'rotate')} />
+                <Slider label={t('Opacity')} value={sticker.opacity * 100} min={10} max={100} onChange={(v) => patchSelected({ opacity: v / 100 }, 'opacity')} />
+                {sticker.shape !== 'emoji' && <>
+                  <Slider label={t('Outline')} value={sticker.outline * 100} min={0} max={20} onChange={(v) => patchSelected({ outline: v / 100 }, 'outline')} />
+                  {sticker.outline > 0 && <Swatches label={t('Outline color')} value={sticker.outlineColor} onChange={(outlineColor) => patchSelected({ outlineColor }, 'outlineColor')} />}
+                </>}
+                <label className="studio__check"><input type="checkbox" checked={sticker.shadow} onChange={(e) => patchSelected({ shadow: e.target.checked })} /> {t('Shadow')}</label>
+              </>}
+              {selected && <div className="row studio__save">
+                <Button size="sm" icon={<Copy size={15} />} onClick={() => duplicate(selected.id)}>{t('Duplicate')}</Button>
+                <Button size="sm" icon={<Trash2 size={15} />} onClick={() => remove(selected.id)}>{t('Delete')}</Button>
+                <Button size="sm" icon={<X size={15} />} onClick={() => setSelectedId(null)}>{t('Done')}</Button>
+              </div>}
+            </div>
+          )}
+
+          {tab === 'background' && (
+            <div className="studio__form">
+              <div className="field"><span>{t('Picture')}</span>
+                <div className="studio__designs">
+                  {userId && <Button size="sm" icon={<ImagePlus size={15} />} onClick={() => setPicking(true)}>{t('My images')}</Button>}
+                  <Button size="sm" icon={<Upload size={15} />} onClick={() => file.current?.click()}>{t('Upload')}</Button>
+                  {doc.base && <Button size="sm" icon={<X size={15} />} onClick={() => change((d) => ({ ...d, base: undefined }))}>{t('Remove picture')}</Button>}
+                </div>
+                <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = '' }} />
+              </div>
+
+              <div className="field"><span>{t('Create a background with AI')}</span>
+                <textarea className="input" dir="auto" rows={3} value={aiPrompt} maxLength={600} onChange={(e) => setAiPrompt(e.target.value)} placeholder={t('Describe the picture, for example: a quiet desert at sunset')} />
+              </div>
+              <div className="studio__designs" role="group" aria-label={t('Style')}>
+                {STYLES.map((s) => <button key={s.id} type="button" className={`chip ${style === s.id ? 'chip--blue' : ''}`} aria-pressed={style === s.id} onClick={() => setStyle(style === s.id ? '' : s.id)}>{t(s.label)}</button>)}
+              </div>
+              <label className="studio__check"><input type="checkbox" checked={room} onChange={(e) => setRoom(e.target.checked)} /> {t('Leave room for the text')}</label>
+              {busy === 'generate'
+                ? <div className="row"><span className="spinner" aria-hidden="true" /> <span className="muted" role="status">{t('Creating…')}</span><Button size="sm" onClick={() => abort.current?.abort()}>{t('Cancel')}</Button></div>
+                : <Button variant="primary" icon={<Wand2 size={16} />} disabled={!aiPrompt.trim()} onClick={() => void generate()}>{t('Create picture')}</Button>}
+              <p className="muted sx__hint">{t('The picture is made at the canvas size. Words are added by the site as real text, so Arabic stays correct.')}</p>
+
+              <Swatches label={t('Background color')} value={doc.bg.color} onChange={(color) => change((d) => ({ ...d, bg: { ...d.bg, color } }), 'bgc')} />
+              <label className="studio__check"><input type="checkbox" checked={!!doc.bg.color2} onChange={(e) => change((d) => ({ ...d, bg: { ...d.bg, color2: e.target.checked ? '#ffd23f' : undefined } }))} /> {t('Gradient')}</label>
+              {doc.bg.color2 && <>
+                <Swatches label={t('Second color')} value={doc.bg.color2} onChange={(color2) => change((d) => ({ ...d, bg: { ...d.bg, color2 } }), 'bgc2')} />
+                <Seg label={t('Gradient direction')} current={doc.bg.direction} options={[['vertical', 'Vertical'], ['horizontal', 'Horizontal'], ['diagonal', 'Diagonal']]} pick={(direction) => change((d) => ({ ...d, bg: { ...d.bg, direction } }))} />
+              </>}
+              {doc.base && <p className="muted sx__hint">{t('A picture covers the color. Remove it to see the color.')}</p>}
+            </div>
+          )}
+        </aside>
+      </div>
+      {picking && userId && <PickImage userId={userId} onPick={(u) => void openUrl(u)} onClose={() => setPicking(false)} />}
+    </div>
+  )
+}

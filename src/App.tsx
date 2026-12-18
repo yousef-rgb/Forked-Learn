@@ -17,6 +17,7 @@ import { RouteSeo } from './seo/Seo'
 const Landing = lazy(() => import('./pages/Landing'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Assistant = lazy(() => import('./pages/Assistant'))
+const ImageStudio = lazy(() => import('./pages/ImageStudio'))
 const CodeLab = lazy(() => import('./pages/CodeLab'))
 const QuestMap = lazy(() => import('./pages/QuestMap'))
 // Play Area: its own chunks, loaded only when the student opens /app/play
@@ -107,6 +108,7 @@ export default function App() {
                   <Route path="/app" element={<AppLayout />}>
                     <Route index element={<Dashboard />} />
                     <Route path="assistant" element={<Assistant />} />
+                    <Route path="studio" element={<ImageStudio />} />
                     <Route path="code" element={<CodeLab />} />
                     <Route path="quests" element={<QuestMap />} />
                     <Route path="play" element={<PlayLayout />}>

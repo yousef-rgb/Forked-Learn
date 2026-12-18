@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Columns2, Copy, Download, Link2, Pencil, RefreshCw, Share2, Trash2, TriangleAlert, Type } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Columns2, Copy, Download, Link2, Pencil, RefreshCw, Share2, Trash2, TriangleAlert, Type, Wand2 } from 'lucide-react'
 import { finalBlob, useComposed } from '../../services/composeImage'
 import type { Overlay } from '../../services/studio'
 import { canShareFiles, extOf, saveBlob, shareImage } from '../../services/share'
@@ -20,6 +21,7 @@ export function ImageCard({ gen, at, onCancel, onRegenerate, onEdit, onDelete, o
   const { t, locale } = useI18n()
   const shown = gen.enhanced ?? gen.prompt
   const [writing, setWriting] = useState(false)
+  const navigate = useNavigate()
   const [before, setBefore] = useState<string | null>(null)
   const picture = useComposed(gen.status === 'done' ? gen.url : undefined, gen.overlay)
   const out = async (share: boolean) => {
@@ -53,6 +55,7 @@ export function ImageCard({ gen, at, onCancel, onRegenerate, onEdit, onDelete, o
             {gen.status === 'done' && gen.url && canShareFiles() && <button type="button" className="btn btn--ghost btn--sm" onClick={() => void out(true)}><Share2 size={14} /> {t('Share')}</button>}
             {gen.status === 'done' && gen.fileId && <button type="button" className="btn btn--ghost btn--sm" onClick={() => onLink(gen, gen.url!)}><Link2 size={14} /> {t('Copy link')}</button>}
             {gen.status === 'done' && gen.url && <button type="button" className="btn btn--ghost btn--sm" onClick={() => setWriting(true)}><Type size={14} /> {t('Write on image')}</button>}
+            {gen.status === 'done' && gen.url && <button type="button" className="btn btn--ghost btn--sm" onClick={() => navigate('/app/studio', { state: { src: gen.url, overlay: gen.overlay } })}><Wand2 size={14} /> {t('Open in studio')}</button>}
             {gen.status === 'done' && gen.kind === 'edit' && (gen.refs.length > 0 || !!gen.sources?.length) && <button type="button" className="btn btn--ghost btn--sm" onClick={() => void sourceUrl(gen).then(setBefore)}><Columns2 size={14} /> {t('Before and after')}</button>}
             <button type="button" className="btn btn--ghost btn--sm" onClick={onRegenerate}><RefreshCw size={14} /> {t('Regenerate')}</button>
             {gen.status === 'done' && <button type="button" className="btn btn--ghost btn--sm" onClick={onEdit}><Pencil size={14} /> {t('Edit')}</button>}

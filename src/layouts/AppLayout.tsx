@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Bell, Bot, Cloud, Gamepad2, Home, Library, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Settings, SquareTerminal, Trophy, User as UserIcon, Zap } from 'lucide-react'
+import { Bell, Bot, Cloud, Gamepad2, Home, Library, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Settings, SquareTerminal, Trophy, User as UserIcon, Wand2, Zap } from 'lucide-react'
 import { Logo } from './MarketingLayout'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { LangToggle } from '../components/LangToggle'
@@ -24,6 +24,7 @@ const NAV = [
   { to: '/app/quests', label: 'Quest Map', icon: MapIcon },
   { to: '/app/masar', label: 'Masar Neonz', icon: Zap },
   { to: '/app/leaderboard', label: 'Leaderboard', icon: Trophy },
+  { to: '/app/studio', label: 'Image Studio', icon: Wand2 },
   { to: '/app/resources', label: 'Resources', icon: Library },
   { to: '/app/profile', label: 'Profile', icon: UserIcon },
   { to: '/app/settings', label: 'Settings', icon: Settings },
@@ -156,7 +157,7 @@ export function AppLayout() {
   if (user.phone === null) return <Navigate to="/onboarding/phone" replace state={{ from: loc.pathname + loc.search }} />
 
   const lessonView = loc.pathname.startsWith('/app/lesson') || /^\/app\/masar\/[^/]+\/(?!certificate)[^/]+/.test(loc.pathname)
-  const toolView = loc.pathname.startsWith('/app/assistant') || loc.pathname.startsWith('/app/code')
+  const toolView = loc.pathname.startsWith('/app/assistant') || loc.pathname.startsWith('/app/studio') || loc.pathname.startsWith('/app/code')
   // Pages read progress from the game store; hold them back until THIS user's progress has loaded.
   const body = loadError
     ? <EmptyState icon="flag" title={t('Could not load your progress')} text={t('We could not reach the server, so we did not want to show you an empty account. Check your connection and try again.')} action={<Button variant="primary" onClick={retryLoad}>{t('Try again')}</Button>} />

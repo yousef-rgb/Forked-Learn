@@ -6,6 +6,7 @@ import { createServer } from 'vite'
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } })
 after(() => vite.close())
 const studio = await vite.ssrLoadModule('/src/services/studio.ts')
+const doc = await vite.ssrLoadModule('/src/services/studioDoc.ts')
 const director = await vite.ssrLoadModule('/src/services/promptDirector.ts')
 
 test('quoted Arabic is taken out of the picture and written by the site', () => {
@@ -56,5 +57,59 @@ test('every ready design survives saving and reading back', () => {
   for (const d of studio.TEXT_DESIGNS) {
     const o = { ...studio.newOverlay('أهلا'), ...d.style }
     assert.deepEqual(studio.readOverlay(JSON.parse(JSON.stringify(o))), o.color2 ? o : { ...o, color2: undefined }, d.id)
+  }
+})
+
+test('layers: add, update, duplicate, reorder and remove', () => {
+  let d = doc.newDoc()
+  const a = doc.newText('أ'), b = doc.newSticker('star')
+  d = doc.addLayer(doc.addLayer(d, a), b)
+  assert.deepEqual(d.layers.map((l) => l.id), [a.id, b.id])
+  d = doc.updateLayer(d, a.id, { x: 0.2 })
+  assert.equal(d.layers[0].x, 0.2)
+  d = doc.moveLayer(d, a.id, 'up')
+  assert.deepEqual(d.layers.map((l) => l.id), [b.id, a.id])
+  assert.equal(doc.moveLayer(d, a.id, 'up'), d, 'already on top: unchanged')
+  const dup = doc.duplicateLayer(d, a.id)
+  assert.equal(dup.doc.layers.length, 3); assert.notEqual(dup.id, a.id)
+  assert.ok(dup.doc.layers.find((l) => l.id === dup.id).x > 0.2)
+  d = doc.removeLayer(dup.doc, a.id)
+  assert.equal(d.layers.length, 2)
+  let full = doc.newDoc()
+  for (let i = 0; i < doc.MAX_LAYERS + 5; i++) full = doc.addLayer(full, doc.newText('x'))
+  assert.equal(full.layers.length, doc.MAX_LAYERS)
+})
+
+test('history: a drag is one undo step, a new change clears redo', () => {
+  let h = doc.startHistory({ n: 0 })
+  for (let i = 1; i <= 5; i++) h = doc.record(h, { n: i }, 'g1', 1000 + i)
+  assert.equal(h.past.length, 1, 'five moves with one key = one step')
+  h = doc.record(h, { n: 9 }, 'g2', 1010)
+  assert.equal(h.past.length, 2)
+  h = doc.undo(h); assert.equal(h.present.n, 5)
+  h = doc.undo(h); assert.equal(h.present.n, 0)
+  assert.ok(!doc.canUndo(h) && doc.canRedo(h))
+  h = doc.redo(h); assert.equal(h.present.n, 5)
+  h = doc.record(h, { n: 7 }); assert.ok(!doc.canRedo(h))
+  const same = h.present; assert.equal(doc.record(h, same), h, 'no change records nothing')
+  let long = doc.startHistory(0)
+  for (let i = 1; i < 200; i++) long = doc.record(long, i)
+  assert.equal(long.past.length, doc.HISTORY_LIMIT)
+})
+
+test('sizes, snapping and picture sizing', () => {
+  for (const s of doc.SIZES) assert.ok(s.w <= doc.MAX_SIDE && s.h <= doc.MAX_SIDE && s.w >= 256 && s.h >= 256, s.id)
+  assert.deepEqual(doc.sizeFor(4000, 2000), { w: 1920, h: 960 })
+  assert.deepEqual(doc.sizeFor(600, 800), { w: 600, h: 800 })
+  assert.deepEqual(doc.snap(0.505), { v: 0.5, hit: true })
+  assert.deepEqual(doc.snap(0.6), { v: 0.6, hit: false })
+})
+
+test('ready layouts make valid layers in range', () => {
+  for (const l of doc.LAYOUTS) {
+    const layers = l.make({ title: 'عنوان', subtitle: 'فرعي' })
+    assert.ok(layers.length >= 2, l.id)
+    assert.equal(new Set(layers.map((x) => x.id)).size, layers.length, 'unique ids')
+    for (const x of layers) assert.ok(x.x >= 0 && x.x <= 1 && x.y >= 0 && x.y <= 1 && x.size > 0, l.id)
   }
 })
