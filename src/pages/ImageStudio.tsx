@@ -15,7 +15,7 @@ import { canShareFiles, saveBlob, shareImage } from '../services/share'
 import { STYLES, styleDirective, readOverlay, type Overlay, type StyleId } from '../services/studio'
 import { baseBlob, deleteDesign, listDesigns, loadDesign, saveDesign, thumbBlob, type DesignItem, type SavedMeta } from '../services/studioStore'
 import {
-  EMOJI, LAYOUTS, SHAPES, SIZES, addLayer, canRedo, canUndo, duplicateLayer, layerFromOverlay, moveLayer, newDoc, newSticker, newText, record, redo, removeLayer,
+  EMOJI, LAYOUTS, SHAPES, SIZES, addLayer, autoTitle, canRedo, canUndo, duplicateLayer, hasContent, layerFromOverlay, moveLayer, newDoc, newSticker, newText, record, redo, removeLayer,
   sizeFor, startHistory, undo, updateLayer, type Doc, type Layer, type ShapeKind, type StickerLayer, type TextLayer,
 } from '../services/studioDoc'
 
@@ -122,6 +122,9 @@ export default function ImageStudio() {
   const [meta, setMeta] = useState<SavedMeta | null>(null)
   const [savedDoc, setSavedDoc] = useState<Doc | null>(null)
   const savedBase = useRef<ImageBitmap | undefined>(undefined)
+  // The name the person typed ('' = take it from the first words of the design).
+  const [customTitle, setCustomTitle] = useState('')
+  const failedSave = useRef<{ doc: Doc; title: string } | null>(null)
   const [aiPrompt, setAiPrompt] = useState('')
   const [style, setStyle] = useState<StyleId | ''>('')
   const [room, setRoom] = useState(true)
@@ -189,7 +192,10 @@ export default function ImageStudio() {
     } catch { fail('Could not export the image') } finally { setBusy(null) }
   }
 
-  const dirty = !!userId && (h.past.length > 0 || h.future.length > 0) && doc !== savedDoc
+  const fallbackTitle = t('Untitled design')
+  const title = customTitle.trim().replace(/\s+/g, ' ').slice(0, 80) || autoTitle(doc.layers, fallbackTitle)
+  const changed = h.past.length > 0 || h.future.length > 0
+  const dirty = !!userId && ((changed && doc !== savedDoc) || (!!meta && title !== meta.title))
   // Closing the tab with unsaved work asks first.
   useEffect(() => {
     if (!dirty) return
@@ -198,7 +204,7 @@ export default function ImageStudio() {
     return () => window.removeEventListener('beforeunload', on)
   }, [dirty])
 
-  const save = async () => {
+  const save = async (auto = false) => {
     if (!userId || busy) return
     setBusy('save')
     try {
@@ -206,14 +212,26 @@ export default function ImageStudio() {
       const thumb = await thumbBlob(rendered)
       // undefined: the picture is the one already stored; null: it was removed; a Blob: a new one.
       const base = doc.base === savedBase.current ? undefined : doc.base ? await baseBlob(doc.base) : null
-      const title = doc.layers.find((l): l is TextLayer => l.kind === 'text' && !!l.text.trim())?.text.trim().replace(/\s+/g, ' ').slice(0, 80) || t('Untitled design')
       const next = await saveDesign(userId, { id: meta?.id ?? newId(), title, doc, prev: meta, base, thumb })
-      setMeta(next); setSavedDoc(doc); savedBase.current = doc.base
-      toast({ kind: 'success', title: t('Saved to My images') })
+      setMeta(next); setSavedDoc(doc); savedBase.current = doc.base; failedSave.current = null
+      if (!auto) toast({ kind: 'success', title: t('Saved to My images') })
     } catch (e) {
+      // A failed automatic save is not retried until something changes, so a broken connection does not repeat the error.
+      failedSave.current = { doc, title }
       fail('Could not save the design', e instanceof Error && e.message.startsWith('This design is too large') ? 'This design is too large to save.' : undefined)
     } finally { setBusy(null) }
   }
+  // Saves by itself a few seconds after the last change (never an untouched layout, and not while something else is running).
+  const saveNow = useRef(save)
+  useEffect(() => { saveNow.current = save })
+  const worth = hasContent(doc)
+  useEffect(() => {
+    if (!dirty || busy || !worth) return
+    const f = failedSave.current
+    if (f && f.doc === doc && f.title === title) return
+    const timer = window.setTimeout(() => void saveNow.current(true), 3000)
+    return () => window.clearTimeout(timer)
+  }, [dirty, busy, worth, doc, title])
 
   const openDesign = async (id: string) => {
     if (busy) return
@@ -221,7 +239,7 @@ export default function ImageStudio() {
     setBusy('open')
     try {
       const r = await loadDesign(id)
-      setH(startHistory(r.doc)); setMeta(r.meta); setSavedDoc(r.doc); savedBase.current = r.doc.base
+      setH(startHistory(r.doc)); setMeta(r.meta); setSavedDoc(r.doc); savedBase.current = r.doc.base; setCustomTitle(r.meta.title)
       setSelectedId(null); setTab('add'); setPicking(null)
     } catch { fail('Could not open this design') } finally { setBusy(null) }
   }
@@ -229,7 +247,7 @@ export default function ImageStudio() {
   const add = (l: Layer) => { change((d) => addLayer(d, l)); select(l.id) }
   const duplicate = (id: string) => { const r = duplicateLayer(doc, id); if (r.id) { change(() => r.doc); select(r.id, tab !== 'layers') } }
   const remove = (id: string) => { change((d) => removeLayer(d, id)); if (selectedId === id) setSelectedId(null) }
-  const fresh = (layers: Layer[]) => { change((d) => ({ ...d, base: undefined, layers })); setSelectedId(null); setMeta(null) }
+  const fresh = (layers: Layer[]) => { change((d) => ({ ...d, base: undefined, layers })); setSelectedId(null); setMeta(null); setCustomTitle('') }
 
   // Keyboard: arrows nudge, Delete removes, Escape deselects, Ctrl+Z / Ctrl+Y undo and redo.
   useEffect(() => {
@@ -268,11 +286,17 @@ export default function ImageStudio() {
           <button type="button" className="icon-btn" onClick={() => setH(redo)} disabled={!canRedo(h)} aria-label={t('Redo')} title={t('Redo')}><Redo2 size={18} /></button>
           {userId && <button type="button" className="icon-btn" onClick={() => setPicking('designs')} aria-label={t('My images')} title={t('My images')}><FolderOpen size={18} /></button>}
           <Button size="sm" icon={<FilePlus2 size={16} />} onClick={() => fresh(LAYOUTS[0].make(words))}>{t('New design')}</Button>
-          {userId && <Button size="sm" icon={<Save size={16} />} disabled={busy === 'save' || busy === 'open'} onClick={() => void save()}>{busy === 'save' ? t('Saving…') : dirty || !meta ? t('Save') : t('Saved')}</Button>}
+          {userId && <Button size="sm" icon={<Save size={16} />} disabled={busy === 'save' || busy === 'open'} onClick={() => void save(false)}>{busy === 'save' ? t('Saving…') : dirty || !meta ? t('Save') : t('Saved')}</Button>}
           {canShareFiles() && <Button size="sm" icon={<Share2 size={16} />} disabled={busy === 'export'} onClick={() => void output(true)}>{t('Share')}</Button>}
           <Button size="sm" variant="primary" icon={<Download size={16} />} disabled={busy === 'export'} onClick={() => void output(false)}>{t('Download')}</Button>
         </div>
       </header>
+      {userId && (
+        <label className="sx__name">
+          <span className="muted">{t('Design name')}</span>
+          <input className="input" dir="auto" maxLength={80} value={customTitle} onChange={(e) => setCustomTitle(e.target.value)} placeholder={autoTitle(doc.layers, fallbackTitle)} />
+        </label>
+      )}
 
       <div className="sx__main">
         <div className="sx__stage">
@@ -392,7 +416,7 @@ export default function ImageStudio() {
       </div>
       {picking && userId && (
         <MyImages userId={userId} start={picking} activeId={meta?.id} onPick={(u) => void openUrl(u)} onOpenDesign={(id) => void openDesign(id)}
-          onDeleted={(id) => { if (meta?.id === id) { setMeta(null); setSavedDoc(null); savedBase.current = undefined } }} onClose={() => setPicking(null)} />
+          onDeleted={(id) => { if (meta?.id === id) { setMeta(null); setSavedDoc(null); savedBase.current = undefined; setCustomTitle('') } }} onClose={() => setPicking(null)} />
       )}
     </div>
   )
