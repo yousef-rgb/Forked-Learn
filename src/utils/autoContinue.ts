@@ -11,7 +11,7 @@ import { fileStatuses, mergeProject, parseProjectSegments, projectSlug, sanitize
 
 export const BUILD_LIMITS = {
   /** Rounds per build, counting the user's own request as round 1. */
-  maxRounds: 8,
+  maxRounds: 60,
   /** Minimum pause between two rounds. */
   minGapMs: 800,
   /** Consecutive rounds without a new complete file before the loop gives up. */
@@ -20,8 +20,8 @@ export const BUILD_LIMITS = {
   maxTries: 3,
   /** A `retryAfterMs` from the server is never trusted beyond this. */
   maxRetryAfterMs: 60_000,
-  /** Backend limit: 30 chat requests per minute. The loop keeps `rateHeadroom` slots free for the user's own messages. */
-  ratePerMin: 30,
+  /** Backend limit: 600 chat requests per minute (see RATE_LIMIT_PER_MIN). The loop keeps `rateHeadroom` slots free for the user's own messages. */
+  ratePerMin: 300,
   rateHeadroom: 2,
   backoffBaseMs: 1500,
   backoffRateBaseMs: 4000,
