@@ -177,3 +177,15 @@ test('looks and sizes are well formed', () => {
   assert.equal(new Set(doc.SIZES.map((s) => s.id)).size, doc.SIZES.length)
   for (const s of doc.SIZES) assert.ok(s.w >= 64 && s.h >= 64 && Math.max(s.w, s.h) <= doc.MAX_SIDE, s.id)
 })
+
+test('background removal: tensor and mask maths', async () => {
+  const bg = await vite.ssrLoadModule('/src/services/removeBg.ts')
+  // two pixels: pure white and black; the tensor is planar (all R, then all G, then all B) and normalised with the ImageNet statistics
+  const t = bg.toTensor(new Uint8ClampedArray([255, 255, 255, 255, 0, 0, 0, 255]), 2, 1)
+  assert.equal(t.length, 6)
+  assert.ok(Math.abs(t[0] - (1 - 0.485) / 0.229) < 1e-5); assert.ok(Math.abs(t[1] - (0 - 0.485) / 0.229) < 1e-5)
+  assert.ok(Math.abs(t[4] - (1 - 0.406) / 0.225) < 1e-5)
+  const m = bg.toMask([-5, 0, 5, 10])
+  assert.equal(m[0], 0); assert.equal(m[3], 1); assert.ok(m[1] > 0 && m[1] < m[2] && m[2] < 1)
+  assert.deepEqual(Array.from(bg.toMask([3, 3, 3])), [0, 0, 0], 'a flat output (nothing to cut) does not produce NaN')
+})

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { FlipHorizontal2, FlipVertical2, Images, RotateCcw, RotateCw, SlidersHorizontal, ArrowDown, ArrowRight, ArrowUp, Circle, Copy, Download, FilePlus2, FolderOpen, Heart, ImagePlus, MessageSquare, Redo2, Save, Share2, Sparkles, Square, Star, Trash2, Type, Undo2, Upload, Wand2, X } from 'lucide-react'
+import { Scissors, FlipHorizontal2, FlipVertical2, Images, RotateCcw, RotateCw, SlidersHorizontal, ArrowDown, ArrowRight, ArrowUp, Circle, Copy, Download, FilePlus2, FolderOpen, Heart, ImagePlus, MessageSquare, Redo2, Save, Share2, Sparkles, Square, Star, Trash2, Type, Undo2, Upload, Wand2, X } from 'lucide-react'
 import { StudioCanvas } from '../components/studio/StudioCanvas'
 import { Seg, Slider, Swatches, TextControls } from '../components/studio/controls'
 import { Button, Modal } from '../components/ui'
@@ -13,6 +13,7 @@ import { BotError } from '../services/botApi'
 import { generateImage, snapDimension, validateImageFile } from '../services/imageGen'
 import { canShareFiles, saveBlob, shareImage } from '../services/share'
 import { STYLES, styleDirective, readOverlay, type Overlay, type StyleId } from '../services/studio'
+import { removeBackground, type RemoveStage } from '../services/removeBg'
 import { baseBlob, deleteDesign, listDesigns, loadDesign, saveDesign, thumbBlob, type DesignItem, type SavedMeta } from '../services/studioStore'
 import {
   EMOJI, LAYOUTS, LOOKS, NEUTRAL, SHAPES, SIZES, isAdjusted, addLayer, autoTitle, canRedo, canUndo, duplicateLayer, hasContent, layerFromOverlay, moveLayer, newDoc, newSticker, newText, record, redo, removeLayer,
@@ -121,7 +122,7 @@ export default function ImageStudio() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('add')
   const [picking, setPicking] = useState<'designs' | 'pictures' | null>(null)
-  const [busy, setBusy] = useState<'generate' | 'options' | 'restyle' | 'export' | 'save' | 'open' | null>(null)
+  const [busy, setBusy] = useState<'generate' | 'options' | 'restyle' | 'cutout' | 'export' | 'save' | 'open' | null>(null)
   // The saved copy this page is editing (null until the first Save), and what was last saved: the layers, and which background picture.
   const [meta, setMeta] = useState<SavedMeta | null>(null)
   const [savedDoc, setSavedDoc] = useState<Doc | null>(null)
@@ -218,6 +219,19 @@ export default function ImageStudio() {
     } catch (e) {
       if (!(e instanceof BotError && e.code === 'aborted')) fail('Could not create the image', e instanceof Error ? e.message : undefined)
     } finally { abort.current = null; setBusy(null) }
+  }
+  // Cuts the subject out of the background picture, on this device (nothing is uploaded).
+  const [cutStage, setCutStage] = useState<RemoveStage | null>(null)
+  const cutout = async () => {
+    if (!doc.base || busy) return
+    setBusy('cutout'); setCutStage('runtime')
+    try {
+      const out = await removeBackground(doc.base, setCutStage)
+      setBase(out, false)
+      toast({ kind: 'success', title: t('Background removed'), body: t('The picture is now transparent. Pick any color, gradient or picture behind it.') })
+    } catch (e) {
+      fail(e instanceof Error && e.message === 'model' ? 'Could not load the background tool' : 'Could not remove the background', e instanceof Error && e.message === 'model' ? 'Check your connection and try again.' : 'Try a picture with a clear subject.')
+    } finally { setBusy(null); setCutStage(null) }
   }
   const adjust: Adjust = doc.adjust ?? NEUTRAL
   const setAdjust = (p: Partial<Adjust>, key?: string) => change((d) => { const n = { ...(d.adjust ?? NEUTRAL), ...p }; return { ...d, adjust: isAdjusted(n) ? n : undefined } }, key ? `adj:${key}` : undefined)
@@ -450,6 +464,14 @@ export default function ImageStudio() {
                   </div>}
               <p className="muted sx__hint">{t('The picture is made at the canvas size. Words are added by the site as real text, so Arabic stays correct.')}</p>
 
+              {doc.base && (
+                <div className="field studio__adjust"><span><Scissors size={14} aria-hidden="true" /> {t('Remove the background')}</span>
+                  {busy === 'cutout'
+                    ? <div className="row"><span className="spinner" aria-hidden="true" /> <span className="muted" role="status">{t(cutStage === 'runtime' ? 'Loading the tool…' : cutStage === 'model' ? 'Loading the model (first time only)…' : 'Removing the background…')}</span></div>
+                    : <Button size="sm" icon={<Scissors size={15} />} disabled={!!busy} onClick={() => void cutout()}>{t('Remove background')}</Button>}
+                  <p className="muted sx__hint">{t('Works on this device: your picture is not uploaded. It works best with a clear subject such as a person or a product.')}</p>
+                </div>
+              )}
               {doc.base && (
                 <div className="field studio__adjust"><span><SlidersHorizontal size={14} aria-hidden="true" /> {t('Adjust the picture')}</span>
                   <div className="studio__designs" role="group" aria-label={t('Looks')}>

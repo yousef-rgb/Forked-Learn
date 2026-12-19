@@ -63,6 +63,7 @@
     "html-to-image": "^1.11.13",
     "libphonenumber-js": "^1.13.18",
     "lucide-react": "^1.66.0",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.5",
