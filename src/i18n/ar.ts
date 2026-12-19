@@ -144,7 +144,6 @@ export const AR: Record<string, string> = {
  "Attach code files or images": "إرفاق ملفات أكواد أو صور",
  "Attach files or images": "إرفاق ملفات أو صور",
  "Build project": "ابنِ مشروع",
- "Build full projects": "بناء مشاريع كاملة",
  "Attached files": "الملفات المرفقة",
  "Auto": "تلقائي",
  "BOSS": "زعيم",
