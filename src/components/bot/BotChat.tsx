@@ -367,7 +367,7 @@ export function BotChat({ height = '100%' }: { height?: number | string }) {
           <div className="seg seg--sm" role="radiogroup" aria-label={t('Mode')}>
             {(['auto', 'chat', 'image'] as Mode[]).map((m) => <button key={m} type="button" role="radio" aria-checked={mode === m} className={mode === m ? 'is-on' : ''} onClick={() => setMode(m)} disabled={m === 'image' && !isImageConfigured} title={m === 'image' && !isImageConfigured ? t('Set VITE_IMAGE_WORKER_URL to enable images') : undefined}>{m === 'auto' ? t('Auto') : m === 'chat' ? t('Chat') : t('Image')}</button>)}
           </div>
-          <button type="button" className={`bot__build ${bot.buildMode ? 'is-on' : ''}`} onClick={() => bot.setBuildMode(!bot.buildMode)} aria-pressed={bot.buildMode} title={t('Build full projects')}><Hammer size={15} /><span>{t('Build project')}</span></button>
+          <button type="button" className={`bot__build ${bot.buildMode ? 'is-on' : ''}`} onClick={() => bot.setBuildMode(!bot.buildMode)} aria-pressed={bot.buildMode}><Hammer size={15} /><span>{t('Build project')}</span></button>
           <span className="bot__spacer" />
           <button type="button" className="icon-btn" onClick={() => fileRef.current?.click()} aria-label={t('Attach files or images')} title={t('Attach files or images')} disabled={picked.length >= MAX_CHAT_FILES}><Paperclip size={18} /></button>
           <button type="button" className={`icon-btn ${showSettings ? 'is-on' : ''}`} onClick={() => setShowSettings((s) => !s)} aria-expanded={showSettings} aria-label={t('Image settings')} title={t('Image settings')}><SlidersHorizontal size={18} /></button>
