@@ -195,6 +195,13 @@ export function useBot(userId: string | null, email: string, notify: (title: str
   /** Opening another conversation. */
   const [opening, setOpening] = useState(false)
   const [chatBusy, setChatBusy] = useState(false)
+  /** Build mode: asks the backend's crew (strongest model plans, the others build). Remembered per browser. */
+  const [buildMode, setBuildModeState] = useState<boolean>(() => { try { return localStorage.getItem('forkedai:buildMode') === '1' } catch { return false } })
+  const buildModeRef = useRef(buildMode)
+  const setBuildMode = useCallback((on: boolean) => {
+    buildModeRef.current = on; setBuildModeState(on)
+    try { localStorage.setItem('forkedai:buildMode', on ? '1' : '0') } catch { /* private mode */ }
+  }, [])
   const [enhancing, setEnhancing] = useState(false)
   const [pending, setPending] = useState<Pending | null>(null)
   const [editTarget, setEditTarget] = useState<string | null>(null)
@@ -532,7 +539,7 @@ export function useBot(userId: string | null, email: string, notify: (title: str
     }
     const deps: LoopDeps = {
       send: async ({ message, signal, onDelta }) => {
-        const r = await streamChat({ message, sessionId: p.convId, signal, continueTurn: true, onDelta })
+        const r = await streamChat({ message, sessionId: p.convId, signal, continueTurn: true, buildMode: buildModeRef.current, onDelta })
         if (!r.streamed) onDelta(r.text) // older backend: the whole answer at once
         return { text: r.text, event: r.forked ?? null }
       },
@@ -582,7 +589,7 @@ export function useBot(userId: string | null, email: string, notify: (title: str
     stage.current = { netDone: false, stop: stopNow }
     try {
       const refList = await refs // large files are uploaded to storage first (the placeholder above is already on screen)
-      const r = await streamChat({ message: sendText, sessionId, files: imgs, refs: refList, signal: ctrl.signal, onDelta: (c) => { got += c; d.push(c) } })
+      const r = await streamChat({ message: sendText, sessionId, files: imgs, refs: refList, signal: ctrl.signal, buildMode: buildModeRef.current, onDelta: (c) => { got += c; d.push(c) } })
       if (stage.current) stage.current.netDone = true
       if (!r.streamed) d.push(r.text) // older backend: reveal the full answer progressively
       // A project with files still missing (the server said "incomplete", or the plan shows missing / cut files) is finished by hidden continue turns.
@@ -857,7 +864,7 @@ export function useBot(userId: string | null, email: string, notify: (title: str
   }, [storeFile, userId])
 
   return {
-    msgs, chatBusy, enhancing, generating, pending, editTarget, setEditTarget, send, confirmPending, cancelPending, cancel, cancelChat, retryLast, regenerate, removeMessage, clear,
+    buildMode, setBuildMode, msgs, chatBusy, enhancing, generating, pending, editTarget, setEditTarget, send, confirmPending, cancelPending, cancel, cancelChat, retryLast, regenerate, removeMessage, clear,
     builds, building, resumeBuild, recreate, setOverlay, sourceUrl, linkFor,
     convs, activeId, files, loading, opening, busy, openConversation, newChat, removeConversation, downloadFile,
   }

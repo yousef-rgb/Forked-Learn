@@ -71,6 +71,8 @@ interface ChatArgs {
   message: string; sessionId: string; files?: File[]; refs?: FileRef[]; signal?: AbortSignal
   /** A hidden "continue" turn of a project build: the body carries `continue: true` (the backend also understands the words). */
   continueTurn?: boolean
+  /** Build mode: the backend runs its Chief Architect + Builder crew (body field `mode: "build"`). */
+  buildMode?: boolean
 }
 
 /** Every chat request is written down here, so the project loop can stay under the backend's 30-requests-per-minute limit. */
@@ -239,7 +241,7 @@ async function consumeStream(res: Response, kind: 'sse' | 'ndjson' | 'text', onD
 }
 
 /** Sends one message and reports the answer live through onDelta (only when the backend really streams). */
-export async function streamChat({ message, sessionId, files = [], refs = [], signal, onDelta, onForked, continueTurn }: StreamArgs): Promise<StreamResult> {
+export async function streamChat({ message, sessionId, files = [], refs = [], signal, onDelta, onForked, continueTurn, buildMode }: StreamArgs): Promise<StreamResult> {
   if (!API_BASE_URL) throw configError()
   const g = idleGuard(signal)
   try {
@@ -251,10 +253,11 @@ export async function streamChat({ message, sessionId, files = [], refs = [], si
       fd.append('message', message); fd.append('sessionId', sessionId)
       if (refs.length) fd.append('fileRefs', JSON.stringify(refs))
       if (continueTurn) fd.append('continue', 'true')
+      if (buildMode) fd.append('mode', 'build')
       files.forEach((f) => fd.append('files', f))
       build = (extra) => ({ method: 'POST', body: fd, headers: { ...auth, ...accept, ...extra } })
     } else {
-      const body = JSON.stringify({ message, sessionId, ...(refs.length ? { fileRefs: refs } : {}), ...(continueTurn ? { continue: true } : {}) })
+      const body = JSON.stringify({ message, sessionId, ...(refs.length ? { fileRefs: refs } : {}), ...(continueTurn ? { continue: true } : {}), ...(buildMode ? { mode: 'build' } : {}) })
       build = (extra) => ({ method: 'POST', headers: { 'Content-Type': 'application/json', ...auth, ...accept, ...extra }, body })
     }
     let res: Response

@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowDown, Check, Copy, FileCode2, FolderOpen, Image as ImageIcon, ImagePlus, Images, PanelLeft, Paperclip, Plus, RefreshCw, Send, SlidersHorizontal, Sparkles, Square, Trash2, Wand2, X } from 'lucide-react'
+import { ArrowDown, Check, Copy, FileCode2, FolderOpen, Hammer, Image as ImageIcon, ImagePlus, Images, PanelLeft, Paperclip, Plus, RefreshCw, Send, SlidersHorizontal, Sparkles, Square, Trash2, Wand2, X } from 'lucide-react'
 import { Button, PixelIcon } from '../ui'
 import { Markdown } from './Markdown'
 import { ImageCard } from './ImageCard'
@@ -367,6 +367,7 @@ export function BotChat({ height = '100%' }: { height?: number | string }) {
           <div className="seg seg--sm" role="radiogroup" aria-label={t('Mode')}>
             {(['auto', 'chat', 'image'] as Mode[]).map((m) => <button key={m} type="button" role="radio" aria-checked={mode === m} className={mode === m ? 'is-on' : ''} onClick={() => setMode(m)} disabled={m === 'image' && !isImageConfigured} title={m === 'image' && !isImageConfigured ? t('Set VITE_IMAGE_WORKER_URL to enable images') : undefined}>{m === 'auto' ? t('Auto') : m === 'chat' ? t('Chat') : t('Image')}</button>)}
           </div>
+          <button type="button" className={`icon-btn ${bot.buildMode ? 'is-on' : ''}`} onClick={() => bot.setBuildMode(!bot.buildMode)} aria-pressed={bot.buildMode} aria-label={t('Build mode')} title={t('Build mode: the strongest model plans the project and the other models build it')}><Hammer size={18} /></button>
           <span className="bot__spacer" />
           <button type="button" className="icon-btn" onClick={() => fileRef.current?.click()} aria-label={t('Attach files or images')} title={t('Attach files or images')} disabled={picked.length >= MAX_CHAT_FILES}><Paperclip size={18} /></button>
           <button type="button" className={`icon-btn ${showSettings ? 'is-on' : ''}`} onClick={() => setShowSettings((s) => !s)} aria-expanded={showSettings} aria-label={t('Image settings')} title={t('Image settings')}><SlidersHorizontal size={18} /></button>
