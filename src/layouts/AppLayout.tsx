@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Bell, Bot, Cloud, Gamepad2, Home, Library, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Settings, SquareTerminal, Trophy, User as UserIcon, Wand2, Zap } from 'lucide-react'
+import { Hammer, Bell, Bot, Cloud, Gamepad2, Home, Library, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Settings, SquareTerminal, Trophy, User as UserIcon, Wand2, Zap } from 'lucide-react'
 import { Logo } from './MarketingLayout'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { LangToggle } from '../components/LangToggle'
@@ -19,6 +19,7 @@ import { submitXp } from '../services/leaderboard'
 const NAV = [
   { to: '/app', label: 'Dashboard', icon: Home, end: true },
   { to: '/app/assistant', label: 'AI Bot', icon: Bot },
+  { to: '/app/build', label: 'AI Builder', icon: Hammer },
   { to: '/app/code', label: 'Code Lab', icon: SquareTerminal },
   { to: '/app/play', label: 'Play Area', icon: Gamepad2 },
   { to: '/app/quests', label: 'Quest Map', icon: MapIcon },
@@ -157,7 +158,7 @@ export function AppLayout() {
   if (user.phone === null) return <Navigate to="/onboarding/phone" replace state={{ from: loc.pathname + loc.search }} />
 
   const lessonView = loc.pathname.startsWith('/app/lesson') || /^\/app\/masar\/[^/]+\/(?!certificate)[^/]+/.test(loc.pathname)
-  const toolView = loc.pathname.startsWith('/app/assistant') || loc.pathname.startsWith('/app/studio') || loc.pathname.startsWith('/app/code')
+  const toolView = loc.pathname.startsWith('/app/assistant') || loc.pathname.startsWith('/app/studio') || loc.pathname.startsWith('/app/build') || loc.pathname.startsWith('/app/code')
   // Pages read progress from the game store; hold them back until THIS user's progress has loaded.
   const body = loadError
     ? <EmptyState icon="flag" title={t('Could not load your progress')} text={t('We could not reach the server, so we did not want to show you an empty account. Check your connection and try again.')} action={<Button variant="primary" onClick={retryLoad}>{t('Try again')}</Button>} />

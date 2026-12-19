@@ -23,7 +23,7 @@ interface Ctx {
   /** Every project of the conversation, merged, with the message that holds its newest block. */
   projects: ProjectEntry[]
 }
-export interface ProjectEntry { key: string; name: string; msgId: string; project: Project }
+export interface ProjectEntry { key: string; name: string; msgId: string; /** id for ProjectCard / resolve */ id: string; project: Project }
 const C = createContext<Ctx | null>(null)
 export const useProjects = () => useContext(C)
 
@@ -47,7 +47,7 @@ export function ProjectsProvider({ convId, messages, onContinue, builds, onStopB
     const last = new Map<string, ProjectEntry>() // collectProjects keeps message order, so the last block of a name is its newest, fully merged state
     for (const [id, project] of projects) {
       if (project.source !== 'tagged') continue
-      last.set(project.key, { key: project.key, name: project.name, msgId: id.slice(0, id.lastIndexOf('#')), project })
+      last.set(project.key, { key: project.key, name: project.name, msgId: id.slice(0, id.lastIndexOf('#')), id, project })
     }
     return [...last.values()]
   }, [projects])

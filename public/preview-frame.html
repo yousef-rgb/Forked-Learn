@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Preview</title>
+<style>html,body{margin:0;height:100%;background:#fff;color:#444;font:14px system-ui,sans-serif}.w{display:grid;place-items:center;height:100%}</style></head>
+<body><div class="w">Waiting for the project…</div>
+<script>
+/* Runs the generated project. This page is served with its own CSP (see vercel.json) and is always embedded with
+   sandbox="allow-scripts ..." and NO allow-same-origin: the project gets an opaque origin and can never touch the app's session. */
+(function () {
+  var parentWin = window.parent
+  var HOOK = '<script>(function(){var P=function(m){try{parent.postMessage(m,"*")}catch(e){}};' +
+    'window.addEventListener("error",function(e){P({forkedPreview:"error",message:String(e.message||e.error||"Error")+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":"")})});' +
+    'window.addEventListener("unhandledrejection",function(e){P({forkedPreview:"error",message:"Unhandled promise rejection: "+String(e.reason&&e.reason.message||e.reason)})});' +
+    'var ce=console.error;console.error=function(){try{P({forkedPreview:"error",message:Array.prototype.slice.call(arguments).map(String).join(" ").slice(0,400)})}catch(e){}return ce.apply(console,arguments)};' +
+    'try{history.replaceState(null,"","/")}catch(e){}' +
+    'var ps=history.pushState,rs=history.replaceState;history.pushState=function(){try{return ps.apply(history,arguments)}catch(e){}};history.replaceState=function(){try{return rs.apply(history,arguments)}catch(e){}};' +
+    'document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";if(h.charAt(0)==="#")return;e.preventDefault();if(/^https?:/i.test(h))window.open(h,"_blank","noopener")},true);' +
+    'P({forkedPreview:"ready"})})()<' + '/script>'
+  window.addEventListener('message', function (ev) {
+    if (ev.source !== parentWin) return
+    var d = ev.data
+    if (!d || d.forkedPreview !== 'render' || typeof d.html !== 'string') return
+    var html = d.html
+    var blobs = d.blobs || {}
+    Object.keys(blobs).forEach(function (id) {
+      var url = URL.createObjectURL(new Blob([blobs[id]], { type: 'text/javascript' }))
+      html = html.split('%%BLOB:' + id + '%%').join(url)
+    })
+    var at = html.search(/<head[^>]*>/i)
+    if (at >= 0) { var end = html.indexOf('>', at) + 1; html = html.slice(0, end) + HOOK + html.slice(end) } else html = HOOK + html
+    document.open(); document.write(html); document.close()
+  })
+  parentWin.postMessage({ forkedPreview: 'frame-ready' }, '*')
+})()
+</script></body></html>

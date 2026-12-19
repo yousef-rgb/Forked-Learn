@@ -129,3 +129,17 @@
 .pj-st { flex: none; margin-inline-start: auto; opacity: 0.8; } .pj-st--done { color: var(--completed); opacity: 1; }
 .pj-build--compact { padding: 6px 0 0; border: 0; background: none; }
 .pj-build .btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* ── project preview ── */
+.pv { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.pv-bar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 2px solid var(--border-soft); }
+.pv-spacer { flex: 1; }
+.pv-note { display: inline-flex; align-items: center; gap: 6px; color: var(--text-soft, inherit); opacity: .8; }
+.pv-dev { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--border-soft); background: var(--surface); color: inherit; cursor: pointer; border-radius: 6px; }
+.pv-dev:hover { border-color: var(--primary); }
+.pv-dev.is-on { background: var(--surface-tint); border-color: var(--primary); color: var(--primary); }
+.pv-stage { display: flex; justify-content: center; background: repeating-conic-gradient(var(--border-soft) 0 25%, transparent 0 50%) 50% / 16px 16px; overflow: auto; min-height: 240px; }
+.pv-frame { border: 0; background: #fff; max-width: 100%; height: 100%; transition: width .2s; }
+.pv-msg { margin: 10px; }
+.pv-errors { display: grid; gap: 4px; padding: 8px 10px; border-top: 2px solid var(--border-soft); background: var(--surface-tint); font-size: .8rem; }
+.pv-errors code { white-space: pre-wrap; word-break: break-word; }
