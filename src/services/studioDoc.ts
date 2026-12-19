@@ -27,9 +27,50 @@ export interface StickerLayer {
 export type Layer = TextLayer | StickerLayer
 
 export interface Background { color: string; color2?: string; direction: 'vertical' | 'horizontal' | 'diagonal' }
+/** How the background picture is treated before the layers go on top. All values are neutral at their defaults. */
+export interface Adjust {
+  /** Percent, 100 = unchanged. */
+  brightness: number; contrast: number; saturate: number
+  /** Degrees, -180..180. */
+  hue: number
+  /** 0..100 */
+  sepia: number; gray: number; vignette: number; fade: number
+  /** Blur in px at 1000px canvas width (scaled with the canvas). 0..24 */
+  blur: number
+  flipH: boolean; flipV: boolean
+  /** Quarter turns clockwise, 0..3. */
+  turns: 0 | 1 | 2 | 3
+}
+export const NEUTRAL: Adjust = { brightness: 100, contrast: 100, saturate: 100, hue: 0, sepia: 0, gray: 0, vignette: 0, fade: 0, blur: 0, flipH: false, flipV: false, turns: 0 }
+export const isAdjusted = (a?: Adjust) => !!a && (Object.keys(NEUTRAL) as (keyof Adjust)[]).some((k) => a[k] !== NEUTRAL[k])
+/** One-tap looks. They set the colour side only; flips and turns are left as the person has them. */
+export const LOOKS: { id: string; label: string; adjust: Partial<Adjust> }[] = [
+  { id: 'vivid', label: 'Vivid', adjust: { saturate: 140, contrast: 110, brightness: 103 } },
+  { id: 'warm', label: 'Warm', adjust: { sepia: 22, saturate: 118, hue: -8, brightness: 104 } },
+  { id: 'cool', label: 'Cool', adjust: { hue: 12, saturate: 108, contrast: 104, brightness: 98 } },
+  { id: 'bw', label: 'Black & white', adjust: { gray: 100, contrast: 118 } },
+  { id: 'vintage', label: 'Vintage', adjust: { sepia: 45, contrast: 92, saturate: 85, fade: 22, vignette: 35 } },
+  { id: 'fade', label: 'Soft fade', adjust: { fade: 30, contrast: 90, brightness: 106, saturate: 92 } },
+  { id: 'drama', label: 'Dramatic', adjust: { contrast: 140, saturate: 90, brightness: 92, vignette: 55 } },
+  { id: 'dream', label: 'Dreamy', adjust: { blur: 2, brightness: 110, saturate: 115, fade: 14 } },
+]
+/** The CSS filter string for the colour part (blur is scaled to the canvas by the caller). */
+export function cssFilter(a: Adjust, canvasW: number): string {
+  const f: string[] = []
+  if (a.brightness !== 100) f.push(`brightness(${a.brightness}%)`)
+  if (a.contrast !== 100) f.push(`contrast(${a.contrast}%)`)
+  if (a.saturate !== 100) f.push(`saturate(${a.saturate}%)`)
+  if (a.hue) f.push(`hue-rotate(${a.hue}deg)`)
+  if (a.sepia) f.push(`sepia(${a.sepia}%)`)
+  if (a.gray) f.push(`grayscale(${a.gray}%)`)
+  if (a.blur) f.push(`blur(${(a.blur * canvasW / 1000).toFixed(2)}px)`)
+  return f.join(' ') || 'none'
+}
 export interface Doc {
   w: number; h: number
   bg: Background
+  /** Colour, blur, flip and turn of the picture. Absent = untouched. */
+  adjust?: Adjust
   /** A picture behind the layers, cropped to fill the canvas. */
   base?: ImageBitmap
   layers: Layer[]
@@ -42,6 +83,13 @@ export const SIZES: { id: string; label: string; w: number; h: number }[] = [
   { id: 'youtube', label: 'YouTube thumbnail', w: 1280, h: 720 },
   { id: 'banner', label: 'Wide banner', w: 1500, h: 500 },
   { id: 'a4', label: 'A4 poster', w: 1240, h: 1754 },
+  { id: 'landscape', label: 'Landscape post', w: 1080, h: 566 },
+  { id: 'facebook', label: 'Facebook cover', w: 1640, h: 624 },
+  { id: 'linkedin', label: 'LinkedIn banner', w: 1584, h: 396 },
+  { id: 'xheader', label: 'X header', w: 1500, h: 500 },
+  { id: 'pin', label: 'Pinterest pin', w: 1000, h: 1500 },
+  { id: 'logo', label: 'Logo or avatar', w: 800, h: 800 },
+  { id: 'wide', label: 'Presentation 16:9', w: 1920, h: 1080 },
 ]
 export const MAX_SIDE = 1920
 export const MAX_LAYERS = 40
@@ -130,8 +178,8 @@ export const LAYOUTS: { id: string; label: string; make: (s: LayoutText) => Laye
 
 /* ───────────── Saving: the document as plain JSON, and reading it back safely ───────────── */
 /** What is stored in the database. The background picture is a separate file in Storage, so `base` is not part of it. */
-export interface SavedDoc { v: 1; w: number; h: number; bg: Background; layers: Layer[] }
-export const docToJson = (d: Doc): SavedDoc => ({ v: 1, w: d.w, h: d.h, bg: d.bg, layers: d.layers })
+export interface SavedDoc { v: 1; w: number; h: number; bg: Background; layers: Layer[]; adjust?: Adjust }
+export const docToJson = (d: Doc): SavedDoc => ({ v: 1, w: d.w, h: d.h, bg: d.bg, layers: d.layers, ...(isAdjusted(d.adjust) ? { adjust: d.adjust } : {}) })
 
 /** Reads a saved document back, ignoring anything malformed (the row is the person's own, but never trust the shape). */
 export function docFromJson(v: unknown): Doc | undefined {
@@ -165,7 +213,18 @@ export function docFromJson(v: unknown): Doc | undefined {
       })
     }
   }
-  return { w: Math.round(num(o.w, 64, MAX_SIDE, base.w)), h: Math.round(num(o.h, 64, MAX_SIDE, base.h)), bg, layers }
+  let adjust: Adjust | undefined
+  if (o.adjust && typeof o.adjust === 'object') {
+    const a = o.adjust as Record<string, unknown>
+    const turns = [0, 1, 2, 3].includes(a.turns as number) ? (a.turns as Adjust['turns']) : 0
+    const next: Adjust = {
+      brightness: num(a.brightness, 40, 200, 100), contrast: num(a.contrast, 40, 200, 100), saturate: num(a.saturate, 0, 250, 100), hue: num(a.hue, -180, 180, 0),
+      sepia: num(a.sepia, 0, 100, 0), gray: num(a.gray, 0, 100, 0), vignette: num(a.vignette, 0, 100, 0), fade: num(a.fade, 0, 100, 0), blur: num(a.blur, 0, 24, 0),
+      flipH: a.flipH === true, flipV: a.flipV === true, turns,
+    }
+    if (isAdjusted(next)) adjust = next
+  }
+  return { w: Math.round(num(o.w, 64, MAX_SIDE, base.w)), h: Math.round(num(o.h, 64, MAX_SIDE, base.h)), bg, layers, ...(adjust ? { adjust } : {}) }
 }
 
 /** A name for a design that has none: its first words. */

@@ -1,0 +1,8 @@
+
+/* ── picture adjustments and AI options ── */
+.studio__adjust { display: grid; gap: 8px; padding: 10px; border: 2px solid var(--border-soft); }
+.studio__adjust > span { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.sx__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sx__option { padding: 0; border: 2px solid var(--border-soft); background: var(--surface); cursor: pointer; line-height: 0; }
+.sx__option:hover, .sx__option:focus-visible { border-color: var(--primary); outline: none; }
+.sx__option img { width: 100%; height: auto; display: block; }

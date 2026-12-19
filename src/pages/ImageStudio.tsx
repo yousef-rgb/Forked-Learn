@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { ArrowDown, ArrowRight, ArrowUp, Circle, Copy, Download, FilePlus2, FolderOpen, Heart, ImagePlus, MessageSquare, Redo2, Save, Share2, Sparkles, Square, Star, Trash2, Type, Undo2, Upload, Wand2, X } from 'lucide-react'
+import { FlipHorizontal2, FlipVertical2, Images, RotateCcw, RotateCw, SlidersHorizontal, ArrowDown, ArrowRight, ArrowUp, Circle, Copy, Download, FilePlus2, FolderOpen, Heart, ImagePlus, MessageSquare, Redo2, Save, Share2, Sparkles, Square, Star, Trash2, Type, Undo2, Upload, Wand2, X } from 'lucide-react'
 import { StudioCanvas } from '../components/studio/StudioCanvas'
 import { Seg, Slider, Swatches, TextControls } from '../components/studio/controls'
 import { Button, Modal } from '../components/ui'
@@ -8,18 +8,21 @@ import { useAuth } from '../store/auth'
 import { useToast } from '../store/toast'
 import { useI18n } from '../i18n'
 import { listGallery, newId, type GalleryItem } from '../services/chatStore'
-import { exportDoc } from '../services/composeStudio'
+import { EXPORT_EXT, exportDoc, type ExportFormat } from '../services/composeStudio'
 import { BotError } from '../services/botApi'
 import { generateImage, snapDimension, validateImageFile } from '../services/imageGen'
 import { canShareFiles, saveBlob, shareImage } from '../services/share'
 import { STYLES, styleDirective, readOverlay, type Overlay, type StyleId } from '../services/studio'
 import { baseBlob, deleteDesign, listDesigns, loadDesign, saveDesign, thumbBlob, type DesignItem, type SavedMeta } from '../services/studioStore'
 import {
-  EMOJI, LAYOUTS, SHAPES, SIZES, addLayer, autoTitle, canRedo, canUndo, duplicateLayer, hasContent, layerFromOverlay, moveLayer, newDoc, newSticker, newText, record, redo, removeLayer,
-  sizeFor, startHistory, undo, updateLayer, type Doc, type Layer, type ShapeKind, type StickerLayer, type TextLayer,
+  EMOJI, LAYOUTS, LOOKS, NEUTRAL, SHAPES, SIZES, isAdjusted, addLayer, autoTitle, canRedo, canUndo, duplicateLayer, hasContent, layerFromOverlay, moveLayer, newDoc, newSticker, newText, record, redo, removeLayer,
+  sizeFor, startHistory, undo, updateLayer, type Adjust, type Doc, type Layer, type ShapeKind, type StickerLayer, type TextLayer,
 } from '../services/studioDoc'
 
-type Tab = 'add' | 'layers' | 'edit' | 'background'
+type Tab = 'add' | 'layers' | 'edit' | 'background' | 'export'
+const EXPORT_KEY = 'forked:studio:export'
+interface ExportPrefs { format: ExportFormat; quality: number; scale: 1 | 2 }
+const readExport = (): ExportPrefs => { try { const o = JSON.parse(localStorage.getItem(EXPORT_KEY) || '{}') as Partial<ExportPrefs>; return { format: o.format === 'jpeg' || o.format === 'webp' ? o.format : 'png', quality: typeof o.quality === 'number' ? Math.min(1, Math.max(0.4, o.quality)) : 0.92, scale: o.scale === 2 ? 2 : 1 } } catch { return { format: 'png', quality: 0.92, scale: 1 } } }
 const SHAPE_ICON: Record<ShapeKind, typeof Square> = { rect: Square, circle: Circle, star: Star, heart: Heart, arrow: ArrowRight, burst: Sparkles, bubble: MessageSquare }
 const SHAPE_NAME: Record<ShapeKind, string> = { rect: 'Label', circle: 'Circle', star: 'Star', heart: 'Heart', arrow: 'Arrow', burst: 'Burst', bubble: 'Bubble' }
 
@@ -118,7 +121,7 @@ export default function ImageStudio() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('add')
   const [picking, setPicking] = useState<'designs' | 'pictures' | null>(null)
-  const [busy, setBusy] = useState<'generate' | 'export' | 'save' | 'open' | null>(null)
+  const [busy, setBusy] = useState<'generate' | 'options' | 'restyle' | 'export' | 'save' | 'open' | null>(null)
   // The saved copy this page is editing (null until the first Save), and what was last saved: the layers, and which background picture.
   const [meta, setMeta] = useState<SavedMeta | null>(null)
   const [savedDoc, setSavedDoc] = useState<Doc | null>(null)
@@ -132,6 +135,10 @@ export default function ImageStudio() {
   // Whether Download and Share stamp the Forked logo. On unless the person turned it off (remembered in this browser).
   const [mark, setMark] = useState(() => { try { return localStorage.getItem(MARK_KEY) !== '0' } catch { return true } })
   const toggleMark = (on: boolean) => { setMark(on); try { localStorage.setItem(MARK_KEY, on ? '1' : '0') } catch { /* private mode: the choice lasts until the page closes */ } }
+  const [exp, setExp] = useState<ExportPrefs>(readExport)
+  const setExport = (p: Partial<ExportPrefs>) => setExp((x) => { const n = { ...x, ...p }; try { localStorage.setItem(EXPORT_KEY, JSON.stringify(n)) } catch { /* private mode */ } return n })
+  // Four different pictures for one description, shown side by side to pick from.
+  const [options, setOptions] = useState<{ url: string }[] | null>(null)
   const abort = useRef<AbortController | null>(null)
   const file = useRef<HTMLInputElement>(null)
 
@@ -187,11 +194,40 @@ export default function ImageStudio() {
     } finally { abort.current = null; setBusy(null) }
   }
 
+  const fullPrompt = () => [aiPrompt.trim(), styleDirective(style || undefined), room ? 'clean uncluttered area for a title; no text, letters or logos in the image' : 'no text, letters or logos in the image'].filter(Boolean).join('. ')
+  const generateOptions = async () => {
+    if (!aiPrompt.trim() || busy) return
+    const ctrl = new AbortController(); abort.current = ctrl; setBusy('options')
+    try {
+      const prompt = fullPrompt()
+      const runs = await Promise.allSettled(Array.from({ length: 4 }, () => generateImage({ prompt, enhance: 'auto', quality: 'fast', width: snapDimension(doc.w), height: snapDimension(doc.h), sessionId: crypto.randomUUID(), signal: ctrl.signal })))
+      const ok = runs.flatMap((r) => (r.status === 'fulfilled' ? [{ url: r.value.url }] : []))
+      if (ctrl.signal.aborted) return
+      if (!ok.length) fail('Could not create the image')
+      else setOptions(ok)
+    } finally { abort.current = null; setBusy(null) }
+  }
+  // Keeps the composition of the current picture and applies the description to it.
+  const restyle = async () => {
+    if (!aiPrompt.trim() || !doc.base || busy) return
+    const ctrl = new AbortController(); abort.current = ctrl; setBusy('restyle')
+    try {
+      const ref = await baseBlob(doc.base)
+      const r = await generateImage({ prompt: fullPrompt(), references: [ref], enhance: 'auto', width: snapDimension(doc.w), height: snapDimension(doc.h), sessionId: crypto.randomUUID(), signal: ctrl.signal })
+      setBase(await bitmapOf(r.url), false)
+    } catch (e) {
+      if (!(e instanceof BotError && e.code === 'aborted')) fail('Could not create the image', e instanceof Error ? e.message : undefined)
+    } finally { abort.current = null; setBusy(null) }
+  }
+  const adjust: Adjust = doc.adjust ?? NEUTRAL
+  const setAdjust = (p: Partial<Adjust>, key?: string) => change((d) => { const n = { ...(d.adjust ?? NEUTRAL), ...p }; return { ...d, adjust: isAdjusted(n) ? n : undefined } }, key ? `adj:${key}` : undefined)
+
   const output = async (share: boolean) => {
     setBusy('export')
     try {
-      const blob = await exportDoc(doc, { watermark: mark })
-      const name = `forked-design-${Date.now()}.png`
+      const blob = await exportDoc(doc, { watermark: mark, format: exp.format, quality: exp.quality, scale: exp.scale })
+      const ext = blob.type === 'image/jpeg' ? 'jpg' : blob.type === 'image/webp' ? 'webp' : EXPORT_EXT.png // a browser that cannot encode the chosen format hands back a PNG
+      const name = `forked-design-${Date.now()}.${ext}`
       if (!share || !(await shareImage(blob, name))) saveBlob(blob, name)
     } catch { fail('Could not export the image') } finally { setBusy(null) }
   }
@@ -309,7 +345,7 @@ export default function ImageStudio() {
 
         <aside className="sx__panel" aria-label={t('Tools')}>
           <div className="seg sx__tabs" role="tablist">
-            {([['add', 'Add'], ['layers', 'Layers'], ['edit', 'Edit'], ['background', 'Background']] as [Tab, string][]).map(([id, name]) => (
+            {([['add', 'Add'], ['layers', 'Layers'], ['edit', 'Edit'], ['background', 'Background'], ['export', 'Export']] as [Tab, string][]).map(([id, name]) => (
               <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : ''} onClick={() => setTab(id)}>{t(name)}{id === 'layers' && doc.layers.length ? ` (${doc.layers.length})` : ''}</button>
             ))}
           </div>
@@ -405,9 +441,38 @@ export default function ImageStudio() {
               <label className="studio__check"><input type="checkbox" checked={room} onChange={(e) => setRoom(e.target.checked)} /> {t('Leave room for the text')}</label>
               {busy === 'generate'
                 ? <div className="row"><span className="spinner" aria-hidden="true" /> <span className="muted" role="status">{t('Creating…')}</span><Button size="sm" onClick={() => abort.current?.abort()}>{t('Cancel')}</Button></div>
-                : <Button variant="primary" icon={<Wand2 size={16} />} disabled={!aiPrompt.trim()} onClick={() => void generate()}>{t('Create picture')}</Button>}
+                : busy === 'options' || busy === 'restyle'
+                  ? <div className="row"><span className="spinner" aria-hidden="true" /> <span className="muted" role="status">{t(busy === 'options' ? 'Creating 4 options…' : 'Restyling…')}</span><Button size="sm" onClick={() => abort.current?.abort()}>{t('Cancel')}</Button></div>
+                  : <div className="studio__designs">
+                    <Button variant="primary" icon={<Wand2 size={16} />} disabled={!aiPrompt.trim()} onClick={() => void generate()}>{t('Create picture')}</Button>
+                    <Button icon={<Images size={16} />} disabled={!aiPrompt.trim()} onClick={() => void generateOptions()}>{t('Create 4 options')}</Button>
+                    {doc.base && <Button icon={<Sparkles size={16} />} disabled={!aiPrompt.trim()} onClick={() => void restyle()}>{t('Restyle this picture')}</Button>}
+                  </div>}
               <p className="muted sx__hint">{t('The picture is made at the canvas size. Words are added by the site as real text, so Arabic stays correct.')}</p>
 
+              {doc.base && (
+                <div className="field studio__adjust"><span><SlidersHorizontal size={14} aria-hidden="true" /> {t('Adjust the picture')}</span>
+                  <div className="studio__designs" role="group" aria-label={t('Looks')}>
+                    {LOOKS.map((l) => <button key={l.id} type="button" className="chip" onClick={() => setAdjust({ ...NEUTRAL, flipH: adjust.flipH, flipV: adjust.flipV, turns: adjust.turns, ...l.adjust })}>{t(l.label)}</button>)}
+                  </div>
+                  <Slider label={t('Brightness')} value={adjust.brightness} min={40} max={160} onChange={(v) => setAdjust({ brightness: v }, 'b')} />
+                  <Slider label={t('Contrast')} value={adjust.contrast} min={40} max={180} onChange={(v) => setAdjust({ contrast: v }, 'c')} />
+                  <Slider label={t('Color intensity')} value={adjust.saturate} min={0} max={220} onChange={(v) => setAdjust({ saturate: v }, 's')} />
+                  <Slider label={t('Hue')} value={adjust.hue} min={-180} max={180} onChange={(v) => setAdjust({ hue: v }, 'h')} />
+                  <Slider label={t('Warmth (sepia)')} value={adjust.sepia} min={0} max={100} onChange={(v) => setAdjust({ sepia: v }, 'se')} />
+                  <Slider label={t('Black & white')} value={adjust.gray} min={0} max={100} onChange={(v) => setAdjust({ gray: v }, 'g')} />
+                  <Slider label={t('Blur')} value={adjust.blur} min={0} max={24} onChange={(v) => setAdjust({ blur: v }, 'bl')} />
+                  <Slider label={t('Soft fade')} value={adjust.fade} min={0} max={100} onChange={(v) => setAdjust({ fade: v }, 'f')} />
+                  <Slider label={t('Dark edges')} value={adjust.vignette} min={0} max={100} onChange={(v) => setAdjust({ vignette: v }, 'v')} />
+                  <div className="studio__designs">
+                    <Button size="sm" icon={<RotateCcw size={15} />} onClick={() => setAdjust({ turns: ((adjust.turns + 3) % 4) as Adjust['turns'] })} aria-label={t('Turn left')}>{t('Turn left')}</Button>
+                    <Button size="sm" icon={<RotateCw size={15} />} onClick={() => setAdjust({ turns: ((adjust.turns + 1) % 4) as Adjust['turns'] })} aria-label={t('Turn right')}>{t('Turn right')}</Button>
+                    <Button size="sm" icon={<FlipHorizontal2 size={15} />} onClick={() => setAdjust({ flipH: !adjust.flipH })} aria-pressed={adjust.flipH}>{t('Flip')}</Button>
+                    <Button size="sm" icon={<FlipVertical2 size={15} />} onClick={() => setAdjust({ flipV: !adjust.flipV })} aria-pressed={adjust.flipV}>{t('Flip up-down')}</Button>
+                    {isAdjusted(doc.adjust) && <Button size="sm" icon={<X size={15} />} onClick={() => change((d) => ({ ...d, adjust: undefined }))}>{t('Reset')}</Button>}
+                  </div>
+                </div>
+              )}
               <Swatches label={t('Background color')} value={doc.bg.color} onChange={(color) => change((d) => ({ ...d, bg: { ...d.bg, color } }), 'bgc')} />
               <label className="studio__check"><input type="checkbox" checked={!!doc.bg.color2} onChange={(e) => change((d) => ({ ...d, bg: { ...d.bg, color2: e.target.checked ? '#ffd23f' : undefined } }))} /> {t('Gradient')}</label>
               {doc.bg.color2 && <>
@@ -417,8 +482,25 @@ export default function ImageStudio() {
               {doc.base && <p className="muted sx__hint">{t('A picture covers the color. Remove it to see the color.')}</p>}
             </div>
           )}
+          {tab === 'export' && (
+            <div className="studio__form">
+              <Seg label={t('File type')} current={exp.format} options={[['png', 'PNG'], ['jpeg', 'JPG'], ['webp', 'WebP']]} pick={(format) => setExport({ format })} />
+              {exp.format !== 'png' && <Slider label={t('Quality')} value={exp.quality * 100} min={40} max={100} onChange={(v) => setExport({ quality: v / 100 })} />}
+              <Seg label={t('Size')} current={String(exp.scale) as '1' | '2'} options={[['1', `${doc.w}×${doc.h}`], ['2', `${doc.w * 2}×${doc.h * 2} (2x)`]]} pick={(v) => setExport({ scale: v === '2' ? 2 : 1 })} />
+              <label className="studio__check"><input type="checkbox" checked={mark} onChange={(e) => toggleMark(e.target.checked)} /> {t('Add the Forked logo to downloads')}</label>
+              <p className="muted sx__hint">{t('PNG is sharpest and keeps text crisp. JPG and WebP make smaller files. 2x is for printing and large screens.')}</p>
+              <Button variant="primary" icon={<Download size={16} />} disabled={busy === 'export'} onClick={() => void output(false)}>{t('Download')}</Button>
+            </div>
+          )}
         </aside>
       </div>
+      {options && (
+        <Modal open title={t('Pick a picture')} wide onClose={() => setOptions(null)}>
+          <div className="sx__options">
+            {options.map((o, i) => <button key={o.url} type="button" className="sx__option" onClick={() => { void openUrl(o.url); setOptions(null) }} aria-label={`${t('Use picture')} ${i + 1}`}><img src={o.url} alt={`${t('Option')} ${i + 1}`} loading="lazy" /></button>)}
+          </div>
+        </Modal>
+      )}
       {picking && userId && (
         <MyImages userId={userId} start={picking} activeId={meta?.id} onPick={(u) => void openUrl(u)} onOpenDesign={(id) => void openDesign(id)}
           onDeleted={(id) => { if (meta?.id === id) { setMeta(null); setSavedDoc(null); savedBase.current = undefined; setCustomTitle('') } }} onClose={() => setPicking(null)} />
