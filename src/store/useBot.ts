@@ -195,7 +195,7 @@ export function useBot(userId: string | null, email: string, notify: (title: str
   /** Opening another conversation. */
   const [opening, setOpening] = useState(false)
   const [chatBusy, setChatBusy] = useState(false)
-  /** Build mode: asks the backend's crew (strongest model plans, the others build). Remembered per browser. */
+  /** Build mode (remembered per browser): sends mode "build" with each message. */
   const [buildMode, setBuildModeState] = useState<boolean>(() => { try { return localStorage.getItem('forkedai:buildMode') === '1' } catch { return false } })
   const buildModeRef = useRef(buildMode)
   const setBuildMode = useCallback((on: boolean) => {

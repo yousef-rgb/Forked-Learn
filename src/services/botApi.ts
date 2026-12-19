@@ -71,7 +71,7 @@ interface ChatArgs {
   message: string; sessionId: string; files?: File[]; refs?: FileRef[]; signal?: AbortSignal
   /** A hidden "continue" turn of a project build: the body carries `continue: true` (the backend also understands the words). */
   continueTurn?: boolean
-  /** Build mode: the backend runs its Chief Architect + Builder crew (body field `mode: "build"`). */
+  /** Build mode: body field `mode: "build"`. */
   buildMode?: boolean
 }
 
