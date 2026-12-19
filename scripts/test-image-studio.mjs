@@ -149,3 +149,31 @@ test('a design is named after its first words, and an untouched layout is not wo
   assert.equal(doc.hasContent({ ...d, layers: [doc.newText('hi')] }), true)
   assert.equal(doc.hasContent({ ...d, layers: [], base: {} }), true)
 })
+
+test('picture adjustments: neutral by default, saved only when used, read back safely', () => {
+  assert.equal(doc.isAdjusted(doc.NEUTRAL), false)
+  assert.equal(doc.isAdjusted(undefined), false)
+  const d = { ...doc.newDoc(), adjust: { ...doc.NEUTRAL, gray: 100, turns: 1, flipH: true } }
+  const json = doc.docToJson(d)
+  assert.equal(json.adjust.gray, 100)
+  assert.equal(doc.docFromJson(JSON.parse(JSON.stringify(json))).adjust.turns, 1)
+  assert.equal('adjust' in doc.docToJson(doc.newDoc()), false, 'an untouched design stores nothing extra, so old designs stay byte-identical')
+  assert.equal(doc.docFromJson({ w: 100, h: 100, layers: [] }).adjust, undefined)
+  const bad = doc.docFromJson({ w: 100, h: 100, layers: [], adjust: { brightness: 9999, blur: -5, turns: 7, hue: 'x', flipH: 'yes' } })
+  assert.equal(bad.adjust.brightness, 200); assert.equal(bad.adjust.blur, 0); assert.equal(bad.adjust.turns, 0); assert.equal(bad.adjust.hue, 0); assert.equal(bad.adjust.flipH, false)
+  assert.equal(doc.docFromJson({ w: 100, h: 100, layers: [], adjust: { ...doc.NEUTRAL } }).adjust, undefined, 'a neutral adjustment is dropped')
+})
+
+test('css filter string follows the adjustments and scales blur with the canvas', () => {
+  assert.equal(doc.cssFilter(doc.NEUTRAL, 1000), 'none')
+  assert.equal(doc.cssFilter({ ...doc.NEUTRAL, brightness: 120, gray: 100 }, 1000), 'brightness(120%) grayscale(100%)')
+  assert.equal(doc.cssFilter({ ...doc.NEUTRAL, blur: 10 }, 2000), 'blur(20.00px)')
+})
+
+test('looks and sizes are well formed', () => {
+  assert.ok(doc.LOOKS.length >= 8)
+  for (const l of doc.LOOKS) assert.ok(doc.isAdjusted({ ...doc.NEUTRAL, ...l.adjust }), `${l.id} changes something`)
+  assert.equal(new Set(doc.LOOKS.map((l) => l.id)).size, doc.LOOKS.length)
+  assert.equal(new Set(doc.SIZES.map((s) => s.id)).size, doc.SIZES.length)
+  for (const s of doc.SIZES) assert.ok(s.w >= 64 && s.h >= 64 && Math.max(s.w, s.h) <= doc.MAX_SIDE, s.id)
+})

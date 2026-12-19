@@ -1,5 +1,5 @@
 import { drawOverlay, loadOverlayFont } from './composeImage'
-import type { Doc, Layer, StickerLayer } from './studioDoc'
+import { cssFilter, type Adjust, type Doc, type Layer, type StickerLayer } from './studioDoc'
 import { drawWatermark } from './watermark'
 
 /** Where a layer ended up on the canvas, in canvas pixels. Used to tell which layer a finger or the mouse is on. */
@@ -66,6 +66,30 @@ function drawSticker(ctx: CanvasRenderingContext2D, s: StickerLayer, W: number, 
   return { id: s.id, cx, cy, w, h, rotate: s.rotate }
 }
 
+/** The picture "covers" the canvas (its edges are cropped, never stretched), after the person's turns, flips and colour changes. */
+function drawBase(ctx: CanvasRenderingContext2D, img: ImageBitmap, W: number, H: number, a?: Adjust) {
+  const turns = a?.turns ?? 0
+  const iw = turns % 2 ? img.height : img.width, ih = turns % 2 ? img.width : img.height
+  const k = Math.max(W / iw, H / ih)
+  ctx.save()
+  ctx.translate(W / 2, H / 2)
+  ctx.rotate((turns * Math.PI) / 2)
+  ctx.scale(a?.flipH ? -1 : 1, a?.flipV ? -1 : 1)
+  // Filters run on the picture only: the layers on top are drawn later, untouched. (Browsers without canvas filters simply skip the colour part.)
+  if (a && 'filter' in ctx) ctx.filter = cssFilter(a, W)
+  ctx.drawImage(img, (-img.width * k) / 2, (-img.height * k) / 2, img.width * k, img.height * k)
+  ctx.restore()
+  if (!a) return
+  if (a.fade) { ctx.save(); ctx.globalAlpha = (a.fade / 100) * 0.5; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); ctx.restore() }
+  if (a.vignette) {
+    ctx.save()
+    const r = Math.hypot(W, H) / 2
+    const g = ctx.createRadialGradient(W / 2, H / 2, r * 0.35, W / 2, H / 2, r)
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${(a.vignette / 100) * 0.85})`)
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore()
+  }
+}
+
 /** Draws the background, the picture and every layer. Returns where each layer landed. */
 export function renderDoc(ctx: CanvasRenderingContext2D, doc: Doc): Placed[] {
   const { w: W, h: H } = doc
@@ -76,12 +100,7 @@ export function renderDoc(ctx: CanvasRenderingContext2D, doc: Doc): Placed[] {
     g.addColorStop(0, doc.bg.color); g.addColorStop(1, doc.bg.color2); ctx.fillStyle = g
   } else ctx.fillStyle = doc.bg.color
   ctx.fillRect(0, 0, W, H)
-  if (doc.base) {
-    // "Cover": fill the canvas, cropping the picture's edges rather than stretching it.
-    const k = Math.max(W / doc.base.width, H / doc.base.height)
-    const dw = doc.base.width * k, dh = doc.base.height * k
-    ctx.drawImage(doc.base, (W - dw) / 2, (H - dh) / 2, dw, dh)
-  }
+  if (doc.base) drawBase(ctx, doc.base, W, H, doc.adjust)
   ctx.restore()
   const placed: Placed[] = []
   for (const l of doc.layers) {
@@ -112,13 +131,23 @@ export const loadDocFonts = (layers: Layer[]) =>
   Promise.all(layers.filter((l) => l.kind === 'text').map((l) => loadOverlayFont(l as never)))
 
 /** The finished picture as a PNG. `watermark` stamps the Forked logo in the corner (downloads and shares, unless the person switched it off); previews are made without it. */
-export async function exportDoc(doc: Doc, opts: { watermark?: boolean } = {}): Promise<Blob> {
+export type ExportFormat = 'png' | 'jpeg' | 'webp'
+export const EXPORT_EXT: Record<ExportFormat, string> = { png: 'png', jpeg: 'jpg', webp: 'webp' }
+export interface ExportOpts { watermark?: boolean; format?: ExportFormat; /** 0.4..1, for jpeg and webp. */ quality?: number; /** 1 or 2: pixels per canvas pixel. */ scale?: 1 | 2 }
+export async function exportDoc(doc: Doc, opts: ExportOpts = {}): Promise<Blob> {
+  const scale = opts.scale === 2 ? 2 : 1
+  const format = opts.format ?? 'png'
   const canvas = document.createElement('canvas')
-  canvas.width = doc.w; canvas.height = doc.h
+  canvas.width = doc.w * scale; canvas.height = doc.h * scale
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('No canvas')
   await loadDocFonts(doc.layers)
+  ctx.scale(scale, scale)
   renderDoc(ctx, doc)
   if (opts.watermark) drawWatermark(ctx, doc.w, doc.h)
-  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Image encoding failed.'))), 'image/png'))
+  const q = Math.min(1, Math.max(0.4, opts.quality ?? 0.92))
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, `image/${format}`, format === 'png' ? undefined : q))
+  // A browser that cannot encode the format answers with a PNG: that is still a valid picture, but the caller must name it right.
+  if (!blob) throw new Error('Image encoding failed.')
+  return blob
 }
