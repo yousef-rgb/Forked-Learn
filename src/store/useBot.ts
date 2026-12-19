@@ -184,7 +184,8 @@ function createDrain(apply: (id: string, chunk: string) => void, onIdle: (id: st
   }
 }
 
-export function useBot(userId: string | null, email: string, notify: (title: string, body?: string) => void) {
+/** `alwaysBuild`: the dedicated AI Builder page; every message is a build request and the chat's own Build-mode switch is left untouched. */
+export function useBot(userId: string | null, email: string, notify: (title: string, body?: string) => void, opts: { alwaysBuild?: boolean } = {}) {
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [convs, setConvs] = useState<Conv[]>([])
   const [files, setFiles] = useState<ChatFile[]>([])
@@ -196,9 +197,10 @@ export function useBot(userId: string | null, email: string, notify: (title: str
   const [opening, setOpening] = useState(false)
   const [chatBusy, setChatBusy] = useState(false)
   /** Build mode (remembered per browser): sends mode "build" with each message. */
-  const [buildMode, setBuildModeState] = useState<boolean>(() => { try { return localStorage.getItem('forkedai:buildMode') === '1' } catch { return false } })
+  const [buildMode, setBuildModeState] = useState<boolean>(() => { if (opts.alwaysBuild) return true; try { return localStorage.getItem('forkedai:buildMode') === '1' } catch { return false } })
   const buildModeRef = useRef(buildMode)
   const setBuildMode = useCallback((on: boolean) => {
+    if (opts.alwaysBuild) return
     buildModeRef.current = on; setBuildModeState(on)
     try { localStorage.setItem('forkedai:buildMode', on ? '1' : '0') } catch { /* private mode */ }
   }, [])

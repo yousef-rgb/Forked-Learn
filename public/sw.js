@@ -42,6 +42,8 @@ self.addEventListener('fetch', (event) => {
   // Public static pages (/learn, /tour, /film, /about and their /ar twins) are plain HTML, not the app shell: never intercept or cache them as '/'.
   if (/^\/(ar\/)?(learn|tour|film|about)(\/|$)/.test(url.pathname)) return
 
+  if (url.pathname === '/preview-frame.html') return // the sandboxed preview frame: never cached as the app shell
+
   // Page navigations: network first, fall back to the cached app shell when offline.
   if (req.mode === 'navigate') {
     event.respondWith(

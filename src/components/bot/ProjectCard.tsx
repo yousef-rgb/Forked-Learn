@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Check, ChevronDown, ChevronRight, ChevronUp, Clock, Download, FileArchive, FileCode2, FileJson, FileSpreadsheet, FileText, Folder, FolderOpen, Image as ImageIcon, Package, Presentation, RotateCcw, TriangleAlert } from 'lucide-react'
+import { Eye, Check, ChevronDown, ChevronRight, ChevronUp, Clock, Download, FileArchive, FileCode2, FileJson, FileSpreadsheet, FileText, Folder, FolderOpen, Image as ImageIcon, Package, Presentation, RotateCcw, TriangleAlert } from 'lucide-react'
 import { useI18n } from '../../i18n'
 import { humanSize } from '../../services/fileReader'
 import { buildPlanTree, fileStatuses, projectSlug, type FileStatus, type Project, type ProjectFile, type TreeNode } from '../../utils/project'
@@ -10,6 +10,7 @@ import { describeFile, type Preview } from '../../utils/fileTypes'
 import { FileViewer, CodeView } from '../viewers/FileViewer'
 import { useProjects } from './projectContext'
 import { BuildStatus } from './BuildStatus'
+import { ProjectPreview, canPreview } from './ProjectPreview'
 
 /**
  * A multi-file project the AI created, as a small workspace inside the chat: file tree, viewer / editor for the selected file,
@@ -82,6 +83,8 @@ export function ProjectCard({ id, project, live }: { id: string; project: Projec
   const [sel, setSel] = useState<string | undefined>()
   const [closed, setClosed] = useState<Set<string>>(new Set())
   const [open, setOpen] = useState(true)
+  const [view, setView] = useState<'code' | 'preview'>('code')
+  const previewable = canPreview(files)
   const selPath = sel && files.some((f) => f.path === sel) ? sel : live ? files.at(-1)?.path : defaultFile(files)
   const file = files.find((f) => f.path === selPath)
   const original = merged.files.find((f) => f.path === selPath)
@@ -104,6 +107,7 @@ export function ProjectCard({ id, project, live }: { id: string; project: Projec
           <small dir="auto">{working ? t('Building project… {n} files', { n: files.length }) : `${files.length} ${t('files')} · ${humanSize(total)}${merged.description ? ` · ${merged.description}` : ''}`}</small>
         </span>
         <span className="pj-head__tools">
+          {previewable && <button type="button" className="linkbtn md-fence__btn" aria-pressed={view === 'preview'} onClick={() => setView((v) => (v === 'preview' ? 'code' : 'preview'))}>{view === 'preview' ? <FileCode2 size={14} /> : <Eye size={14} />} <span>{view === 'preview' ? t('Code') : t('Preview')}</span></button>}
           {!working && files.length > 0 && <button type="button" className="linkbtn md-fence__btn" onClick={downloadZip}><Download size={14} /> <span>{t('Download ZIP')}</span></button>}
           <button type="button" className="linkbtn md-fence__btn" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={open ? t('Collapse project') : t('Expand project')}>{open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</button>
         </span>
@@ -118,7 +122,8 @@ export function ProjectCard({ id, project, live }: { id: string; project: Projec
       {open && (files.length > 0 || ghosts.length > 0) && (
         <div className={`pj-body ${file ? '' : 'pj-body--tree'}`}>
           <nav className="pj-nav" aria-label={t('Project files')}><Tree nodes={tree} depth={0} sel={selPath} onSel={select} closed={closed} toggle={toggle} status={status} /></nav>
-          {file && (
+          {view === 'preview' && previewable && <div className="pj-main"><ProjectPreview files={files} busy={working} /></div>}
+          {file && !(view === 'preview' && previewable) && (
             <div className="pj-main">
               <div className="pj-file">
                 <span className="pj-file__path" dir="ltr" title={file.path}>{file.path}</span>
